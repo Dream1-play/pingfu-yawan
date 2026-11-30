@@ -62,13 +62,6 @@
     border-bottom: 3px double var(--gold-orchid);
   }
 
-  .header-sub {
-    font-size: 11px;
-    letter-spacing: 2.5px;
-    color: #cbb382;
-    margin-bottom: 3px;
-  }
-
   .header-title {
     font-size: 21px;
     font-weight: bold;
@@ -940,7 +933,6 @@
 
 <div class="app-container">
   <div class="header">
-    <div class="header-sub" id="header-sub" hidden></div>
     <h1 class="header-title">平甫雅玩集</h1>
   </div>
 
@@ -1388,7 +1380,6 @@
       ]
     },
     3: {
-      headerSub: '民国廿四年前后 · 槐树胡同小家',
       allowRemoteMsg: true,
       localDeliveries: ['压在他晨起看报的茶碟下', '塞进他长衫袖袋或公文包', '躲门后等他散课亲手递上', '夹进他正在刻章的印盒里'],
       remoteTypes: ['短途出门互寄明信片', '托学生顺路带进北大研究室'],
@@ -1403,7 +1394,6 @@
       ]
     },
     4: {
-      headerSub: '风云变幻 · 书斋与远方寓所',
       allowRemoteMsg: true,
       localDeliveries: ['趁煤油灯未熄压在枕畔', '塞进他洗得发白的旧长衫口袋', '缝进随身棉帕夹角'],
       remoteTypes: ['战时邮政平信', '加急简短电报', '托同乡顺路捎带'],
@@ -1418,7 +1408,6 @@
       ]
     },
     5: {
-      headerSub: '山河历尽 · 案前灯火相依',
       allowRemoteMsg: true,
       localDeliveries: ['放进他早晨必摸的乌木烟盒旁', '压在老花镜或旧诗集封皮上', '直接塞进他手心里'],
       remoteTypes: ['短别报平安长信', '夹着老照片的寄回信笺'],
@@ -2080,10 +2069,6 @@
   function setGlobalStage(stage) {
     currentStage = stage;
     document.querySelectorAll('.stage-pill').forEach((p, i) => p.classList.toggle('active', i + 1 === stage));
-    const headerSubtitle = document.getElementById('header-sub');
-    const subtitle = STAGE_META[stage].headerSub ?? '';
-    headerSubtitle.textContent = subtitle;
-    headerSubtitle.hidden = !subtitle;
 
     syncFortunePanelForStage();
     rollComposerAll(true);

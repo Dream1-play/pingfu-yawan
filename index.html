@@ -1,0 +1,3349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>东厢书案 · 平甫雅玩集</title>
+<style>
+  :root {
+    --bg-outer: #1e1815;
+    --bg-paper: #f4eedc;
+    --bg-paper-dark: #e8dec3;
+    --bg-card: #faf6eb;
+    --ink-main: #2b211c;
+    --ink-muted: #6e5d52;
+    --cinnabar: #b5382a;
+    --cinnabar-dark: #8f281d;
+    --gold-orchid: #b08846;
+    --jade-green: #4a6b5d;
+    --plum-wine: #6b3343;
+    --border-line: #d3c5a6;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-outer);
+    background-image: radial-gradient(circle at 50% 0%, #382a24 0%, #171210 100%);
+    color: var(--ink-main);
+    font-family: "Songti SC", "Noto Serif SC", "STSong", "SimSun", Georgia, serif;
+    line-height: 1.65;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+
+  .app-container {
+    width: 100%;
+    max-width: 560px;
+    background-color: var(--bg-paper);
+    background-image:
+      linear-gradient(rgba(176, 136, 70, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(176, 136, 70, 0.055) 1px, transparent 1px);
+    background-size: 24px 24px;
+    min-height: 100vh;
+    box-shadow: 0 0 36px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding-bottom: 42px;
+  }
+
+  .header {
+    background: linear-gradient(180deg, #2e221d 0%, #211814 100%);
+    color: #f4eedc;
+    padding: 15px 14px 12px;
+    text-align: center;
+    border-bottom: 3px double var(--gold-orchid);
+  }
+
+  .header-sub {
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    color: #cbb382;
+    margin-bottom: 3px;
+  }
+
+  .header-title {
+    font-size: 21px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    margin: 0;
+    color: #fbf6e8;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  }
+
+  /* 极简五阶段选择栏（无简介、无剧透词） */
+  .stage-bar {
+    background: #281e1a;
+    color: #f4eedc;
+    padding: 9px 11px 10px;
+    border-bottom: 1px solid #4c3b32;
+  }
+
+  .stage-pills {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+  }
+
+  .stage-pill {
+    padding: 6px 2px;
+    border: 1px solid #544137;
+    border-radius: 6px;
+    background: #352822;
+    color: #cdbda8;
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 1.25;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .stage-pill strong {
+    display: block;
+    font-size: 11.5px;
+    margin-bottom: 1px;
+  }
+
+  .stage-pill span {
+    font-size: 10px;
+    opacity: 0.85;
+  }
+
+  .stage-pill.active {
+    background: var(--cinnabar);
+    border-color: #e4a86e;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(181, 56, 42, 0.45);
+  }
+
+  /* 玩家自设性情栏（支持快捷点选 + 自由输入确定） */
+  .route-bar {
+    background: #ebe2cb;
+    border-bottom: 1px solid var(--border-line);
+    padding: 8px 12px;
+  }
+
+  .route-chips-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-bottom: 7px;
+  }
+  .route-chips-row::-webkit-scrollbar { display: none; }
+
+  .route-label {
+    font-size: 11.5px;
+    font-weight: bold;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .route-chip {
+    padding: 3px 9px;
+    border: 1px solid #c9b796;
+    border-radius: 12px;
+    background: #fffdf7;
+    color: var(--ink-main);
+    font-family: inherit;
+    font-size: 11.5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .route-chip.active {
+    background: #2e221d;
+    color: #f4eedc;
+    border-color: #2e221d;
+  }
+
+  .route-custom-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .route-custom-row input[type="text"] {
+    padding: 5px 9px;
+    font-size: 12px;
+    border-radius: 6px;
+    background: #fffdf8;
+  }
+
+  .inline-confirm-btn {
+    padding: 5px 12px;
+    border: 1px solid var(--cinnabar);
+    border-radius: 6px;
+    background: var(--cinnabar);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .inline-confirm-btn:active {
+    background: var(--cinnabar-dark);
+  }
+
+  .route-active-hint {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-top: 4px;
+  }
+
+  /* 主导航 */
+  .main-nav {
+    display: flex;
+    background: var(--bg-paper-dark);
+    border-bottom: 1px solid var(--border-line);
+    padding: 6px 8px 0;
+    gap: 5px;
+  }
+
+  .nav-btn {
+    flex: 1;
+    padding: 9px 3px;
+    border: 1px solid var(--border-line);
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    background: #e1d4b5;
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-btn.active {
+    background: var(--bg-paper);
+    color: var(--cinnabar);
+    border-color: var(--gold-orchid);
+    box-shadow: 0 -2px 6px rgba(0,0,0,0.04);
+  }
+
+  .tab-panel {
+    display: none;
+    padding: 13px;
+    animation: fadeIn 0.22s ease;
+  }
+
+  .tab-panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-line);
+    border-radius: 8px;
+    padding: 13px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 6px rgba(43, 33, 28, 0.05);
+  }
+
+  .card-title {
+    font-size: 14.5px;
+    font-weight: bold;
+    color: var(--ink-main);
+    border-left: 3px solid var(--cinnabar);
+    padding-left: 8px;
+    margin: 0 0 10px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mini-refresh {
+    padding: 3px 9px;
+    border: 1px solid var(--gold-orchid);
+    border-radius: 12px;
+    background: #fffdf7;
+    color: var(--cinnabar);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: bold;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .mini-refresh:active {
+    background: var(--gold-orchid);
+    color: #fff;
+  }
+
+  .mode-switch {
+    display: flex;
+    background: var(--bg-paper-dark);
+    border-radius: 6px;
+    padding: 3px;
+    margin-bottom: 11px;
+    border: 1px solid var(--border-line);
+    gap: 3px;
+  }
+
+  .mode-btn {
+    flex: 1;
+    padding: 7px 6px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .mode-btn.active {
+    background: #2e221d;
+    color: #f4eedc;
+  }
+
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .chip {
+    padding: 5px 10px;
+    border: 1px solid var(--border-line);
+    border-radius: 14px;
+    background: #fffdf7;
+    color: var(--ink-main);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .chip.active, .chip:active {
+    background: var(--cinnabar);
+    color: #fff;
+    border-color: var(--cinnabar);
+  }
+
+  .chip.r18-chip.active {
+    background: var(--plum-wine);
+    border-color: var(--plum-wine);
+  }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    border: 1px solid #c5b492;
+    border-radius: 6px;
+    padding: 9px 10px;
+    background: #fffdf8;
+    color: var(--ink-main);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+
+  textarea:focus, input[type="text"]:focus {
+    border-color: var(--cinnabar);
+  }
+
+  /* 抽签与拾景拼盘 */
+  .tube-area {
+    text-align: center;
+    padding: 10px 6px 6px;
+  }
+
+  .bamboo-tube {
+    width: 86px;
+    height: 128px;
+    margin: 0 auto 10px;
+    background: linear-gradient(90deg, #6e4e2e 0%, #9c7449 45%, #5c3f23 100%);
+    border-radius: 8px 8px 14px 14px;
+    border: 2px solid #3d2814;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #f4eedc;
+    font-weight: bold;
+    font-size: 16px;
+    writing-mode: vertical-rl;
+    letter-spacing: 4px;
+    cursor: pointer;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.22);
+    user-select: none;
+  }
+
+  .bamboo-tube::before {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: 16px;
+    right: 16px;
+    height: 12px;
+    background: repeating-linear-gradient(90deg, #d7bc83 0 5px, #8b6a3b 5px 8px);
+    border-radius: 3px 3px 0 0;
+    border: 1px solid #4a3319;
+  }
+
+  .bamboo-tube.r18-tube {
+    background: linear-gradient(90deg, #4b232d 0%, #7c3b4c 45%, #3d1b23 100%);
+    border-color: #2c1218;
+  }
+
+  .bamboo-tube.shaking { animation: shakeTube 0.45s ease-in-out; }
+
+  @keyframes shakeTube {
+    0% { transform: rotate(0deg); }
+    20% { transform: rotate(-14deg); }
+    40% { transform: rotate(14deg); }
+    60% { transform: rotate(-10deg); }
+    80% { transform: rotate(10deg); }
+    100% { transform: rotate(0deg); }
+  }
+
+  .fortune-card {
+    background: #fffaf0;
+    border: 2px solid var(--cinnabar);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: left;
+    margin-top: 10px;
+    display: none;
+  }
+
+  .fortune-card.r18-card {
+    background: #fdf6f7;
+    border-color: var(--plum-wine);
+  }
+
+  .fortune-tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 10px;
+    background: #f0e3c4;
+    color: #5a4327;
+    margin-bottom: 5px;
+    font-weight: bold;
+  }
+
+  .fortune-card.r18-card .fortune-tag {
+    background: #f2dce2;
+    color: var(--plum-wine);
+  }
+
+  .r18-intensity-bar {
+    background: #f7eef0;
+    border: 1px solid #dfc5cc;
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    display: none;
+  }
+
+  .slot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+
+  .slot-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    background: #fffdf7;
+    border: 1px solid var(--border-line);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+
+  .slot-row.locked {
+    border-color: var(--gold-orchid);
+    background: #fbf3de;
+  }
+
+  .slot-label {
+    font-size: 11px;
+    color: var(--cinnabar);
+    font-weight: bold;
+    margin-bottom: 2px;
+  }
+
+  .slot-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .slot-btn {
+    padding: 2px 7px;
+    border: 1px solid #cbb996;
+    border-radius: 4px;
+    background: #f7f0de;
+    color: var(--ink-main);
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .slot-btn.locked {
+    background: var(--gold-orchid);
+    color: #fff;
+    border-color: var(--gold-orchid);
+  }
+
+  .history-strip {
+    margin-top: 10px;
+    border-top: 1px dashed var(--border-line);
+    padding-top: 8px;
+    text-align: left;
+  }
+
+  .history-item {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    padding: 4px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .history-item:hover {
+    background: #efe6cf;
+    color: var(--ink-main);
+  }
+
+  /* 落墨猜想与回执 */
+  .monitor-box {
+    background: #271e1a;
+    color: #efe6cf;
+    border-radius: 8px;
+    padding: 11px 12px;
+    margin-top: 10px;
+    border: 1px solid var(--gold-orchid);
+  }
+
+  .monitor-header {
+    font-size: 12px;
+    color: #cbb382;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .meter-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+
+  .meter-bar-bg {
+    flex: 1;
+    height: 7px;
+    background: #3d302a;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .meter-bar-fill {
+    height: 100%;
+    background: var(--cinnabar);
+    width: 30%;
+    transition: width 0.3s, background 0.3s;
+  }
+
+  .monitor-quote {
+    font-size: 12.5px;
+    color: #faeacc;
+    background: rgba(255,255,255,0.06);
+    padding: 7px 9px;
+    border-radius: 5px;
+    margin-top: 6px;
+    border-left: 2px solid var(--gold-orchid);
+  }
+
+  .receipt-box {
+    background: #f7f1e1;
+    border: 1px dashed var(--cinnabar);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: #362822;
+    white-space: pre-wrap;
+    line-height: 1.6;
+  }
+
+  .action-btn {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 6px;
+    background: var(--cinnabar);
+    color: #fff;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(181, 56, 42, 0.28);
+  }
+
+  .action-btn:active {
+    background: var(--cinnabar-dark);
+    transform: translateY(1px);
+  }
+
+  .secondary-btn {
+    background: #3d2e27;
+    box-shadow: none;
+  }
+
+  /* 账房 */
+  .budget-banner {
+    display: flex;
+    justify-content: space-between;
+    background: #2e221d;
+    color: #f4eedc;
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+
+  .budget-num {
+    color: #e8be6b;
+    font-weight: bold;
+    font-size: 16px;
+  }
+
+  .claim-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border-line);
+    font-size: 13px;
+    gap: 8px;
+  }
+
+  .claim-item:last-child { border-bottom: none; }
+
+  .toggle-pill {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    border: 1px solid var(--border-line);
+    cursor: pointer;
+    font-family: inherit;
+    flex-shrink: 0;
+  }
+
+  .toggle-pill.approved {
+    background: var(--jade-green);
+    color: #fff;
+    border-color: var(--jade-green);
+  }
+
+  .toggle-pill.rejected {
+    background: #e8dec3;
+    color: var(--ink-muted);
+  }
+
+  .shop-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .shop-item {
+    border: 1px solid var(--border-line);
+    background: #fffdf7;
+    border-radius: 6px;
+    padding: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .shop-item.selected {
+    border-color: var(--cinnabar);
+    background: #fdf2ef;
+  }
+
+  .shop-item-name {
+    font-weight: bold;
+    font-size: 12.5px;
+  }
+
+  .shop-item-price {
+    font-size: 11.5px;
+    color: var(--cinnabar);
+    margin-top: 2px;
+  }
+
+  /* 子导航与私物 */
+  .sub-nav {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .sub-btn {
+    flex: 1;
+    padding: 7px 4px;
+    border: 1px solid var(--gold-orchid);
+    border-radius: 6px;
+    background: #fffdf7;
+    color: var(--ink-main);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .sub-btn.active {
+    background: var(--gold-orchid);
+    color: #fff;
+  }
+
+  .seal-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #ede2c6;
+    padding: 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border-line);
+  }
+
+  #sealCanvas {
+    width: 180px;
+    height: 180px;
+    border: 2px solid #8a795d;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.16);
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  .stamped-paper {
+    margin-top: 12px;
+    width: 100%;
+    background: #fffdf7;
+    border: 1px solid #d8c8a8;
+    padding: 12px;
+    border-radius: 6px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .stamp-img-preview {
+    width: 92px;
+    height: 92px;
+    border-radius: 4px;
+    border: 1px solid #e3d6ba;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    flex-shrink: 0;
+    background: #fbf6e8;
+  }
+
+  .lock-dials {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 12px 0;
+  }
+
+  .dial-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #2b211c;
+    color: #e8be6b;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--gold-orchid);
+  }
+
+  .dial-btn {
+    background: none;
+    border: none;
+    color: #cbb382;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 2px 8px;
+  }
+
+  .dial-num {
+    font-size: 22px;
+    font-weight: bold;
+    margin: 2px 0;
+  }
+
+  .npc-card {
+    background: #fffdf7;
+    border: 1px solid var(--border-line);
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+
+  .npc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  .npc-name {
+    font-weight: bold;
+    font-size: 13.5px;
+    color: var(--ink-main);
+  }
+
+  .npc-role {
+    font-size: 11px;
+    color: var(--cinnabar);
+    background: #faece8;
+    padding: 1px 7px;
+    border-radius: 10px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(34, 26, 22, 0.95);
+    color: #f4eedc;
+    padding: 9px 18px;
+    border-radius: 20px;
+    font-size: 12.5px;
+    border: 1px solid var(--gold-orchid);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    z-index: 999;
+    white-space: nowrap;
+  }
+
+  .toast.show { opacity: 1; }
+  .play-card > summary {
+    cursor: pointer;
+    font-weight: bold;
+    color: var(--cinnabar-dark);
+    padding-block: 3px;
+  }
+
+  .play-card[open] > summary { margin-bottom: 9px; }
+
+  .play-note {
+    margin: 6px 0 10px;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .play-form {
+    display: grid;
+    gap: 9px;
+  }
+
+  .play-form label, .play-select-label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    min-width: 0;
+  }
+
+  .play-form input:not([type="checkbox"]),
+  .play-form select, .play-form textarea, .play-select-label select {
+    width: 100%;
+    min-width: 0;
+    display: block;
+    margin-top: 4px;
+    padding: 8px;
+    border: 1px solid var(--border-line);
+    border-radius: 6px;
+    background: #fffdf7;
+    color: var(--ink-main);
+    font: inherit;
+    font-size: 13px;
+    font-weight: normal;
+  }
+
+  .play-form textarea { resize: vertical; }
+  .play-form input[type="checkbox"] { accent-color: var(--cinnabar); }
+
+  .play-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+    gap: 9px;
+  }
+
+  .play-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 9px;
+  }
+
+  .play-actions .action-btn {
+    flex: 1 1 130px;
+    width: auto;
+    margin-top: 0;
+  }
+
+  .play-form > .action-btn { margin-top: 0; }
+  .play-form + .play-records { margin-top: 14px; }
+  .play-records .receipt-box { overflow-wrap: anywhere; }
+  .play-records .play-form { margin-top: 10px; }
+  .play-inline { margin-top: 12px; }
+  .play-inline[open] { padding-bottom: 4px; }
+  .play-inline > summary { border-top: 1px dashed var(--border-line); padding-top: 8px; }
+
+  .play-storage-notice {
+    margin: 8px 13px 0;
+    border-left: 2px solid var(--gold-orchid);
+    padding-left: 8px;
+  }
+
+  .play-card[hidden], .play-card [hidden], #msg-log-button[hidden] { display: none; }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="header">
+    <div class="header-sub" id="header-sub" hidden></div>
+    <h1 class="header-title">平甫雅玩集</h1>
+  </div>
+
+  <!-- 极简阶段选择栏：仅显示阶段与分值，无剧透概括与简介 -->
+  <div class="stage-bar">
+    <div class="stage-pills" id="stage-pills">
+      <button class="stage-pill active" onclick="setGlobalStage(1)"><strong>阶段一</strong><span>0~20分</span></button>
+      <button class="stage-pill" onclick="setGlobalStage(2)"><strong>阶段二</strong><span>21~40分</span></button>
+      <button class="stage-pill" onclick="setGlobalStage(3)"><strong>阶段三</strong><span>41~60分</span></button>
+      <button class="stage-pill" onclick="setGlobalStage(4)"><strong>阶段四</strong><span>61~80分</span></button>
+      <button class="stage-pill" onclick="setGlobalStage(5)"><strong>阶段五</strong><span>81~100分</span></button>
+    </div>
+  </div>
+
+  <!-- 玩家自设性情（快捷选词 + 自由输入确定） -->
+  <div class="route-bar">
+    <div class="route-chips-row" id="route-chips-row">
+      <span class="route-label">性情自设：</span>
+      <button class="route-chip active" onclick="setPresetRoute('all', '随缘通用', this)">随缘通用</button>
+      <button class="route-chip" onclick="setPresetRoute('learner', '拙笔学字', this)">拙笔学字</button>
+      <button class="route-chip" onclick="setPresetRoute('talent', '诗画才女', this)">诗画才女</button>
+      <button class="route-chip" onclick="setPresetRoute('merchant', '市井活泛', this)">市井活泛</button>
+      <button class="route-chip" onclick="setPresetRoute('bold', '直球撩拨', this)">直球撩拨</button>
+    </div>
+    <div class="route-custom-row">
+      <input type="text" id="custom-route-input" placeholder="或自由输入你的性情/身份（如：嘴硬心软、爱吃甜、留过洋…）">
+      <button class="inline-confirm-btn" onclick="applyCustomRoute()">确定</button>
+    </div>
+    <div class="route-active-hint" id="route-active-hint" style="display:none;"></div>
+  </div>
+
+  <p id="play-storage-notice" class="play-note play-storage-notice" role="status" hidden>当前浏览设置无法保存玩法记录。刷新前可复制留存。</p>
+
+  <!-- 主导航 -->
+  <div class="main-nav">
+    <button class="nav-btn active" onclick="switchMainTab(0)">🎋 书斋摇签</button>
+    <button class="nav-btn" onclick="switchMainTab(1)">✉️ 案头传书</button>
+    <button class="nav-btn" onclick="switchMainTab(2)">💰 许府账房</button>
+    <button class="nav-btn" onclick="switchMainTab(3)">🏮 私物雅玩</button>
+  </div>
+
+  <!-- ================= 模块一：书斋摇签 & 东厢拾景 ================= -->
+  <div id="tab-0" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">
+        <span>红烛书斋 · 摇签与拾景</span>
+        <span style="font-size:11px; color:var(--ink-muted); font-weight:normal;" id="pool-count-badge"></span>
+      </div>
+
+      <div class="mode-switch">
+        <button id="lot-mode-tube" class="mode-btn active" onclick="setLotMode('tube')">🎋 摇签筒</button>
+        <button id="lot-mode-composer" class="mode-btn" onclick="setLotMode('composer')">🎲 东厢拾景（随机组局）</button>
+      </div>
+
+      <!-- 模式A：签筒 -->
+      <div id="panel-lot-tube">
+        <div style="font-size:12px; color:var(--ink-muted); margin-bottom:5px;">拣选签类：</div>
+        <div class="chip-group" id="fortune-cat-chips">
+          <button class="chip active" onclick="setOrderCat('daily', this)">🍵 烟火日常</button>
+          <button class="chip" onclick="setOrderCat('npc', this)">🎭 世态往来</button>
+          <button class="chip" onclick="setOrderCat('flirt', this)">🕯️ 窗下试探</button>
+          <button class="chip r18-chip" onclick="setOrderCat('r18', this)">🌙 28夜令</button>
+        </div>
+
+        <!-- 28夜令分寸细选（仅界面选轻重，不露任何后台词） -->
+        <div id="r18-intensity-bar" class="r18-intensity-bar">
+          <div style="font-size:12px; font-weight:bold; color:var(--plum-wine); margin-bottom:5px;">🌙 夜令分寸：</div>
+          <div class="chip-group" style="margin-bottom:0;" id="r18-sub-chips">
+            <button class="chip r18-chip active" onclick="setR18Sub('all', this)">随缘不拘</button>
+            <button class="chip r18-chip" onclick="setR18Sub('soft', this)">衣衫试探 / 贴近磨蹭</button>
+            <button class="chip r18-chip" onclick="setR18Sub('deep', this)">解衣交融 / 深入欢好</button>
+          </div>
+        </div>
+
+        <div class="tube-area">
+          <div id="bamboo-tube" class="bamboo-tube" onclick="drawFortune()">书斋雅签</div>
+          <div style="font-size:12px; color:var(--ink-muted);">轻叩竹筒，摇出一支眼下的题签</div>
+
+          <div id="fortune-card" class="fortune-card">
+            <span id="fortune-tag" class="fortune-tag"></span>
+            <div id="fortune-title" style="font-size:15px; font-weight:bold; color:var(--cinnabar);"></div>
+            <div id="fortune-body" style="font-size:13px; margin-top:6px;"></div>
+            <div id="fortune-stake" style="font-size:12px; color:var(--jade-green); margin-top:7px; font-weight:bold;"></div>
+          </div>
+        </div>
+
+        <div id="order-receipt" class="receipt-box"></div>
+        <button class="action-btn" onclick="copyReceipt('order-receipt')">📋 复制此签内容</button>
+      </div>
+
+      <!-- 模式B：东厢拾景随机拼盘 -->
+      <div id="panel-lot-composer" style="display:none;">
+        <div style="font-size:12px; color:var(--ink-muted); margin-bottom:6px;">将天时、去处、物件与你的举动随手拼成一幕，可锁定喜欢的几项单换其余：</div>
+        <div class="chip-group" id="composer-mood-chips">
+          <button class="chip active" onclick="setComposerMood('daily', this)">🍵 日常一幕</button>
+          <button class="chip" onclick="setComposerMood('flirt', this)">🕯️ 逗弄试探</button>
+          <button class="chip r18-chip" onclick="setComposerMood('r18', this)">🌙 红烛夜戏</button>
+        </div>
+
+        <div class="slot-list" id="slot-list"></div>
+
+        <button class="action-btn secondary-btn" style="margin-top:0;" onclick="rollComposerAll(false)">🎲 重换未锁定的项</button>
+        <div id="composer-receipt" class="receipt-box"></div>
+        <button class="action-btn" onclick="copyReceipt('composer-receipt')">📋 复制这一幕</button>
+      </div>
+
+      <!-- 最近抽签记录 -->
+      <div class="history-strip" id="history-strip" style="display:none;">
+        <div style="font-size:11.5px; font-weight:bold; color:var(--ink-muted); margin-bottom:4px;">📜 方才摇过的签（点此重看）：</div>
+        <div id="history-list"></div>
+      </div>
+    </div>
+
+    <details class="card play-card" id="submission-card">
+      <summary>📰 《北平晨报》投稿</summary>
+      <form id="submission-form" class="play-form">
+        <label>稿件题目<input name="title" maxlength="60" required></label>
+        <div class="play-fields">
+          <label>体裁
+            <select name="genre">
+              <option>随笔</option>
+              <option>白话诗</option>
+              <option>诗评</option>
+              <option>市井小记</option>
+            </select>
+          </label>
+          <label>署名方式
+            <select name="byline" id="submission-byline">
+              <option value="real">实名</option>
+              <option value="pen">笔名</option>
+            </select>
+          </label>
+        </div>
+        <label id="submission-pen-label" hidden>笔名<input id="submission-pen" name="pen" maxlength="24"></label>
+        <label>稿件或提纲<textarea name="body" rows="3" maxlength="2000" required></textarea></label>
+        <label><input type="checkbox" name="review"> 先请许季衡过目</label>
+        <button class="action-btn">生成投稿情节并收进投稿簿</button>
+      </form>
+      <p id="submission-closed" class="play-note" hidden>此阶段可以翻看旧稿与见报记录。</p>
+      <div class="play-records" id="submission-records" hidden>
+        <label class="play-select-label">投稿簿<select id="submission-picker"></select></label>
+        <p class="play-note" id="submission-status" role="status"></p>
+        <div class="receipt-box" id="submission-receipt"></div>
+        <div class="play-actions">
+          <button type="button" id="submission-copy" class="action-btn secondary-btn" onclick="copyReceipt('submission-receipt')">复制投稿情节</button>
+          <button type="button" id="submission-sequel" class="action-btn secondary-btn" onclick="showPublishedScene()">续写见报一幕</button>
+          <button type="button" id="submission-clipping" class="action-btn secondary-btn" onclick="openKeepsakeForm('clipping')">留存这张剪报</button>
+        </div>
+        <form id="submission-outcome" class="play-form">
+          <label>剧情进度
+            <select name="status" id="submission-outcome-status">
+              <option value="pending">等回音</option>
+              <option value="revision">收到退改</option>
+              <option value="published">确认已见报</option>
+            </select>
+          </label>
+          <label id="submission-fee-label" hidden>已收到的稿费（大洋）
+            <input type="number" name="fee" min="0" max="9999" step="1" placeholder="未收到可留空">
+          </label>
+          <button class="action-btn secondary-btn">更新进度与账房</button>
+        </form>
+      </div>
+    </details>
+  </div>
+
+  <!-- ================= 模块二：案头传书局 ================= -->
+  <div id="tab-1" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>案头传书 · 尺素便笺</span>
+        <button class="mini-refresh" onclick="fillMsgInspiration()">✨ 替我想一句</button>
+      </div>
+      <div class="mode-switch" id="msg-mode-switch">
+        <button id="msg-mode-local" class="mode-btn active" onclick="setMsgMode('local')">同院/同城（递便笺·塞门缝）</button>
+        <button id="msg-mode-remote" class="mode-btn" onclick="setMsgMode('remote')">远行寄信（家书·电报）</button>
+      </div>
+
+      <div id="local-options">
+        <div style="font-size:12px; color:var(--ink-muted); margin-bottom:5px;">如何送到他手里：</div>
+        <div class="chip-group" id="local-delivery-chips"></div>
+      </div>
+
+      <div id="remote-options" style="display:none;">
+        <div style="font-size:12px; color:var(--ink-muted); margin-bottom:5px;">寄送方式：</div>
+        <div class="chip-group" id="remote-type-chips"></div>
+      </div>
+
+      <div style="font-size:12px; color:var(--ink-muted); margin:6px 0 5px;">添个小记号（不落字也可直接传情）：</div>
+      <div class="chip-group">
+        <button class="chip" onclick="appendSymbol('【在纸角画了个歪扭的小太阳☀️】')">☀️ 小太阳</button>
+        <button class="chip" onclick="appendSymbol('【照着衣橱描了一枝兰草🌿】')">🌿 画兰草</button>
+        <button class="chip" onclick="appendSymbol('【蘸红印泥按了个小指印🐾】')">🐾 按指印</button>
+        <button class="chip" onclick="appendSymbol('【只画了个大大的问号？】')">❓ 问号</button>
+        <button class="chip" onclick="appendSymbol('【在信纸边包了一颗水果糖🍬】')">🍬 夹颗糖</button>
+      </div>
+
+      <textarea id="msg-input" rows="3" placeholder="写几句想塞给他的话……" oninput="updateMsgMonitor()"></textarea>
+
+      <div class="monitor-box">
+        <div class="monitor-header">
+          <span>✒️ 拆信估摸</span>
+          <span id="msg-cost-display">字数：0 字</span>
+        </div>
+        <div class="meter-row">
+          <span style="width:66px;">面皮热意</span>
+          <div class="meter-bar-bg"><div id="bar-blush" class="meter-bar-fill" style="width:20%; background:#d96b52;"></div></div>
+          <span id="val-blush" style="width:54px; text-align:right;">微凉</span>
+        </div>
+        <div class="meter-row">
+          <span style="width:66px;">心里波澜</span>
+          <div class="meter-bar-bg"><div id="bar-pulse" class="meter-bar-fill" style="width:25%; background:#e8be6b;"></div></div>
+          <span id="val-pulse" style="width:54px; text-align:right;">沉静</span>
+        </div>
+        <div id="monitor-quote" class="monitor-quote"></div>
+      </div>
+
+      <div id="msg-receipt" class="receipt-box"></div>
+      <div class="play-actions">
+        <button class="action-btn" onclick="copyReceipt('msg-receipt')">📋 复制这封字条/信件</button>
+        <button class="action-btn secondary-btn" id="msg-log-button" onclick="saveMailStub()" hidden>留一份寄信存根</button>
+      </div>
+    </div>
+
+    <details class="card play-card" id="mail-trace-card" hidden>
+      <summary>🔎 查信下落</summary>
+      <p id="mail-trace-empty" class="play-note">写好一封远行信件后，点「留一份寄信存根」，就能从这里顺着邮路查问。</p>
+      <div class="play-records" id="mail-trace-records" hidden>
+        <label class="play-select-label">寄信存根<select id="mail-trace-picker"></select></label>
+        <p class="play-note" id="mail-trace-status" role="status"></p>
+        <form class="play-form" id="mail-trace-form">
+          <label>从哪儿查<select name="route" id="mail-trace-route"></select></label>
+          <button class="action-btn">查问一次</button>
+        </form>
+        <div id="mail-trace-receipt" class="receipt-box"></div>
+        <div class="play-actions">
+          <button class="action-btn secondary-btn" type="button" id="mail-trace-copy" onclick="copyReceipt('mail-trace-receipt')">复制存根</button>
+          <button class="action-btn secondary-btn" type="button" id="mail-trace-reply" onclick="toggleMailReply()">标记收到回音</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- ================= 模块三：许府账房与街市 ================= -->
+  <div id="tab-2" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span id="eco-card-title">许府家用账房</span>
+        <button class="mini-refresh" onclick="shuffleClaimsOnly()">🎲 换一批单据</button>
+      </div>
+
+      <div class="budget-banner">
+        <div>本月可用：<span id="eco-total" class="budget-num">200</span> <span class="eco-unit">大洋</span></div>
+        <div>账面结余：<span id="eco-remain" class="budget-num">142</span> <span class="eco-unit">大洋</span></div>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
+          <span><strong>1. 核定许季衡本月零用：</strong></span>
+          <span style="color:var(--cinnabar); font-weight:bold;"><span id="pocket-val">3</span> <span class="eco-unit">大洋</span></span>
+        </div>
+        <input type="range" id="pocket-slider" min="0" max="20" value="3" style="width:100%; accent-color:var(--cinnabar);" oninput="recalcBudget()">
+        <div id="pocket-comment" style="font-size:12px; color:var(--ink-muted); margin-top:2px;"></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:13px; font-weight:bold;">2. 案头待批的单据：</span>
+      </div>
+      <div id="claims-list"></div>
+      <div id="submission-ledger" class="receipt-box" hidden></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span id="shop-title">3. 街市采买</span>
+        <button class="mini-refresh" onclick="shuffleShopOnly()">🎲 换一批货品</button>
+      </div>
+      <div id="shop-grid" class="shop-grid"></div>
+
+      <div id="eco-receipt" class="receipt-box"></div>
+      <button class="action-btn" onclick="copyReceipt('eco-receipt')">📋 复制家用批条</button>
+    </div>
+  </div>
+
+  <!-- ================= 模块四：私物与往来 ================= -->
+  <div id="tab-3" class="tab-panel">
+    <div class="sub-nav">
+      <button class="sub-btn active" onclick="switchSubTab(0)">🪨 治印工坊</button>
+      <button class="sub-btn" onclick="switchSubTab(1)">🔐 底层铁盒</button>
+      <button class="sub-btn" onclick="switchSubTab(2)">📇 胡同往来</button>
+    </div>
+
+    <!-- 子模块 4A：治印工坊 -->
+    <div id="sub-0" class="card">
+      <div class="card-title">
+        <span>寿山石私章工坊</span>
+        <span style="font-size:11.5px; color:var(--ink-muted); font-weight:normal;">输入中文、英文或符号点确定</span>
+      </div>
+      <div class="chip-group" id="seal-preset-chips"></div>
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <input type="text" id="seal-custom-input" maxlength="12" value="平甫" placeholder="输入想刻的中文、英文或符号（点确定排版）">
+        <button class="inline-confirm-btn" onclick="confirmSealInput()">确定</button>
+      </div>
+      <div class="chip-group" style="margin-bottom:10px;">
+        <button class="chip active" id="carve-yang-btn" onclick="setCarveMode('yang', this)">朱文（红字白底）</button>
+        <button class="chip" id="carve-yin-btn" onclick="setCarveMode('yin', this)">白文（白字红底）</button>
+        <button class="chip" onclick="toggleStoneColor()">🪨 换石料：<span id="stone-name-badge">寿山芙蓉石</span></button>
+      </div>
+
+      <div class="seal-stage">
+        <div style="font-size:12px; color:var(--ink-muted); margin-bottom:8px;">👆 先点「确定」落墨，再用手指/鼠标在印石上刮开石粉</div>
+        <canvas id="sealCanvas" width="360" height="360"></canvas>
+        <div style="display:flex; gap:8px; margin-top:10px; width:100%;">
+          <button class="action-btn secondary-btn" style="margin-top:0; padding:8px;" onclick="resetSealCanvas(true)">重新打磨</button>
+          <button class="action-btn" style="margin-top:0; padding:8px;" onclick="stampSeal()">蘸朱砂盖印</button>
+        </div>
+
+        <div id="stamped-paper" class="stamped-paper">
+          <div style="flex:1;">
+            <div style="font-weight:bold; font-size:13.5px; color:var(--cinnabar);">朱砂印蜕已成</div>
+            <div id="stamp-desc" style="font-size:12px; color:var(--ink-muted); margin-top:3px;"></div>
+            <button class="mini-refresh" style="margin-top:7px;" onclick="downloadStampImage()">💾 保存印蜕图片</button>
+          </div>
+          <img id="stamp-img-preview" class="stamp-img-preview" alt="朱砂印蜕">
+        </div>
+      </div>
+
+      <div id="seal-receipt" class="receipt-box"></div>
+      <button class="action-btn" onclick="copyReceipt('seal-receipt')">📋 复制这方印蜕</button>
+    </div>
+
+    <!-- 子模块 4B：偷翻底层铁盒 -->
+    <div id="sub-1" class="card" style="display:none;">
+      <div class="card-title">
+        <span>书桌最底层带锁铁盒</span>
+        <span style="font-size:11.5px; color:var(--ink-muted); font-weight:normal;">趁书房无人</span>
+      </div>
+
+      <div style="background:#efe6cf; padding:10px; border-radius:6px; text-align:center; border:1px solid var(--border-line);">
+        <div style="font-size:12px; color:var(--ink-muted);" id="box-hint-text"></div>
+        <div class="lock-dials">
+          <div class="dial-box">
+            <button class="dial-btn" onclick="stepDial(0, 1)">▲</button>
+            <div id="dial-0" class="dial-num">0</div>
+            <button class="dial-btn" onclick="stepDial(0, -1)">▼</button>
+          </div>
+          <div class="dial-box">
+            <button class="dial-btn" onclick="stepDial(1, 1)">▲</button>
+            <div id="dial-1" class="dial-num">1</div>
+            <button class="dial-btn" onclick="stepDial(1, -1)">▼</button>
+          </div>
+          <div class="dial-box">
+            <button class="dial-btn" onclick="stepDial(2, 1)">▲</button>
+            <div id="dial-2" class="dial-num">4</div>
+            <button class="dial-btn" onclick="stepDial(2, -1)">▼</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="action-btn" style="margin-top:0; padding:8px;" onclick="unlockBox(false)">🔑 拨动密码开锁</button>
+          <button class="action-btn secondary-btn" style="margin-top:0; padding:8px;" onclick="unlockBox(true)">🧷 用发钗轻轻拨开</button>
+        </div>
+      </div>
+
+      <div id="box-loot-box" style="display:none; margin-top:10px; background:#fffdf7; border:1px solid var(--gold-orchid); border-radius:6px; padding:10px;">
+        <div style="font-size:12px; color:var(--cinnabar); font-weight:bold;">✨ 盒盖开了，夹层里压着：</div>
+        <div id="box-loot-title" style="font-size:14.5px; font-weight:bold; margin:4px 0;"></div>
+        <div id="box-loot-desc" style="font-size:12.5px; color:var(--ink-muted);"></div>
+        <button class="action-btn secondary-btn" type="button" onclick="openKeepsakeForm('box')">留存这件旧物</button>
+      </div>
+
+      <div id="box-receipt" class="receipt-box"></div>
+      <button class="action-btn" onclick="copyReceipt('box-receipt')">📋 复制翻到的物事</button>
+
+      <details class="play-card play-inline" id="keepsake-card">
+        <summary>🗂️ 时光留痕</summary>
+        <p id="keepsake-empty" class="play-note">从铁盒收一件旧物，或从投稿簿留一张剪报，下回便能拿它续一幕。</p>
+        <form class="play-form play-inline" id="keepsake-form" hidden>
+          <label><span id="keepsake-source-label">给这件旧物留一句话</span><textarea name="note" rows="2" maxlength="180" required placeholder="记一件确实在剧情里发生过的事"></textarea></label>
+          <button class="action-btn">收进时光留痕</button>
+        </form>
+        <div class="play-records" id="keepsake-records" hidden>
+          <label class="play-select-label">收存的旧物<select id="keepsake-picker"></select></label>
+          <div class="receipt-box" id="keepsake-receipt"></div>
+          <div class="play-actions">
+            <button class="action-btn secondary-btn" type="button" onclick="showKeepsakeScene()">续写这一幕</button>
+            <button class="action-btn secondary-btn" type="button" onclick="copyReceipt('keepsake-receipt')">复制当前内容</button>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- 子模块 4C：胡同往来人物 -->
+    <div id="sub-2" class="card" style="display:none;">
+      <div class="card-title">
+        <span>胡同往来 · 旧友与街坊</span>
+        <button class="mini-refresh" onclick="drawRandomNpcEvent()">🎲 随手偶遇一人</button>
+      </div>
+      <div id="npc-list"></div>
+      <div id="npc-receipt" class="receipt-box"></div>
+      <button class="action-btn" onclick="copyReceipt('npc-receipt')">📋 复制这段偶遇</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">已复制</div>
+
+<script>
+  // ====== 全局状态 ======
+  let currentStage = 1; // 1..5
+  let currentRoute = 'all'; // all | learner | talent | merchant | bold
+  let customRouteText = '';
+  let lotMode = 'tube'; // tube | composer
+  let orderCat = 'daily'; // daily | npc | flirt | r18
+  let r18Sub = 'all'; // all | soft | deep
+  let composerMood = 'daily'; // daily | flirt | r18
+  let drawHistory = [];
+
+  // ====== 后台静默阶段配置（绝不向前端输出概括/剧透提示） ======
+  const STAGE_META = {
+    1: {
+      allowRemoteMsg: false,
+      localDeliveries: ['从东厢书房门缝塞进去', '压在八仙桌白瓷茶碗下', '托陈妈送去北大红楼讲台', '夹在描红字帖或书页里'],
+      remoteTypes: [],
+      boxHint: '锁扣上刻着三格铜字轮，许是那几个旧岁数（014 / 022 / 024），也可拿发钗试着拨开。',
+      validCodes: ['014', '022', '024'],
+      sealPresets: [
+        { label: '平甫', val: '平甫' },
+        { label: '兰草🌿', val: '🌿' },
+        { label: '小太阳☀️', val: '☀️' },
+        { label: '小爪🐾', val: '🐾' },
+        { label: '静好', val: '静好' }
+      ]
+    },
+    2: {
+      allowRemoteMsg: true,
+      localDeliveries: ['临行前塞进他藤箱夹层', '压在东厢书案镇纸下', '托陈妈转交'],
+      remoteTypes: ['按字计费加急电报（1字=1大洋）', '跨洋平信（附北平近况）', '托女子学堂收发室转寄家书'],
+      boxHint: '铜字轮或许记着旧岁数或生辰（014 / 022 / 018），也可直接用发钗轻轻拨开。',
+      validCodes: ['014', '022', '024', '018', '108'],
+      sealPresets: [
+        { label: '平甫', val: '平甫' },
+        { label: '盼归', val: '盼归' },
+        { label: '兰草🌿', val: '🌿' },
+        { label: '小太阳☀️', val: '☀️' },
+        { label: '勿忘', val: '勿忘' }
+      ]
+    },
+    3: {
+      headerSub: '民国廿四年前后 · 槐树胡同小家',
+      allowRemoteMsg: true,
+      localDeliveries: ['压在他晨起看报的茶碟下', '塞进他长衫袖袋或公文包', '躲门后等他散课亲手递上', '夹进他正在刻章的印盒里'],
+      remoteTypes: ['短途出门互寄明信片', '托学生顺路带进北大研究室'],
+      boxHint: '铜字轮常停在生辰或旧年（018 / 014 / 026），也可直接用发钗拨开。',
+      validCodes: ['014', '018', '022', '024', '026', '108'],
+      sealPresets: [
+        { label: '平甫', val: '平甫' },
+        { label: '吾妻', val: '吾妻' },
+        { label: '同心', val: '同心' },
+        { label: '月白🌙', val: '🌙' },
+        { label: '兰草🌿', val: '🌿' }
+      ]
+    },
+    4: {
+      headerSub: '风云变幻 · 书斋与远方寓所',
+      allowRemoteMsg: true,
+      localDeliveries: ['趁煤油灯未熄压在枕畔', '塞进他洗得发白的旧长衫口袋', '缝进随身棉帕夹角'],
+      remoteTypes: ['战时邮政平信', '加急简短电报', '托同乡顺路捎带'],
+      boxHint: '铜字轮记着生辰或旧岁数（018 / 022 / 026），也可拿发钗拨开。',
+      validCodes: ['014', '018', '022', '024', '026', '028', '108'],
+      sealPresets: [
+        { label: '言午', val: '言午' },
+        { label: '心肝', val: '心肝' },
+        { label: '阿树', val: '阿树' },
+        { label: '平安', val: '平安' },
+        { label: '🌿', val: '🌿' }
+      ]
+    },
+    5: {
+      headerSub: '山河历尽 · 案前灯火相依',
+      allowRemoteMsg: true,
+      localDeliveries: ['放进他早晨必摸的乌木烟盒旁', '压在老花镜或旧诗集封皮上', '直接塞进他手心里'],
+      remoteTypes: ['短别报平安长信', '夹着老照片的寄回信笺'],
+      boxHint: '旧铜扣早已不怎么设防（018 / 022 / 024），随手一拨便能开。',
+      validCodes: ['014', '018', '022', '024', '026', '028', '108', '520', '999'],
+      sealPresets: [
+        { label: '言午', val: '言午' },
+        { label: '白首', val: '白首' },
+        { label: '共灯', val: '共灯' },
+        { label: '阿树', val: '阿树' },
+        { label: '🌿', val: '🌿' }
+      ]
+    }
+  };
+
+  // ====== 签库（纯玩家视角动作与物件，不规定他的反应，零剧透） ======
+  const FORTUNE_DB = {
+    1: {
+      daily: [
+        { tag: '🍵 东厢茶盏', title: '【上上签 · 盐茶盲试】', body: '泡好三盏一模一样的白瓷盖碗茶端进东厢，两盏放了冰糖，一盏悄悄掺了半勺细盐，笑盈盈推到他手边请他先挑一盏尝。', stake: '彩头：若是再挑中那盏咸茶，今晚便罚他替你研墨铺纸。', routes: ['all','learner','merchant','bold'] },
+        { tag: '📖 案前问字', title: '【吉签 · 大白话拆诗】', body: '指着他案头上刚写好的半页新诗，偏过头一本正经问他：这些文绉绉的句子，到底能换几斤米，还是能当饭吃？', stake: '彩头：若是答不上来，明儿散课得带去东安市场买块糕点。', routes: ['all','learner','merchant'] },
+        { tag: '🖋️ 墨迹题边', title: '【奇签 · 诗稿空白添一笔】', body: '趁他去廊下抽早烟的工夫，站在书案前，拿起笔在他未写完的诗稿空白处顺手改了一个韵脚，或批上一句短评。', stake: '彩头：把笔搁回原处，坐在窗边等着他端着茶进来翻开那页纸。', routes: ['all','talent'] },
+        { tag: '🪙 翻查旧账', title: '【财迷签 · 盘点长衫口袋】', body: '走去东厢门口伸出掌心，请教这位书呆子教授家里米面油盐怎么支应，顺道问问他今儿长衫兜里还藏着几枚铜板。', stake: '彩头：往后许府的买菜与烟丝账本，不妨先归你过目。', routes: ['all','merchant'] },
+        { tag: '🌿 院中晒书', title: '【清风签 · 翻出一片干兰叶】', body: '午后日光正好，帮着陈妈把东厢几箱旧线装书抱到老槐树下晒风，无意从一本发黄诗集里抖落出一片夹得平平整整的干枯兰叶。', stake: '彩头：捏着那片兰叶走过去，问问他这是哪一年顺手夹进书里的。', routes: ['all','learner','talent'] },
+        { tag: '🍡 灶房点心', title: '【甜食签 · 边角微焦的桂花糕】', body: '自己在灶房鼓捣了半下午，端出一碟边角烤得微焦的桂花点心放到他书案边，托着腮蹲在桌角，眼巴巴盯着他夹起第一块。', stake: '彩头：只要他咬下去敢皱半下眉头，这月买烟丝的钱就扣一半。', routes: ['all','learner','merchant'] },
+        { tag: '🎨 涂鸦交差', title: '【趣签 · 字帖变画纸】', body: '嫌描红字帖枯燥乏味，把今日要交的整张宣纸画满了歪扭小太阳、院里老槐树，外加一只叼着长烟嘴的小人儿。', stake: '彩头：大摇大摆把纸铺在他面前，请先生批个甲上。', routes: ['all','learner','bold'] },
+        { tag: '🌧️ 雨夜敲门', title: '【灯影签 · 借一盏煤油灯】', body: '夜半刮风吹熄了北屋案上的蜡烛，你抱着一床薄被或提着熄灭的灯笼，赤脚踩上青砖台阶去敲响东厢那扇虚掩的书房门。', stake: '彩头：门开之后借着他屋里的亮光喝半碗热茶，先不急着回房。', routes: ['all','bold','learner'] },
+        { tag: '🎭 东安市场', title: '【市井签 · 扯布与听戏】', body: '等他傍晚下课回来，挽起袖子拉他出门往东安市场逛一圈——先去布庄挑两匹素净布料，再去吉祥戏院门口凑个热闹买包糖炒栗子。', stake: '彩头：今天不聊圣贤书，挑最热闹的地方逛到天擦黑。', routes: ['all','merchant'] }
+      ],
+      npc: [
+        { tag: '👵 陈妈递话', title: '【灶房趣闻 · 陈妈悄悄掀帘】', body: '陈妈端着一碟刚出笼的桂花糕掀帘进屋，回头往东厢努了努嘴，压低嗓门向你学说方才少爷对着镜子理了三遍衣领才敢出门的模样。', routes: ['all'] },
+        { tag: '🚬 损友蹭饭', title: '【程少游拎酒进院】', body: '穿着三件套西装的程少游晃进槐树胡同讨酒喝，一口一个“嫂夫人”把你吹捧得天上有地下无，还顺便向你卖弄许教授在红楼讲台上的几桩老古板笑话。', routes: ['all','bold','merchant'] },
+        { tag: '🌸 女生问书', title: '【宋佩瑜递书试探】', body: '文学院女生宋佩瑜抱着一叠诗集在红楼外或胡同口迎面遇上你们，面上客气地喊了一声，眼神却不动声色打量你的衣着与谈吐。', routes: ['all','talent','bold'] },
+        { tag: '📰 报社邀稿', title: '【卢子敬来访喝茶】', body: '《北平晨报》副刊主编卢子敬来院里喝茶，无意瞄见八仙桌上你顺手写的一段字句，眼睛一亮，当场拍着公文包问你愿不愿意给副刊投一篇小文。', routes: ['all','talent'] },
+        { tag: '📜 老家来信', title: '【吴兴家书送进门】', body: '邮差送来一封从吴兴老宅寄出的毛笔厚信，信封上写着公爹许存礼的名字，里头多半又在考校北平新妇的晨昏规矩。', routes: ['all'] },
+        { tag: '🪭 腐儒路过', title: '【马文藻胡同口相遇】', body: '国学系讲师马文藻摇着一把折扇迎面走来，斜眼瞥见你们二人，慢悠悠地扯起腔调寒暄了几句门第与学堂规矩。', routes: ['all','bold','merchant'] },
+        { tag: '🎓 女校来客', title: '【丁素秋提点心盒登门】', body: '培华女子学堂教务长丁素秋夹着公文包登门拜访，一边正经谈起女子自立，眼神却直勾勾落在茶几那盒稻香村甜点上。', routes: ['all','learner','talent'] }
+      ],
+      flirt: [
+        { tag: '🖋️ 握腕描红', title: '【墨香签 · 讨教怎么执笔】', body: '练字时故意握不稳毛笔杆，抬眼请他俯身过来示范；趁他虚虚覆上你手背的瞬间，指尖顺势反勾一下他的指节。', stake: '问他一句：“先生的手这样稳，怎么方才墨都滴歪了？”', routes: ['all','learner','bold'] },
+        { tag: '🚬 夺走烟嘴', title: '【借味签 · 拿起他的乌木烟嘴】', body: '趁他埋头批阅讲义出神，你伸手把那支他常咬在唇间的乌木烟嘴抽走，举在指尖端详半晌，还凑近鼻尖闻了闻上面的烟草气。', stake: '笑眯眯问他：“这乌木烟嘴天天咬着，真有那么解闷？”', routes: ['all','bold'] },
+        { tag: '🍋 夸旁人一句', title: '【酸茶签 · 闲谈东厢外的人】', body: '一边替他添热茶，一边漫不经心地赞了一句：“今日在院门口撞见程先生，那身英式西装剪裁得倒真挺括精神。”', stake: '说完便低头专心剥橘子，余光偷瞄他怎么接这句闲话。', routes: ['all','bold','merchant'] },
+        { tag: '👕 掸粉笔灰', title: '【近身签 · 替他拍一拍衣领】', body: '见他刚下课回来袖口与立领肩头沾了白粉笔灰，走近半步伸手替他轻拍几下，指尖顺势擦过微乱的领口盘扣。', stake: '仰头靠近半寸：“站直些，领子后面还沾着一点呢。”', routes: ['all','bold'] },
+        { tag: '📜 门缝纸条', title: '【暗渡签 · 深夜门缝塞进字纸】', body: '夜半东厢还亮着灯，你悄悄赤脚走到门外，从门缝底下塞进去一张小纸条——上面不写正经字，只随手画了个记号或写一句“还不歇息？”。', stake: '塞完转身回屋吹灯，等着看明早饭桌上的光景。', routes: ['all','bold','learner'] },
+        { tag: '🕯️ 还一件旧衫', title: '【余温签 · 披着他的外衫敲门】', body: '把白日他忘在北屋椅背上的素色长衫披在肩上，踩着木屐去东厢门口递还给他，袖口还留着你身上淡淡的脂粉或皂角味。', stake: '歪头笑道：“风大，披着先生的衣裳过来还你，省得着凉。”', routes: ['all'] }
+      ],
+      r18: [
+        { tag: '🌙 贴身试探', title: '【隔衣签 · 书案前跌进怀里】', body: '东厢书案前挨得极近，你假装脚下一绊顺势跌进他怀里，手掌隔着薄薄的月白长衫，“不经意”按在他紧绷发烫的腰腹上没有立刻松开。', stake: '仰起脸贴近他发烫的鼻息，低声问一句：“先生站得这样稳，怎么心跳跳得比我还快？”', sub: 'soft' },
+        { tag: '🌙 解扣贴近', title: '【盘扣签 · 替他解开第一颗衣扣】', body: '屋里灯火暖得发闷，你凑上前替他解开立领最上方那颗盘扣，指腹顺着清瘦微凉的锁骨缓缓划过，垫脚贴近他耳廓轻轻呼出一口热气。', stake: '抓着他的衣襟不准他退：“闷得很，解开透透气罢了，先生躲什么？”', sub: 'soft' },
+        { tag: '🌙 偷吻试探', title: '【唇齿签 · 踮脚堵住他的说教】', body: '趁他又板起脸准备念几句大道理，直接踮脚伸手勾住他脖颈，不管不顾地贴上他微凉薄唇轻轻咬了一口，再停在咫尺之间喘气。', stake: '盯着他眼底慌乱的微光：“这回还念不念书了？”', sub: 'soft' },
+        { tag: '🌙 握腕按心', title: '【指尖签 · 拉过他的手贴在腰侧】', body: '灯芯拨得暗暗的，你拉过他那双沾着红印泥或墨痕的修长手掌，按在自己微烫的脸颊与纤细腰窝上，用指腹摩挲他微抖的指节。', stake: '轻声逗他：“手怎么这样烫，又这样抖？”', sub: 'soft' },
+        { tag: '🌙 红漆柜前', title: '【春宵签 · 主灯熄灭后的初夜解衣】', body: '正房红漆柜旁只留半寸烛火，你伸手按住他略微发颤的指尖，一颗颗替他拆开长衫盘扣，随即顺着他的力道仰躺在柔暖棉被里，小声让他慢一些。', stake: '咬紧下唇攥住他的臂弯，把滚烫脸颊埋进他颈侧。', sub: 'deep' },
+        { tag: '🌙 素白棉帕', title: '【棉帕签 · 咬住带墨香的手帕】', body: '窗外隐约还有院人走动的微响，怕不小心溢出一声细碎娇哼，你伸手抽过他长衫兜里那方带着淡淡烟草墨香的素白棉帕，横咬在齿间闷闷喘气。', stake: '眼尾沁着水光从帕子上方望过去，指尖抓乱他额前黑发。', sub: 'deep' },
+        { tag: '🌙 试探深浅', title: '【轻磨签 · 在湿润处反复打转】', body: '迟迟没等到他整根进来，只感觉那处滚烫硬物抵在湿润花唇口一下下蹭着打转，你又羞又急地踮起脚尖，伸手揽紧他僵硬的脊背低声催了一句。', stake: '贴在他耳边颤声软了语调：“别总磨着……你进来好不好？”', sub: 'deep' },
+        { tag: '🌙 咬肩留痕', title: '【牙印签 · 忍不住咬上他冷白肩头】', body: '被他抱在怀里十指紧扣着越顶越深，快感突然攀到顶峰无处躲闪时，你仰起头一口狠狠咬在他冷白的左肩头上，牙齿牢牢叼住皮肉不肯松口。', stake: '唇齿间尝到一点热意，双腿顺势勾紧他窄瘦的腰身。', sub: 'deep' }
+      ]
+    },
+
+    2: {
+      daily: [
+        { tag: '🧳 整装待发', title: '【行囊签 · 塞进藤箱底的手帕】', body: '船期将近，帮他在东厢收拾装衣裳的藤箱，悄悄把一方绣着小记号的手帕和一小包桂花糖塞进了最贴身那件衬衣夹层里。', stake: '叮嘱他：“到了外头没人在旁边看着，吃饭莫再光顾着啃硬面包。”', routes: ['all','learner','merchant'] },
+        { tag: '✉️ 越洋家书', title: '【尺素签 · 提笔写一封寄往大洋彼岸的信】', body: '铺开一张带着暗花纹的信纸，老老实实记下北平院里今天开了几朵花、陈妈又唠叨了什么，末尾再歪歪扭扭添个记号装进航空信封。', stake: '封信之前顺手夹进一片院子里的干花瓣。', routes: ['all','learner','talent'] },
+        { tag: '⚡ 简短电报', title: '【电报签 · 去电报局拍一封按字计费的电报】', body: '嫌平信海上走得太慢，攥着几块大洋跑去北平电报局，挑着最省钱又最气人的字眼拍一封加急电报过去：“人安，勿念，勿乱买书。”', stake: '一个字一块大洋，多一个字也不舍得花。', routes: ['all','bold','merchant'] },
+        { tag: '🎓 学堂长进', title: '【进修签 · 把学堂功课或登报剪报寄去】', body: '在北平的日子照样忙碌充实——把自己在培华学堂新学会的算账法子，或是《北平晨报》刚登出来的一小块豆腐干文章剪下来塞进信封寄去。', stake: '附上一行小字：“别小瞧留在北平的人，我也在好好挣大洋呢。”', routes: ['all','talent','merchant'] },
+        { tag: '🚢 同行赴美', title: '【破局签 · 拎着小皮箱直奔码头】', body: '不愿一人留在北平干等，干脆自己订了同班轮船票，拎着小皮箱直接站在甲板或船舱门口，笑眯眯朝正准备上船的他招了招手。', stake: '扬扬手里的船票：“许教授，往后在异国出门迷了路，谁替你问路？”', routes: ['all','bold','merchant'] },
+        { tag: '🌙 望月寄思', title: '【月色签 · 记下今晚窗外的银白月亮】', body: '临睡前推开正房木窗看一眼夜色，提笔在信末写了一句家常话：“北平今夜的月亮圆得像块大银元，不知你那头此刻是白天还是黑夜。”', stake: '折好信纸压在枕头底下，明儿一早去邮局寄走。', routes: ['all','learner','talent'] }
+      ],
+      npc: [
+        { tag: '🧔 邮路生疑', title: '【家信迟滞 · 隐约觉出信件少了几封】', body: '明明算着轮船邮期早该收到两封长信，这月却只零星收到老宅转来的一张短笺，院里陈妈扫地时无意漏出一句“老太爷前几日派人来问过信”。', routes: ['all'] },
+        { tag: '🍰 丁素秋帮衬', title: '【学堂收发 · 拎着桂花糕找丁先生】', body: '拎着一盒刚买的稻香村桂花糕走进培华教务室，请丁素秋教务长吃块甜点，顺便打听能不能借学堂收发室代收往来的挂号信。', routes: ['all','learner','talent'] },
+        { tag: '🍸 损友上门', title: '【程少游半夜敲门求代笔】', body: '程少游追女教员写了十张废稿还是不敢寄，夜里溜进槐树胡同，红着一张俊脸求你替他参谋情话，顺带吐槽许平甫走前那一副舍不得的傻样。', routes: ['all','bold','merchant'] },
+        { tag: '📰 报社秘密', title: '【领稿费撞破卢主编的副业】', body: '去《北平晨报》找卢子敬送稿子或拿稿费，正撞见这位儒雅主编手忙脚乱往公文包里塞一叠狗血武侠言情手稿。', routes: ['all','talent','merchant'] },
+        { tag: '👵 海运腊味', title: '【跟着陈妈捆一罐梅干菜】', body: '陈妈念叨着吴兴老家口味，拉着你在灶房忙活半天，装了一罐梅干菜与几双厚袜子封好箱，准备一并走海运寄过去。', routes: ['all'] }
+      ],
+      flirt: [
+        { tag: '🕯️ 临别拥抱', title: '【惜别签 · 拽住他临行前的衣袖】', body: '离行前的最后一晚，他在门口站了半晌欲言又止，你走上前直接伸手拽住他冰凉的袖口把人拉进屋里，额头贴着他胸口听一会儿心跳。', stake: '仰起头小声问：“明天就要走那样远，你现在就没有半句贴心话留给我？”', routes: ['all','bold'] },
+        { tag: '📜 故意气他', title: '【酸信签 · 信里随口提一句外人送伞】', body: '在寄出的长信末尾故意顺笔添了一句：“前几日散学突逢大雨，多亏同路的朋友撑伞一路送回胡同口，倒真周到。”', stake: '写完得意地吹干墨迹，封进信封等着看他回信能急成什么样。', routes: ['all','bold','merchant'] },
+        { tag: '🧣 交换贴身物', title: '【留念签 · 讨走他的旧棉帕或钢笔】', body: '临别前不准他两手空空走，非要摘下他常戴着的那方带墨香的手帕或旧钢笔留在北屋，顺便把你的一根发绳塞进他西装内袋。', stake: '“带在身上，见着它就当我盯梢看着你呢。”', routes: ['all'] },
+        { tag: '🔥 异国同行', title: '【暖手签 · 把凉手塞进他的大衣兜】', body: '异国街头傍晚起风冷得直哆嗦，你干脆走快两步，把冰凉的手直接揣进他西洋毛呢大衣宽大的口袋里，连带着扣紧了他的指头。', stake: '“外头风这么大，大衣口袋借我暖暖怎么了？”', routes: ['all','bold'] }
+      ],
+      r18: [
+        { tag: '🌙 书案惜别', title: '【案边签 · 离别前夜坐上红漆书案】', body: '明日一早便要登船，今夜怎么也舍不得安分睡去。你扶着他的肩坐上铺着毛毡的红漆书案边缘，主动分开双腿迎着他贴紧，十指紧扣按在散落的诗稿上。', stake: '贴在他滚烫耳畔轻喘：“今夜慢些……要把这一阵子的分量先记在身上。”', sub: 'deep' },
+        { tag: '🌙 锁骨红印', title: '【留记签 · 偏要咬在立领遮住的位置】', body: '解开半边衣扣贴近他微颤的锁骨，或者偏过头露出一截纤细脖颈，小声哄着他在明日旗袍立领刚好能遮住的那一寸皮肤上，重重吸吮出一枚深红印记。', stake: '手指顺着他后背脊线摸下去：“留在这儿，明儿谁也瞧不见。”', sub: 'soft' },
+        { tag: '🌙 隔空撩拨', title: '【夜话签 · 寄出一封写着“夜冷”的私信】', body: '深夜独自躺在被窝里提笔，在越洋家书的最后偷偷添上一行只有你们俩懂的话：“夜里北风透窗，忽然想起上回你指尖发烫的模样，被窝冷得很。”', stake: '末尾只画了一只红印泥小指印，折好寄向远方。', sub: 'soft' },
+        { tag: '🌙 侧卧贴合', title: '【冬夜签 · 被窝里从背后环住贴紧】', body: '寒夜窗外刮风，两人在厚棉被里侧身贴在一处。你背靠着他宽窄分明的胸膛往怀里缩，顺势抬起一条腿勾住他膝弯，迎着滚烫温度一点点往深处贴合。', stake: '抓过他穿过腋下的手掌，捂在自己发热的小腹上。', sub: 'deep' },
+        { tag: '🌙 水声作响', title: '【湿热签 · 听见静夜里的黏腻水声】', body: '夜深书斋安静得针落可闻，每一下缓慢的进出都在安静空气里带出清清楚楚的“噗嗤”水声；你羞得抬手捂住泛红的脸，腰肢却诚实地往他怀里贴得更紧。', stake: '从指缝里偷偷瞄着他同样发红的耳根，小声求他轻些。', sub: 'deep' },
+        { tag: '🌙 轻握脚踝', title: '【脚踝签 · 任由他单手握住白皙脚腕】', body: '掀开半角被褥，你故意把那只他向来偏爱的纤细脚踝往他掌心里递去，随后顺着他发紧的力道将一条长腿轻轻架上他肩侧，迎向更深的角度。', stake: '脚趾微微蜷缩起来，低哑着嗓子勾住他的脖子不许躲。', sub: 'deep' }
+      ]
+    },
+
+    3: {
+      daily: [
+        { tag: '🏮 合并一屋', title: '【归燕签 · 搬进北屋正房同住】', body: '把东厢那些乱七八糟的画册和枕被一股脑挪进北屋正房，正经指着靠墙那对描金兰草红漆橱柜，宣布往后早起第一眼便要见着人。', stake: '“今儿起不准再找借口躲去东厢熬半宿了。”', routes: ['all'] },
+        { tag: '💥 文人茶会', title: '【赴宴签 · 挽着胳膊走进红楼雅集】', body: '换上一件素雅立领旗袍挽着他出门赴茶会，瞧着他出门前对着穿衣镜整理了半天头发与领口，到了场子面对旁人打量时从容站在他身侧。', stake: '谁若敢出言轻视半句，不必急着退让。', routes: ['all','talent','bold'] },
+        { tag: '📸 留影纪念', title: '【照相签 · 拉去东安市场拍双人合影】', body: '硬拽着许教授走进东安市场照相馆，按着他在绸缎背景布前坐直；镁光灯闪亮前那一瞬，你悄悄在宽大袖口底下伸手勾住他的小指头。', stake: '“洗出来裁一张小的，以后塞进你怀表盖里头！”', routes: ['all','merchant','bold'] },
+        { tag: '💰 月薪上交', title: '【掌柜签 · 等他把薪水袋全数摆上桌】', body: '月底北大发薪水，你坐在八仙桌边拨着算盘珠或翻着账本，朝刚进门的他伸出手——先收走沉甸甸的大洋袋子，再数出三枚铜板和几块零花塞回他长衫兜里。', stake: '“下月想添什么旧书，先递条子报批。”', routes: ['all','merchant'] },
+        { tag: '✒️ 刻枚私印', title: '【治印签 · 讨一枚藏着两人名字的石章】', body: '看他左手捏印床、右手握刻刀正刻得入神，搬张小凳子凑在书案旁支着下巴盯他手指，顺便开口讨一枚把两个人的姓氏刻在一块儿的私章。', stake: '“刻歪了也不嫌弃，只要是你亲手磨出来的。”', routes: ['all','talent','learner'] },
+        { tag: '🏥 胃疼抓包', title: '【汤药签 · 端着苦药与蜜饯堵在书房】', body: '瞧出他连着抽烟喝浓茶熬夜又犯了老胃病，二话不说端来一碗黑乎乎的汤药和一碟甜蜜饯放在书桌正中，直接把桌上的烟盒收进袖子。', stake: '“要么乖乖喝完吃颗蜜饯，要么今晚别想碰笔杆。”', routes: ['all','bold'] },
+        { tag: '🎭 戏院雅座', title: '【包厢签 · 吉祥戏院剥瓜子看武生】', body: '包了吉祥戏院二楼雅座听梅派青衣，看到台上武生翻跟头精彩处忍不住轻声叫了声好，转头顺手往身旁一直安静坐着的许教授手里抓了一把瓜子仁。', stake: '偏头笑问他：“怎么不说话，台上的角儿不好看吗？”', routes: ['all','merchant','bold'] }
+      ],
+      npc: [
+        { tag: '🪭 茶会撞见', title: '【马文藻摇扇冷笑】', body: '茶会席间，马文藻摇着折扇冷不丁开口拿你的出身学堂打趣几句，还暗讽留洋大才子身边终究差了几分书香门第。', routes: ['all'] },
+        { tag: '🚬 聚会炫耀', title: '【程少游带着女教员赴宴】', body: '曾经半夜求你出主意追姑娘的程少游终于抱得美人归，得意洋洋邀你们下馆子吃饭，席间险些把当年找你充军师的陈年旧账全抖出来。', routes: ['all','bold'] },
+        { tag: '📰 副刊见报', title: '【卢子敬差人送来样刊与稿费单】', body: '报社小厮把最新一期《北平晨报》与一封大洋汇款单送进胡同，副刊最醒目的位子上印着你的名字（或一篇把许诗拆解得极妙的评析）。', routes: ['all','talent','merchant'] },
+        { tag: '🎓 门生上门', title: '【寒门学生林致远来送讲义】', body: '院门外响起轻轻的叩门声，穿着洗白学生装的瘦高青年林致远抱着讲义站在台阶下，一见你出来便恭敬低头喊了声“师母”。', routes: ['all'] },
+        { tag: '👵 灶房炖汤', title: '【陈妈笑眯眯端来滋补鸡汤】', body: '见小两口关在屋里黏糊了半天，陈妈乐得合不拢嘴，亲自端来一大盅炖了两个钟头的老母鸡滋补汤放到正房桌子上。', routes: ['all'] }
+      ],
+      flirt: [
+        { tag: '🖋️ 坐怀描红', title: '【书斋签 · 靠进他怀里同执一管笔】', body: '搬开太师椅干脆直接坐进他怀里，后背贴着他温热的胸膛铺开宣纸，拉过他的手掌裹住自己执笔描红，写歪了故意回头贴着他耳侧笑。', stake: '“先生教了这么久，怎么这笔偏往歪里走？”', routes: ['all','learner','bold'] },
+        { tag: '🍋 晚归哄醋', title: '【闹脾气 · 逛街晚归半个时辰】', body: '不过和闺蜜多喝了盏茶晚归半个时辰，推开院门便见某人沉着脸坐在廊下敲烟嘴。你悄悄走过去从身后搂住他脖颈，捏了捏他微热的耳尖。', stake: '“哪有出去玩忘了时辰，这不是急急忙忙赶回来陪你了嘛。”', routes: ['all','bold'] },
+        { tag: '🍷 桂花甜酒', title: '【微醺签 · 用嘴喂他半盏桂花酿】', body: '灯下小酌了半盏温热的桂花酿，自己先抿了一小口含在唇间，随后借着那点微醺酒意倾身凑上去，贴住他的薄唇轻轻渡过去。', stake: '吻完退开半寸舔了舔唇角：“甜不甜？”', routes: ['all','bold'] },
+        { tag: '🕯️ 屏风躲藏', title: '【屏息签 · 听见外头脚步躲屏风后】', body: '白日里在东厢正贴得紧，廊下突然响起陈妈端水的脚步声，你立刻拽着他的手缩进酸枝木雕花屏风后面，踮脚拿掌心轻轻捂住他的唇屏息。', stake: '隔着薄薄一扇雕花木屏贴得密不透风，眼睛眨也不眨地望着他。', routes: ['all','bold'] }
+      ],
+      r18: [
+        { tag: '🌙 狼毫扫过', title: '【狼毫令 · 取一支未蘸墨的新笔】', body: '反锁东厢门扉，你从笔架上挑出一支锋毫极软的全新细狼毫，或是笑着塞进他手里——让微凉柔软的笔尖顺着锁骨、肚脐一路往下，轻轻刷过发烫敏感的花蒂。', stake: '屏住呼吸随着细微酥麻轻轻扭腰：“墨都没蘸呢……怎么刷得这样痒？”', sub: 'soft' },
+        { tag: '🌙 朱砂落款', title: '【印泥令 · 在身上盖下你的姓氏印】', body: '打开案头温热的朱砂红印泥盒，取出那方刻着两人姓氏的寿山石私章，仰头拉松半边旗袍领口，示意他在衣襟刚好能严实遮住的锁骨下方盖上一枚鲜红印记。', stake: '“明儿穿高领旗袍出门，谁也瞧不见这儿落了你的款。”', sub: 'soft' },
+        { tag: '🌙 怀表寸止', title: '【怀表令 · 看着黄铜秒针滴答走动】', body: '把那只西洋黄铜怀表“啪”地弹开表盖放在枕畔，听着秒针滴答滴答走动，任由他卡着时辰只在湿润入口处浅浅研磨不肯重顶，逼得你眼尾发红拽紧床单。', stake: '攥着他的领口带起一点哭腔低求：“别看表了……你快些给我……”', sub: 'deep' },
+        { tag: '🌙 书房受罚', title: '【念诗令 · 坐怀读书念错轻拍臀肉】', body: '面对面跨坐在书案前他腿上缓缓吞没整根，手里还捧着他刚写的新诗稿一字一句往下念；每回被顶得气息走调念漏一个字，便挺着腰硬挨他掌心不轻不重拍在臀瓣上的一下。', stake: '声音都碎成了带哭腔的吟哦：“这个字……昨儿刚学过，不许这样欺负人……”', sub: 'deep' },
+        { tag: '🌙 折腰侍奉', title: '【侍奉令 · 请大教授俯首床间】', body: '把平日里在红楼讲台上一本正经的他推靠在床沿，分开双腿勾住他肩头，按着他微乱的黑发慢慢往下压，邀他用滚烫唇舌与曲起的指节一点点伺候那处最娇嫩湿润的地方。', stake: '手指抓紧床褥弓起腰肢，失控溢出一声又软又长的低哼。', sub: 'deep' },
+        { tag: '🌙 屏风偷欢', title: '【屏风令 · 外头有动静时的压抑深顶】', body: '午后院里刚传来几声闲话脚步，你们却躲在酸枝木雕花屏风后面抬起一条腿贴合进入；每逢里头撞出细碎水声，便紧紧咬住下唇或靠他手掌捂住大半喘息。', stake: '小穴因为紧张收得极紧，贴着他耳廓气若游丝：“嘘……别叫外头听见……”', sub: 'deep' },
+        { tag: '🌙 满溢不拔', title: '【留存令 · 到达顶峰后不准拔出去】', body: '双腿架上他宽肩被撞进最深处一齐攀上顶峰，滚烫白浊全数灌进花心之后，你偏用两条发软的长腿死死盘住他窄腰，不准他立刻抽身退出来。', stake: '贴着发烫胸膛感受满溢而出的粘稠热意：“就这样再多待一会儿……”', sub: 'deep' },
+        { tag: '🌙 足心挑逗', title: '【足心令 · 抬起纤细脚踝踩上他】', body: '主动把许教授按倒在软枕间，拎起他素来爱看的一只微凉足弓，用柔软的脚心贴住青布裤襟下早已硬挺滚烫的那一处，隔着或贴着肌肤轻轻揉踩滑动。', stake: '居高临下歪着头笑他：“先生平时不是最端方吗，怎么这儿硬得这样厉害？”', sub: 'soft' },
+        { tag: '🌙 手唇破防', title: '【撩拨令 · 今夜不让他轻易进来】', body: '今晚偏按住他的胯骨不让轻易进入，跪在他双膝之间，用涂了淡淡花露的指掌与温热唇舌慢慢套弄含吮顶端，偏要挑逗到他彻底破防交待在你锁骨窝或唇角。', stake: '待他喘息着射出来，再笑盈盈递上那方素白棉帕让他替你擦拭。', sub: 'soft' },
+        { tag: '🌙 事后黏缠', title: '【温存令 · 熄灯后钻进怀里听心跳】', body: '云雨平息后懒懒蜷在换好的干爽被窝里，任由他拿热毛巾仔细替你擦去腿间与锁骨上的余痕，随后一骨碌钻进他怀里把下巴抵在他胸口，等着他像大猫似的黏上来哄睡。', stake: '拿指尖在他胸口画圈：“说吧，刚才是不是憋坏了？”', sub: 'soft' }
+      ]
+    },
+
+    4: {
+      daily: [
+        { tag: '🕯️ 书斋对谈', title: '【暖汤签 · 端碗热汤劝他走出书房】', body: '外头风云日紧，他却整日躲在古籍考据与红蓝批注里闷头钻研。你端一碗还冒着热气的鲜汤进屋搁在旧书卷旁，坐下来平静地和他聊聊窗外这世道。', stake: '“整天埋进故纸堆里躲清静，心里头真能踏实吗？”', routes: ['all','talent','bold'] },
+        { tag: '🧔 短须新貌', title: '【蓄须签 · 摸一摸他下颌新留的短须】', body: '他下颌新留起一圈整齐短须，换上洗得发白的旧布长衫，整个人清癯却硬朗了不少。你凑上前伸出手指轻轻顺着那点略扎手的短须刮了两下。', stake: '弯起眼角笑他：“倒真添了几分威风，就是亲起来有点扎脸。”', routes: ['all','bold'] },
+        { tag: '✉️ 寄去回信', title: '【言午签 · 拆开南方来信后提笔回喊】', body: '收到他从南方桐油灯下寄来的长信——那上面一口一个肉麻的“我的心肝”，落款还特意拆了姓氏自称“言午”。你忍着滚烫脸颊铺开信纸，开头第一句便直呼他一声“言午”。', stake: '信纸末尾画一朵南方暖风里的山茶花寄回去。', routes: ['all','talent','bold'] },
+        { tag: '🧣 翻出当票', title: '【当票签 · 把一张纸拍在他书桌角】', body: '明明外面北风刺骨，他偏说那件西洋毛呢大衣送去干洗了，天天穿件薄布长衫咳个不停。你在旧棉袄夹袋里翻出那张《裕泰当铺当票》，平平整整拍到他面前。', stake: '咬着唇盯住他眼睛：“大衣‘洗’到当铺柜台里去了？”', routes: ['all','merchant'] },
+        { tag: '🪨 深夜灯火', title: '【刻石签 · 半夜捉住他偷刻私章赚润笔】', body: '半夜醒来摸到身侧空荡荡的，披衣推开书房门，见他正就着豆大一盏小油灯替人赶刻寿山石印章贴补家用，右手指节磨破的水泡上只草草缠着条旧棉帕。', stake: '走过去一把按住他握刀的手腕，掏出随身药膏替他重新裹好。', routes: ['all','merchant','bold'] },
+        { tag: '💊 病中哄药', title: '【苦药签 · 发烧还攥着稿纸不肯歇】', body: '咳疾与老胃病一齐犯了，他额头烧得滚烫还攥着铅笔修改讲义。你直接把桌上纸笔全收拢抱走，端过热腾腾的汤药坐到床沿，拿出一颗珍藏的蜜饯晃了晃。', stake: '“先把这碗药喝干，蜜饯立马塞进嘴里。”', routes: ['all'] }
+      ],
+      npc: [
+        { tag: '🔥 突发急报', title: '【街头传来门生林致远出事的消息】', body: '夜色刚落，有人急匆匆拍开院门递来口信：那位常来送讲义的寒门学生林致远，在街头散发抗日救亡传单时被捕入狱了。', routes: ['all'] },
+        { tag: '🕯️ 冒雨来访', title: '【丁素秋冒雨捎来药品与口信】', body: '女校停课准备迁徙前夜，短发被雨水打湿的丁素秋亲自敲开房门，往你手里塞进一包难得的胃药、两块大洋与一条稳妥的转信路线。', routes: ['all'] },
+        { tag: '📰 密信转交', title: '【卢子敬冒风险帮忙递送书信】', body: '《北平晨报》停刊整顿前夕，清瘦的卢子敬提着旧皮包赶在宵禁前上门，答应替你们把最紧要的稿件与几封家书夹在旧书捆里捎出去。', routes: ['all'] },
+        { tag: '🚬 临行赠表', title: '【程少游脱下西洋金表硬塞过来】', body: '一向嬉皮笑脸的程少游要绕道南下去教书，临上车前硬把腕上那块值钱的金表和一叠路费塞进你的包袱里，拍着胸脯让你们务必保重。', routes: ['all'] },
+        { tag: '👵 缝衣送别', title: '【陈妈红着眼眶把体己银角子缝进衣衬】', body: '离家远行前夜，陈妈坐在小灯下戴着老花镜，一针一线把自己攒了一辈子的几个银角子密密实实缝进你的棉衣夹衬里。', routes: ['all'] }
+      ],
+      flirt: [
+        { tag: '✉️ 当面念信', title: '【念信签 · 朗声读他写着“心肝”的信】', body: '重逢安顿下来之后，翻出他之前寄来的厚厚一沓旧信，故意清清嗓子挑最肉麻那封大声朗读出来，连末尾那句“言午叩上”也拖长了调子念。', stake: '拿着信纸往他鼻尖前晃了晃：“大教授，这真是你写出来的？”', routes: ['all','bold'] },
+        { tag: '🧔 胡茬贴掌', title: '【摩挲签 · 托起他下巴蹭一蹭手心】', body: '等他开完会带着一身风尘疲惫回到寓所，你走上去伸出双掌托住他清瘦下颌，拿柔软的掌心故意顺着硬扎扎的短须轻轻摩擦。', stake: '凑近亲一口他的下巴：“外头讲得嗓子都哑了吧？”', routes: ['all','bold'] },
+        { tag: '🌧️ 合披旧衫', title: '【同衫签 · 停电夜里缩在一条薄被下】', body: '夜半拉闸熄了灯，简陋寓所的木窗被北风吹得直响，你干脆披上他的旧布长衫挤进他怀里，把十根手指死死穿插进他指缝里攥紧。', stake: '贴在他胸口轻声数着彼此交叠的心跳：“别松手啊。”', routes: ['all'] },
+        { tag: '💊 装病撒娇', title: '【赖皮签 · 退了烧还要拉着手不放】', body: '摸摸他额头明明已经退了高烧，他却还闭着眼拽住你手腕不让下床做饭，你顺势俯下身去，把额头贴上去亲了亲他微烫的眉心。', stake: '“好了好了，亲过这一下头晕总该好全了吧？”', routes: ['all','bold'] }
+      ],
+      r18: [
+        { tag: '🌙 久别重逢', title: '【重逢令 · 门栓刚落稳便勾住脖颈】', body: '熬过几个月音信飘摇的分离终于推门重逢，木栓刚刚插稳，你便迎上去死死搂住他脖颈送上一记滚烫深吻，随后任由他将双腿架上宽肩，不留余地地狠狠撞进最深处。', stake: '腿弯挂在他肩头急促喘息：“是真的回来了……用力些，别像做梦似的……”', sub: 'deep' },
+        { tag: '🌙 唤名破防', title: '【乳名令 · 贴着鼻尖喊一声“阿树”】', body: '最深处被他重重抵着缓慢研磨却迟迟等不到痛快撞击，你仰起泛红的泪眼望进他同样滚烫的眼眸里，贴近鼻尖用哑透了的嗓音直直喊他：“阿树……言午……”', stake: '死死攥紧他洗旧的长衫布料，迎着下一记彻底失控的深顶。', sub: 'deep' },
+        { tag: '🌙 黑夜齿痕', title: '【齿痕令 · 停电暗夜里狠狠咬破他肩】', body: '停了电的寓所黑漆漆一片，只有窗外一点淡月光映在窄榻上。快被顶上绝顶的一霎，你摸索着按住他冷瘦的肩头一口咬穿旧布衣衫，让牙齿直直陷进皮肉里。', stake: '闷哼混着喘息在黑暗里炸开，双臂死死箍住他不肯退半寸。', sub: 'deep' },
+        { tag: '🌙 薄墙忍声', title: '【寓所令 · 木板隔墙咬紧旧棉帕】', body: '合租的木板隔墙薄得连隔壁咳嗽声都清晰可闻，你不敢放开声响，只能自己扯过他手边的素白旧棉帕咬进嘴里，一边咬帕忍咽一边迎着他又深又重的抽插。', stake: '泪珠顺着眼角滑进发丝，腰肢在窄榻上无声地颤抖绷紧。', sub: 'deep' },
+        { tag: '🌙 绝不松开', title: '【占有令 · 抵死交融后留在体内】', body: '外头世道飘摇不安，到达顶峰那一刻你死死扣住他后背迎着滚烫内射灌满，射完之后无论如何不肯松开盘在他腰间的双腿，恨不得将彼此彻底揉进骨血里。', stake: '沙哑着嗓子在他耳畔呢喃：“哪里也不许再去……今晚就待在我里面。”', sub: 'deep' },
+        { tag: '🌙 病后轻磨', title: '【温存令 · 退烧后贴着滚烫体温】', body: '刚退了烧的他浑身还带着余热，在凌晨微凉的被窝里侧卧贴进你身后，动作极轻极慢地一寸寸滑进来，只用温热胸膛紧贴着你后背缓缓轻磨。', stake: '反手摸索着握住他搭在腰间的手掌，小声哄他：“别急，慢慢来……”', sub: 'soft' },
+        { tag: '🌙 暗夜吻痕', title: '【侍奉令 · 没点灯的夜里被他仔细亲吻】', body: '屋里黑沉沉没点油灯，你仰躺在窄榻上闭上眼睛，任由他从消瘦一圈的锁骨、腰窝一路向下亲吻过去，连带唇舌细致温热地安抚最敏感湿润处。', stake: '在黑暗里轻轻颤栗着伸手摸向他扎人的短须，喘着气唤他名字。', sub: 'soft' }
+      ]
+    },
+
+    5: {
+      daily: [
+        { tag: '🍵 岁暮新茶', title: '【廊下签 · 递去一盏不放盐的早茶】', body: '清晨廊下阳光暖融融的，你端来一盏泡得火候正好的龙井递过去，顺手理理他鬓角几缕银丝，笑吟吟夸一句：“老许今儿精神倒比小伙子还好。”', stake: '“放心喝，这回糖罐盐罐早八百年就分清楚了。”', routes: ['all'] },
+        { tag: '📦 重翻旧盒', revisitKeepsake: true, title: '【旧物签 · 搬出那口老铁盒晒太阳】', body: '晴好午后从床底或书柜最下层搬出那只装了半辈子的旧铁盒，坐在竹椅上当着他的面一页页摊开里头泛黄的字条、电报纸与旧速写。', stake: '指着最底下一张歪扭描红纸问他：“当年藏这张纸时，心里到底在念叨什么？”', routes: ['all'] },
+        { tag: '✒️ 书房对坐', title: '【同案签 · 替他擦拭老花镜讨点评】', body: '他戴上或摘下眼镜改稿子时，你坐在一旁顺手接过笔替他改几个拗口字句，把热腾腾的茶碗往他手边挪半寸，逼这位老教授停笔歇歇眼睛。', stake: '“今日不准熬过十点，写完这行便陪我廊下散步。”', routes: ['all','talent','learner'] },
+        { tag: '🪨 白首对章', title: '【对章签 · 铺开宣纸并排盖一对新印】', body: '看他戴着眼镜对着小灯眯眼琢磨两块新寿山石对章，你主动把红印泥盒推过去，铺开一张崭新宣纸，邀他一起在纸上并排盖出两枚鲜红印蜕。', stake: '“这一枚归我压账本，那一枚归你压诗集。”', routes: ['all'] },
+        { tag: '🍲 灶房重演', title: '【尝茶签 · 请老许亲手泡一回盖碗茶】', body: '故意在灶房袖手旁观，请许老先生亲自动手泡两盏热茶端回厅里；待他郑重其事端上桌，你呷了一小口故意板起脸憋笑：“咦，怎么好像又放了盐？”', stake: '看他慌慌张张伸手抢茶碗自己尝一口的模样。', routes: ['all','merchant','bold'] }
+      ],
+      npc: [
+        { tag: '🥂 老友雪夜聚', title: '【程少游与卢子敬上门讨涮羊肉】', body: '风波平息后的冬夜，程少游依旧穿得西装笔挺带着太太，和蓄着胡须的卢子敬一齐踩雪敲门，嘴里嚷嚷着当年东厢盐茶的笑话来蹭一顿热腾腾的涮羊肉。', routes: ['all'] },
+        { tag: '✉️ 门生家书', title: '【林致远从远方寄来茶饼与平安信】', body: '当年那个瘦高的寒门门生如今也在外头挑起了教书担子，赶在节前寄来一封长信与两块当地好茶饼，向恩师与师母请安。', routes: ['all'] },
+        { tag: '👵 闲话旧院', title: '【廊下晒太阳聊起旧年故人】', body: '老槐树又抽新枝的午后，两人并肩坐在竹椅上晒太阳，聊起当年爱偷递消息的陈妈、看见桂花糕就破功的丁先生，还有老太爷手中盘得油亮的一对核桃。', routes: ['all'] }
+      ],
+      flirt: [
+        { tag: '🕯️ 梳理鬓发', title: '【银丝签 · 梳头时偷亲一下他耳尖】', body: '他坐在窗前日光里让你拿着木梳顺头，你指尖穿过那头依旧爱乱翘的发丝，忽然俯下身去贴着他耳尖轻轻啄吻了一记。', stake: '趴在他肩头低笑：“这么大岁数了，耳朵怎么还一碰就红？”', routes: ['all','bold'] },
+        { tag: '📜 重读电报', title: '【陈年签 · 念起当年那张“你死啦？”】', body: '从旧夹层里抖开二十多年前那张发黄的加急电报纸，举在他眼前清清嗓子念出来：“你死啦？半天不回一个字！——许先生当年拍电报倒真阔气。”', stake: '笑弯了眉眼：“那会儿花掉十几块大洋肉不肉疼？”', routes: ['all','bold'] },
+        { tag: '🌙 冰脚暖怀', title: '【无赖签 · 钻进被窝把凉脚塞给他】', body: '夜里躺进被窝，故意把两只冰凉的小脚丫悄悄贴去他暖和的小腿肚上蹭了蹭，理直气壮等着他像往常一样伸手裹进怀里捂热。', stake: '“今夜外头落霜了，脚凉得很。”', routes: ['all'] }
+      ],
+      r18: [
+        { tag: '🌙 深夜哄睡', title: '【哄睡令 · 困倦时往他怀里缩着贴合】', body: '夜深困得睁不开眼时仍旧懒懒往他怀里钻，背靠着温热胸膛侧躺下来（勺子式贴合），由着他从背后缓慢深埋进来，一边拍着肩背低哼吴兴小调一边极轻极慢地磨蹭。', stake: '半梦半醒间软糯地往他臂弯里蹭了蹭，发出一声极轻的低哼。', sub: 'soft' },
+        { tag: '🌙 雨天慵懒', title: '【长磨令 · 细雨午后不急不躁的亲密】', body: '连绵细雨敲打青瓦的周末午后，房门闭得严实，两人在软榻上懒洋洋十指相扣深吻贴紧，不图快、只贪恋这半辈子融在骨血里的温热缠绵。', stake: '指腹摩挲他掌心旧茧：“下雨天没事做，就再多抱一会儿。”', sub: 'soft' },
+        { tag: '🌙 旧物重温', title: '【重演令 · 摸出当年的旧棉帕与私章】', body: '从枕边翻出收存多年的素白旧棉帕和那枚刻着名字的寿山石印章，凑到他耳畔坏心眼低声提议：“今夜咱们重演一回当年书房里的老规矩好不好？”', stake: '把印泥盒推到床头灯影里，眼波流转地看着他。', sub: 'deep' },
+        { tag: '🌙 依然敏感', title: '【耳红令 · 趁他脱下眼镜时逗弄敏处】', body: '哪怕平日里是一副清癯沉稳的老学者派头，你偏摘下他的眼镜放在桌边，顺着锁骨一路吻下去，看指腹与唇舌轻轻含弄时这老骨头还能端住几分。', stake: '抬头笑问：“怎么过了半辈子，还是这般经不起逗？”', sub: 'deep' },
+        { tag: '🌙 事后相拥', title: '【白首令 · 事后把脸埋进肩窝懒得动】', body: '温存平复之后照旧等着他拧热毛巾细致擦净，再往新换的软被里一缩，一齐贴在一处把鼻尖埋进他肩窝喘匀气息，怎么叫也不肯松开手。', stake: '“这辈子能一直这样抱着你睡，真好。”', sub: 'soft' }
+      ]
+    }
+  };
+
+  // ====== 东厢拾景（万象随机组局素材，纯玩家视角无剧透无AI腔） ======
+  const COMPOSER_DB = {
+    1: {
+      times: ['五月申时末，斜阳穿过老槐树', '清晨六点半，廊下泛起一丝凉风', '午后两点，东厢窗纸透进碎影', '夜半十一点，煤油灯影轻轻摇晃', '雨打青砖的黄昏，院里静悄悄'],
+      places: ['北屋正房描金兰草红漆柜旁', '东厢书房凌乱堆满诗稿的书案边', '院中老槐树荫下的石桌旁', '灶房门口碗橱边', '东安市场拐角点心铺子前'],
+      daily: {
+        props: ['三盏分不清冰糖还是细盐的白瓷盖碗茶', '一碟边角烤得微焦的桂花点心', '一张画满歪扭小太阳的宣纸作业', '一本夹着干枯兰叶的旧诗集', '只装了几枚铜板的空钱袋'],
+        actions: ['你端着茶盏蹲在一旁，笑盈盈请他亲手挑一盏先尝', '你拿大白话一句句追问他这首酸溜溜的新诗能换几斤米', '你把添了一笔批注的稿纸悄悄压回他镇纸底下', '你伸出掌心朝这位书呆子盘点起本月菜米油盐的开销', '你晃了晃手里那片刚从旧书里抖落出来的干兰叶问他出处'],
+        stakes: ['若输了，今晚便罚他替你研墨铺纸不许板脸', '明儿散课得老老实实带去东安市场买包糖炒栗子', '这月烟丝钱怎么批，全凭他今儿答得顺不顺心']
+      },
+      flirt: {
+        props: ['那支常咬在他唇间的细长乌木烟嘴', '一管刚蘸了浓墨却有点沉的羊毫笔', '半块还没吃完的稻香村桂花糕', '他白日忘在北屋椅背上的素色长衫', '一张只画了个大问号的窄纸条'],
+        actions: ['你假装握不稳笔杆请他俯身教字，指尖趁机轻轻反勾他指节', '你一把抽走他手里的乌木烟嘴，往自己唇边比了比', '你走近半步替他拍掉肩头白粉笔灰，指尖擦过微乱领口', '你漫不经心地夸了一句“程先生那身西装倒真精神”', '你披着他忘在屋里的旧长衫敲响东厢门，衣襟留着淡淡余温'],
+        stakes: ['先移开视线或心跳乱了的那个人，今晚得答应对方一个小心愿', '看他接不接得住这句突如其来的试探']
+      },
+      r18: {
+        props: ['月白中式立领长衫最上方那颗盘扣', '他长衫兜里那方带墨香的素白棉帕', '北屋红漆柜旁熄了主灯后的半寸烛火', '一双微凉却忍不住发颤的沾墨手指', '刚铺好干净棉被的木床一角'],
+        actions: ['你假装脚下一绊跌进他怀里，掌心隔着长衫按在他紧绷小腹上没松开', '你凑上前替他拆开第一颗盘扣，指腹顺着冷白锁骨往下滑', '趁他又想念大道理，你直接踮脚仰头咬住他微凉薄唇', '你咬紧他递来的素白棉帕忍住呜咽，指尖抓乱他额前黑发', '被顶得无处可躲时，你仰头一口狠狠咬上他冷白的左肩头'],
+        stakes: ['低声凑在他耳畔喘息：“别总磨着……你慢些进来好不好？”']
+      }
+    },
+    2: {
+      times: ['离别前夜十点，细雨敲打窗纸', '跨洋邮轮甲板起风的深夜', '北平秋后收到远洋来信的午后', '培华学堂散学后的黄昏', '异国微寒的傍晚街灯亮起时'],
+      places: ['东厢摊开打包半截的藤箱旁', '北平槐树胡同大门口邮差刚走之处', '培华女子学堂教务室窗边', '邮局按字计费的电报柜台前', '月台或码头人声喧闹的木栏边'],
+      daily: {
+        props: ['一方绣了小记号的帕子与水果硬糖', '一封带着注音或剪报的厚实家书', '一张只写了“人安勿念”四字的电报回执', '一罐陈妈亲手腌的吴兴梅干菜', '一本刚写完第一篇登报文章的稿纸'],
+        actions: ['你悄悄把小手帕塞进他藤箱最底层的衬衣夹层里', '你攒着几块大洋跑去拍了一封惜字如金的加急电报', '你把《北平晨报》上登出你名字的剪报仔细夹进越洋信里', '你抓着一罐海运包裹在信里叮嘱他少吃硬邦邦的冷面包', '你突然拎着小皮箱站在码头边，笑眯眯朝他扬了扬同班船票'],
+        stakes: ['逼着大洋彼岸那位吝啬字句的先生拍一封十几块大洋的急电回来', '让他见识一下留在北平的人也能把日子过得有声有色']
+      },
+      flirt: {
+        props: ['他临行前留下的那支旧钢笔', '一根你偷偷塞进他西装内袋的发绳', '一封故意写着“前日旁人撑伞相送”的信笺', '一件他临走忘收的素色旧衫', '一只装满北平院里干花瓣的小信封'],
+        actions: ['离别前一晚你拽住他袖口把人拉进屋，额头抵着他胸口听心跳', '你在越洋信末故意提了一句“某某同学昨夜送伞倒周到”', '你强行扣下他常带在身边的旧手帕作抵押不让带走', '寒风刮起时你直接把冰凉手指揣进他西洋毛呢大衣口袋暖手'],
+        stakes: ['教他隔着万水千山也念着北屋这一方灯火']
+      },
+      r18: {
+        props: ['铺着厚毛毡的绘金兰红漆书案边缘', '能被明日高领旗袍严实遮住的一寸锁骨', '一封写着“夜里被窝冷得很”的私信', '一床裹紧两人滚烫体温的厚棉被', '掀开一角被褥露出的纤细脚踝'],
+        actions: ['离别前夜你扶着他肩坐上书案边缘，主动迎上去十指紧扣按在诗稿上', '你偏头露出一截锁骨，小声哄着他在立领能遮住的地方留下一枚红印', '你在越洋私信结尾写了一句撩人的夜话，只在纸角按一枚红指印', '寒夜被窝里你背靠进他怀里，抬起一条腿勾住他膝弯贴合深磨'],
+        stakes: ['贴着他滚烫耳廓轻声索求：“明儿就要走那样远，今夜别急着松开……”']
+      }
+    },
+    3: {
+      times: ['夏夜十点，银白月光透进窗棂', '周末午后两点，院里只有蝉鸣', '傍晚五点半，他刚散课踏进院门', '秋夜微雨，正房亮着暖黄台灯', '戏院散场归来，胡同石板泛着夜露'],
+      places: ['北屋正房苏绣床帐里面', '东厢酸枝木雕花屏风后面', '铺着毛毡的红漆书案桌边', '东安市场照相馆或吉祥戏院包厢', '热气腾腾的皂角水浴桶旁'],
+      daily: {
+        props: ['一袋沉甸甸刚领回来的北大月薪大洋', '一张刚洗出来的东安市场双人老照片', '一碗黑乎乎的养胃汤药和一碟蜜饯', '一块刚打磨了一半的昌化鸡血石印坯', '一把在雅集上让人恼火的折叠纸扇'],
+        actions: ['你拨着算盘收走薪水袋，只数出三枚铜板和几块零花塞回他袖兜', '镁光灯闪亮前那一瞬，你在袖口底下悄悄勾住他的小指头', '你直接端着苦药和蜜饯把烟盒收进袖子，坐在桌边盯他喝完', '你搬着小凳凑在书案旁讨一枚把两人姓氏刻在一块儿的私章'],
+        stakes: ['今天谁也不准装严肃，回家途中先牵手走完这条长胡同']
+      },
+      flirt: {
+        props: ['一管准备手把手教描红的狼毫笔', '一只滴答作响的西洋黄铜怀表', '小半盏温甜适口的陈年桂花酿', '一扇半遮半掩的雕花木屏风', '一对刚买的亮晶晶新发簪'],
+        actions: ['你直接坐进他怀里靠在胸膛上练字，写歪一笔故意回头朝他笑', '你先抿了半口桂花酿，借着酒意凑上去贴住薄唇渡进他嘴里', '逛街晚归见他沉着脸坐廊下，你悄悄从身后搂住他脖子捏捏耳尖', '廊下响起陈妈脚步声时，你拉着他缩进雕花屏风后捂嘴屏息贴紧'],
+        stakes: ['先挪开眼神或先忍不住凑近的那方，今晚听对方调遣']
+      },
+      r18: {
+        props: ['一支全新未蘸墨、锋毫极软的细狼毫', '一盒温热鲜红的艾草朱砂印泥与私章', '一只弹开表盖放在枕畔的西洋怀表', '半本被压在书案边的新诗稿', '刚洗完皂角澡发软的温热身子'],
+        actions: ['反锁房门后让他拿着未蘸墨的细狼毫，轻轻扫过发烫锁骨与花蒂', '你拉松旗袍领口，示意他在锁骨下方盖上一枚属于两人的朱砂印', '听着枕畔怀表滴答走动，你红眼抓紧床单苦苦讨要更深更重的一记', '跨坐他腿上抱进深处捧着诗稿念，念错一个字便硬挨臀上一记轻拍', '你抬起微凉柔软的脚心，隔着或贴着他滚烫处轻轻揉踩滑动'],
+        stakes: ['到达顶峰后用发软长腿死死盘紧他窄腰，不准立刻抽身退出来']
+      }
+    },
+    4: {
+      times: ['停电夜半，窗外风声夹着远处哨音', '冬夜十一点，小桐油灯火苗微晃', '数月分离后推开木门重逢的那一霎', '高烧微退的凌晨四点，外头落着冻雨', '他刚讲完课带着一身风尘进屋的黄昏'],
+      places: ['南方简陋寓所的木板窄榻上', '漏风却生着小煤炉的临时书桌旁', '裕泰当铺转角窄巷口', '只隔着一层薄木板的合租卧房里', '贴着旧报纸糊墙的灯影下'],
+      daily: {
+        props: ['一张折得方方正正的《裕泰当铺当票》', '一叠落款拆字写着“言午”的厚厚家书', '一条裹着磨破水泡手掌的旧棉帕', '一碗刚熬好的热粥与几颗廉价蜜饯', '一顶刚被风吹湿的旧布帽'],
+        actions: ['你把那张当掉西洋大衣的当票平平整整拍在他书桌正中央', '你半夜捉住他偷刻私章磨破手掌的现行，强制夺下刻刀替他包扎', '你铺开信纸给南方那个自称“言午”的家伙回信，头一句便直呼“阿树”', '你端来热汤坐在旧书卷旁，平静却坚定地劝他别再躲进故纸堆'],
+        stakes: ['乱世再苦也不准一个人扛，从今往后每一分难处都要对半分']
+      },
+      flirt: {
+        props: ['一沓写着“我的心肝”的肉麻旧来信', '下颌那圈整齐却略有些扎手的短须', '一件两个人合披在肩上的旧布长衫', '一盏摇摇晃晃的小煤油灯', '一只攥得微微发潮的手掌'],
+        actions: ['你翻出他写着“我的心肝·言午叩上”的信，故意清清嗓子当面大声朗读', '你伸手捧起他清瘦下颌，拿柔软掌心顺着他微扎的短须轻轻摩挲', '停电夜里北风透窗，你合披上他的旧长衫挤进怀里十指穿插死扣', '摸出他退了烧还故意装晕撒娇的小心思，俯身亲一口他滚烫眉心'],
+        stakes: ['别再说舍不得连累的话，往后生路险路都在一处']
+      },
+      r18: {
+        props: ['刚插牢门栓的旧木门后', '一根缠住手掌又递到唇边咬住的旧棉帕', '窄榻上那床略显单薄却滚烫的旧棉被', '停电夜里唯一透进窗的一点淡月光', '发着低烧却烧得人发软的滚烫体温'],
+        actions: ['重逢木栓刚落稳你便迎上去死死吻住，任由他将双腿架上宽肩狠狠深凿', '最深处被重重抵住时，你泪眼望进他眼里哑声直喊：“阿树……言午……”', '停电黑暗里顶上绝顶的一霎，你按住他冷瘦肩头一口狠狠咬穿旧衣衫', '木板隔墙太薄，你扯过手边旧棉帕咬进齿间，忍住细碎喘息迎合深顶', '刚退烧的凌晨你靠进他发烫的怀里侧躺贴紧，轻哄着慢慢磨着动'],
+        stakes: ['攀上顶峰后死死盘紧他的腰：“哪儿也不许再去……今晚就留在里头。”']
+      }
+    },
+    5: {
+      times: ['多年后一个宁静晴朗的冬日午后', '连绵细雨滴答敲着青瓦的周末下午', '老槐树重新抽出绿芽的清晨七点', '夜半一点，屋里只有平稳呼吸声', '翻晒陈年旧书箱的秋高气爽时节'],
+      places: ['安稳下来的老四合院北屋正房', '摆满几十年记忆旧物的书斋软榻', '暖意融融的午后廊下竹椅旁', '放着旧铁盒与两枚新石印的案几前', '熄灯后暖和厚实的棉被窝里'],
+      daily: {
+        props: ['两盏确定没放错盐与糖的龙井早茶', '那口攒了半辈子的老铜扣铁盒', '一副刚擦拭干净的老花眼镜', '两枚刻着“白首·言午”的新寿山石对章', '一张二十多年前发黄的电报纸'],
+        actions: ['你递去一盏泡得恰好的热茶，顺手理理他鬓角银丝笑夸一句“精神得很”', '你搬出那口老铁盒晒太阳，挑出最旧那张歪字帖问他当年的念想', '你铺开新宣纸推出印泥盒，邀他戴着眼镜一起并排盖上这对新章', '你袖手旁观请许老先生亲自进灶房泡一回茶，喝完故意逗他“又咸了”'],
+        stakes: ['老规矩照旧：输了的人晚饭后牵着手沿胡同多散一圈步']
+      },
+      flirt: {
+        props: ['一把常用作顺发的木梳', '那张写着“你死啦？”的陈年电报原纸', '一双冰凉却偏往被窝深处钻的脚丫', '一盒味道半点没变的桂花糕', '窗前暖洋洋的冬日斜阳'],
+        actions: ['替他梳头穿过微乱的发丝时，你忽然低头往他耳尖轻轻啄吻一下', '抖开那张泛黄旧电报凑到他眼前朗声重读，打趣他当年多舍得花钱', '夜里躺定便把冰凉的小脚丫悄悄贴去他小腿肚上蹭着讨暖'],
+        stakes: ['走了半辈子过来，偏爱和拌嘴半点没少']
+      },
+      r18: {
+        props: ['一床晒过太阳、带着干爽皂角气的厚被', '留存多年的素白旧棉帕与旧印章', '摘下来搁在床头桌边的一副眼镜', '雨天午后无人打扰的软榻长枕', '半辈子熟悉到骨子里的滚烫体温'],
+        actions: ['夜深困得睁不开眼时缩进他怀里侧躺贴合，在江南小调轻拍里慢慢研磨', '细雨午后不紧不慢地十指紧扣深吻长磨，把时间都融进这方榻上', '翻出收存多年的旧棉帕与印章，贴耳提议今夜重温一回当年书房旧戏', '故意摘下他的眼镜搁在一旁，顺着清癯锁骨一路往下细细亲吻逗弄'],
+        stakes: ['温存平复后懒懒埋进他肩窝喘匀气息：“这辈子能一直这样睡着，真好。”']
+      }
+    }
+  };
+
+  // ====== 传书局灵感（按阶段 + 性情关键词匹配） ======
+  const MSG_INSPIRATIONS = {
+    1: {
+      all: ['今儿厨房盐罐和糖罐我替你贴了红纸条，莫再喝呛了。', '先生讲的诗太绕，晚上用大白话再讲一遍可好？', '东安市场新出炉的桂花糕甜得很，散课顺路带一包回来。', '【在纸角画了个歪扭的小太阳☀️】'],
+      learner: ['今日“季”字写了十遍，最后一笔总写歪，先生晚上来瞧瞧。', '【照着衣橱描了一枝兰草🌿】【只画了个大大的问号？】'],
+      talent: ['先生昨夜案头那首新诗，第三句韵脚微拗，我擅自用铅笔改了一字，莫怪。', '《晨报》副刊卢先生邀的随笔写完了，敢请平甫先生斧正？'],
+      merchant: ['本月买书超支了八块大洋，下月烟丝酌情减半罐，望许教授体谅。', '吉祥戏院明儿有好戏，包厢票比单买划算，去不去？'],
+      bold: ['东厢灯亮到半夜也不见人来正房喝茶，先生莫不是怕了我？', '【蘸红印泥按了个小指印🐾】猜猜这是谁的指印？']
+    },
+    2: {
+      all: ['大洋彼岸风大，长衫底下记得加毛衣，莫省吃俭用买书。', '这周又没见信，你是掉进密歇根湖里啦？', '北平院里的老槐树落叶了，给你夹了一片在信封里。', '一切安好，学堂功课顺当，勿念。'],
+      learner: ['这些字都是我自己查字典一个一个憋出来的，可有长进？', '【在信纸边包了一颗水果糖🍬】先吃糖再拆信。'],
+      talent: ['《北平晨报》昨儿登了我的第二篇短文，寄张剪报去给你解闷。', '洋画固然好，可我还是偏爱东厢橱柜上那几笔金兰草。'],
+      merchant: ['一个字一块大洋太肉疼了，长话短说：人安、账平、速归！', '海运寄去两罐吴兴梅干菜与袜子，少吃冷面包。'],
+      bold: ['昨夜北风吹窗，我披了你忘在北屋的那件旧长衫才睡着。', '再不回信，我就自己买张船票飘洋过去捉你了！']
+    },
+    3: {
+      all: ['晚饭炖了烂肉白菜，散了课直接回家，莫又被程少游拽去喝酒。', '桌上有新买的上等龙井，还有半匣桂花糕，等你回来同吃。', '今日逛街买了一块新芙蓉石，晚上替我刻个闲章。'],
+      learner: ['字帖早就写满两本啦，今晚可不可以换些别的玩意儿教？'],
+      talent: ['马文藻今日在门口又阴阳怪气，我替你狠狠顶回去了，晚上来讨赏！'],
+      merchant: ['账房盘点完毕：本月批准烟丝零花钱五块大洋，已压在茶壶底下。'],
+      bold: ['今晚正房留一盏暗灯，门没插栓，许教授自己瞧着办吧。', '刚才去书房闻到你的烟味了，怎么还不回来？']
+    },
+    4: {
+      all: ['米缸还够吃半月，莫再偷偷典当衣裳了，当票我都瞧见了。', '夜里切莫熬太晚，胃药温在灶头小锅里。', '“言午”先生今日在外演讲辛苦，心肝在家炖着热粥等你。', '世道再乱，咱们一步一步稳稳走，我就在你身侧。'],
+      learner: ['【在纸角画了个歪扭的小太阳☀️】外头风大，见了太阳就当见着我。'],
+      talent: ['你南下寄来的诗稿我都抄录留底了，字字如铁，唯独“心肝”二字酸得烫手。'],
+      merchant: ['新接了三单私章刻石活计，够添两斤炭火，你夜里好好歇手指。'],
+      bold: ['言午叩上什么的写得那样肉麻，回来非得当面念给我听不可！', '高烧刚退就老实躺着，再摸笔杆我就把砚台藏进床底。']
+    },
+    5: {
+      all: ['老许，早茶刚沏好，没放盐，放心喝。', '翻出你二十四岁那年写废的旧信纸了，傍晚一起晒晒太阳？', '外头风凉，散步记得披好那件旧毛呢大衣。'],
+      learner: ['一辈子字写得还不算顶好，倒也把你的名字稳稳写了一生。'],
+      talent: ['新刻的那对白首印章试过了，朱砂鲜亮得很，来盖个印蜕。'],
+      merchant: ['今日菜市桂花糕还像从前那样甜，给你留了两块在碗柜里。'],
+      bold: ['夜里脚凉，早点上床替你家那位暖脚才是正经事！']
+    }
+  };
+
+  // ====== 账房数据（按阶段静默匹配） ======
+  const ECO_STAGES = {
+    1: {
+      title: '许府家用账房',
+      total: 200, unit: '大洋', maxPocket: 20, defaultPocket: 3,
+      claimsPool: [
+        { id: 's1c1', name: '琉璃厂购《宋版楚辞残卷》', cost: 34, approved: false },
+        { id: 's1c2', name: '接济寒门学生抄讲义饭钱', cost: 12, approved: true },
+        { id: 's1c3', name: '买金粉补绘正房红漆橱柜兰草', cost: 10, approved: true },
+        { id: 's1c4', name: '买多套蒙学描红字帖与国语课本', cost: 6, approved: true },
+        { id: 's1c5', name: '替程少游垫付文人聚会酒席账', cost: 16, approved: false },
+        { id: 's1c6', name: '买上等寿山芙蓉石坯准备练刀法', cost: 11, approved: false },
+        { id: 's1c7', name: '修补东厢漏雨窗棂木料与糊窗纸', cost: 14, approved: true },
+        { id: 's1c8', name: '订阅《北平晨报》及文学季刊', cost: 5, approved: true },
+        { id: 's1c9', name: '陈妈置办江南口味腌菜与冰糖', cost: 8, approved: true },
+        { id: 's1c10', name: '接济文学院寒门学生添置过冬旧棉袍', cost: 15, approved: true },
+        { id: 's1c11', name: '替书柜添置防潮樟木隔板', cost: 9, approved: true },
+        { id: 's1c12', name: '赔付自己打翻墨水染坏的桌布', cost: 4, approved: false }
+      ],
+      shopTitle: '东安市场与琉璃厂采买',
+      shopPool: [
+        { id: 's1s1', name: '稻香村桂花糕两匣', price: 2, selected: true },
+        { id: 's1s2', name: '新乌木旱烟嘴一支', price: 8, selected: false },
+        { id: 's1s3', name: '湖州双料狼毫笔三支', price: 5, selected: false },
+        { id: 's1s4', name: '月白素雅竹布衣料两匹', price: 14, selected: false },
+        { id: 's1s5', name: '白瓷盖碗茶具一对', price: 6, selected: false },
+        { id: 's1s6', name: '厨房防混贴纸与新盐糖罐', price: 1, selected: true },
+        { id: 's1s7', name: '糖炒栗子与杏仁酥', price: 2, selected: false },
+        { id: 's1s8', name: '吉祥戏院楼下散座票两张', price: 3, selected: false },
+        { id: 's1s9', name: '黄铜镇纸与宣纸一刀', price: 9, selected: false },
+        { id: 's1s10', name: '西洋金尖自来水笔', price: 14, selected: false },
+        { id: 's1s11', name: '茉莉花茶与龙井一匣', price: 5, selected: false },
+        { id: 's1s12', name: '珐琅小圆镜一面', price: 6, selected: false }
+      ]
+    },
+    2: {
+      title: '双城家用与盘缠账本',
+      total: 180, unit: '大洋', maxPocket: 20, defaultPocket: 5,
+      claimsPool: [
+        { id: 's2c1', name: '培华女子学堂学费与新书本', cost: 22, approved: true },
+        { id: 's2c2', name: '跨洋加急电报费（半月催信耗资）', cost: 16, approved: false },
+        { id: 's2c3', name: '海运寄往美国的梅干菜与手织袜', cost: 8, approved: true },
+        { id: 's2c4', name: '托丁素秋收发室转信的茶点谢礼', cost: 4, approved: true },
+        { id: 's2c5', name: '他从美国买回寄的西洋画册集', cost: 24, approved: false },
+        { id: 's2c6', name: '《北平晨报》发表随笔赚取稿费进账', cost: -15, approved: true },
+        { id: 's2c7', name: '替东厢孤本古籍打防虫樟脑丸', cost: 5, approved: true },
+        { id: 's2c8', name: '给他汇去一笔越洋零用添置厚毛衣', cost: 20, approved: true },
+        { id: 's2c9', name: '卢主编代转国际挂号信邮资', cost: 6, approved: true },
+        { id: 's2c10', name: '补办远行船舱杂费', cost: 45, approved: false }
+      ],
+      shopTitle: '跨洋包裹与北平日常置办',
+      shopPool: [
+        { id: 's2s1', name: '一罐正宗吴兴梅干菜', price: 3, selected: true },
+        { id: 's2s2', name: '航空信封与国际邮票一叠', price: 4, selected: true },
+        { id: 's2s3', name: '送丁先生的稻香村甜点', price: 2, selected: false },
+        { id: 's2s4', name: '西洋羊毛围巾一条（寄出）', price: 12, selected: false },
+        { id: 's2s5', name: '手抄小楷随笔稿纸', price: 3, selected: false },
+        { id: 's2s6', name: '装信的雕花紫檀小匣子', price: 10, selected: false },
+        { id: 's2s7', name: '水果硬糖一罐（塞包裹里）', price: 2, selected: false },
+        { id: 's2s8', name: '留声机英文老唱片', price: 8, selected: false },
+        { id: 's2s9', name: '给陈妈买过冬新棉鞋', price: 5, selected: false },
+        { id: 's2s10', name: '售出小手工艺品/文章结余', price: -12, selected: false }
+      ]
+    },
+    3: {
+      title: '槐树胡同小家账房',
+      total: 220, unit: '大洋', maxPocket: 25, defaultPocket: 4,
+      claimsPool: [
+        { id: 's3c1', name: '琉璃厂淘《宋拓碑帖》偷偷买单', cost: 36, approved: false },
+        { id: 's3c2', name: '瞒着你偷偷挑的珍珠发簪/耳坠', cost: 18, approved: true },
+        { id: 's3c3', name: '接济寒门门生林致远凑学费', cost: 15, approved: true },
+        { id: 's3c4', name: '买块极品昌化鸡血石刻“同心”印', cost: 20, approved: true },
+        { id: 's3c5', name: '文人聚会后喝高兴替人买的单', cost: 14, approved: false },
+        { id: 's3c6', name: '《北平晨报》联名刊文大洋稿费进账', cost: -25, approved: true },
+        { id: 's3c7', name: '治胃痛的养胃丸与西洋健胃散', cost: 7, approved: true },
+        { id: 's3c8', name: '置办北屋正房厚棉褥与苏绣床帐', cost: 26, approved: true },
+        { id: 's3c9', name: '陈妈采购冬储大白菜与鲜羊肉', cost: 12, approved: true },
+        { id: 's3c10', name: '装裱他画的《北屋午睡图》', cost: 9, approved: false }
+      ],
+      shopTitle: '东安市场夫妻采买',
+      shopPool: [
+        { id: 's3s1', name: '吉祥戏院二楼包厢票两张', price: 6, selected: true },
+        { id: 's3s2', name: '照相馆精修双人合影两张', price: 8, selected: false },
+        { id: 's3s3', name: '苏绣暗纹立领旗袍衣料', price: 18, selected: false },
+        { id: 's3s4', name: '微甜温和的陈年桂花酿', price: 5, selected: true },
+        { id: 's3s5', name: '上好紫砂小茶壶一把', price: 12, selected: false },
+        { id: 's3s6', name: '双料湖州羊毫与红印泥', price: 7, selected: false },
+        { id: 's3s7', name: '留声机新曲唱片两张', price: 10, selected: false },
+        { id: 's3s8', name: '山楂糕、蜜饯与杏仁酥', price: 3, selected: false },
+        { id: 's3s9', name: '新制西洋怀表表链', price: 9, selected: false },
+        { id: 's3s10', name: '替他添置冬日羊绒围巾', price: 11, selected: false }
+      ]
+    },
+    4: {
+      title: '战时紧缩与典当账本',
+      total: 65, unit: '元法币', maxPocket: 10, defaultPocket: 1,
+      claimsPool: [
+        { id: 's4c1', name: '暗中典当西洋毛呢大衣贴补家用', cost: -30, approved: true },
+        { id: 's4c2', name: '深夜替人刻私章赚取润笔费进账', cost: -16, approved: true },
+        { id: 's4c3', name: '偷偷垫付爱国救亡传单印刷费', cost: 15, approved: true },
+        { id: 's4c4', name: '胃痛咳疾只敢去药铺抓半副廉价汤药', cost: 6, approved: true },
+        { id: 's4c5', name: '替流亡学生凑路费自己省两顿饭', cost: 12, approved: true },
+        { id: 's4c6', name: '典当祖传旧怀表换现粮', cost: -20, approved: false },
+        { id: 's4c7', name: '卖掉几册重印线装书换现', cost: -12, approved: true },
+        { id: 's4c8', name: '买一筐劣质散煤防冻伤', cost: 8, approved: true },
+        { id: 's4c9', name: '地下邮路寄送“言午”长信加急费', cost: 5, approved: true },
+        { id: 's4c10', name: '买几支最便宜的散装烟叶解瘾', cost: 3, approved: false }
+      ],
+      shopTitle: '街头采买与当铺处置',
+      shopPool: [
+        { id: 's4s1', name: '糙米与萝卜咸菜十斤', price: 10, selected: true },
+        { id: 's4s2', name: '暖胃止咳汤药三副', price: 9, selected: true },
+        { id: 's4s3', name: '哄他喝苦药的便宜蜜饯', price: 2, selected: false },
+        { id: 's4s4', name: '取暖黑木炭与小泥炉', price: 9, selected: false },
+        { id: 's4s5', name: '努力凑钱赎回他的毛呢大衣', price: 32, selected: false },
+        { id: 's4s6', name: '接两单急件私章刻印贴补', price: -14, selected: false },
+        { id: 's4s7', name: '红糖与老姜煮驱寒姜汤', price: 4, selected: false },
+        { id: 's4s8', name: '糊漏风木板墙的旧报纸胶水', price: 3, selected: false },
+        { id: 's4s9', name: '小油灯煤油与蜡烛数根', price: 6, selected: false },
+        { id: 's4s10', name: '粗布棉絮与针线补旧长衫', price: 7, selected: false }
+      ]
+    },
+    5: {
+      title: '岁月静好清简账本',
+      total: 150, unit: '元', maxPocket: 20, defaultPocket: 5,
+      claimsPool: [
+        { id: 's5c1', name: '重装裱当年被翻烂的那册老诗稿', cost: 12, approved: true },
+        { id: 's5c2', name: '购置两块好寿山石刻“白首”对章', cost: 16, approved: true },
+        { id: 's5c3', name: '补配一副合适度数的新眼镜', cost: 14, approved: true },
+        { id: 's5c4', name: '寄给远方老门生林致远孩子压岁礼', cost: 10, approved: true },
+        { id: 's5c5', name: '偷偷在旧书摊买回当年当掉相似款怀表', cost: 28, approved: false },
+        { id: 's5c6', name: '刊印自费纪念小诗集稿费进账', cost: -20, approved: true },
+        { id: 's5c7', name: '替老院子换掉吱呀作响的旧门槛', cost: 15, approved: true },
+        { id: 's5c8', name: '请程少游与卢子敬冬夜吃涮羊肉', cost: 18, approved: true }
+      ],
+      shopTitle: '老街坊日常与雅玩采买',
+      shopPool: [
+        { id: 's5s1', name: '味道未变的老铺桂花糕', price: 3, selected: true },
+        { id: 's5s2', name: '润肺养胃的陈皮川贝茶', price: 8, selected: true },
+        { id: 's5s3', name: '新配温润白玉烟嘴（少抽用）', price: 12, selected: false },
+        { id: 's5s4', name: '防风暖和的羊绒厚围巾两条', price: 18, selected: false },
+        { id: 's5s5', name: '红亮滋润的上好朱砂印泥', price: 6, selected: false },
+        { id: 's5s6', name: '暖手用的黄铜小汤婆子', price: 7, selected: false },
+        { id: 's5s7', name: '一盆开得热闹的墨兰花盆栽', price: 9, selected: false },
+        { id: 's5s8', name: '重晒旧信用的樟木防蛀小盒', price: 5, selected: false }
+      ]
+    }
+  };
+
+  // ====== 底层铁盒藏品 ======
+  const BOX_LOOTS = {
+    1: [
+      { title: '生母吴静娴遗留的素白兰草帕子', desc: '帕角绣着淡青兰草，下面压着一张生母遗墨字条：“阿树，男子汉活着不能亏待辜负人家。”' },
+      { title: '写了一半揉皱又抚平的《嫁接之花》诗稿', desc: '墨迹改了好几遍，最后添了一句：“原以为强扭在枯木上的花，谁知生得那样鲜活。”' },
+      { title: '冷冰冰退回女学生宋佩瑜的信封底稿', desc: '封皮只批着“许某已然成家，宋同学请自重”，连封口火漆都没拆开过。' },
+      { title: '夹着干枯兰叶的北大讲义草稿', desc: '讲义边角被人悄悄用铅笔写了一行：“今夜北屋正房的灯熄得比昨晚早半刻。”' },
+      { title: '一张标满注音符号的小字纸', desc: '怕你认字吃力，他背地里把常用的日常词一个个试着标了音，边角还练画歪扭小太阳。' },
+      { title: '一盒只用过一角的金粉与毛笔', desc: '原来成亲前他悄悄躲在屋里试调金粉，才把红漆橱柜上的兰草描得那样齐整。' },
+      { title: '写着“契约成婚·礼貌相待”的旧笺底稿', desc: '最底下那行“绝不动情”四个字，不知何时被乌木烟嘴磕出了一团墨渍又轻轻划掉。' }
+    ],
+    2: [
+      { title: '第一天教认字时你写歪的描红纸', desc: '纸角还沾着墨点，竟被他偷偷折叠好珍藏在铁盒夹层，旁边用红笔悄悄画了个小笑脸。' },
+      { title: '半张炭笔偷画的《北屋午睡图》', desc: '画的是趴在八仙桌上打盹的侧脸，线条极尽温柔，右下角小小签了个“平甫偷写”。' },
+      { title: '写了三页废稿的跨洋加急电报底稿', desc: '纸上全是划掉的狠话：“半月无信，汝欲气死我耶？！”最后才改成克制的“速复”。' },
+      { title: '用红绳系着的一小块水果糖纸', desc: '不知哪回你随手放在茶碟上的糖纸，他竟留着不舍得扔。' },
+      { title: '写着“绝不许老太爷规矩压她”的家书草稿', desc: '整整写了六页反驳许存礼，字字透着“人既进了门便是我护着”的倔强。' },
+      { title: '一张画着两地时差的圆表草图', desc: '旁边密密麻麻算着“她此刻大约正在吃晚饭，不许吃太咸”。' }
+    ],
+    3: [
+      { title: '一张小纸条《夫人好恶备忘录》', desc: '上面清隽却笨拙地记着：“怕苦药需备蜜饯、爱吃甜口点心、听戏爱看武生（可恶）。”' },
+      { title: '两张悄悄剪下贴好《北平晨报》副刊剪报', desc: '每当报纸上出现你的名字或他为你驳斥腐儒的报道，他都宝贝似的剪下来按期收着。' },
+      { title: '东安市场照相馆多洗的一张你的单人底片', desc: '那回拍双人照时他背着你加印了一张，裁得正好能放进怀表里贴身带着。' },
+      { title: '刻废了两块、最终才成型的“同心”初稿石', desc: '印石边还留着深深浅浅的刻刀划痕，可见他躲在书房熬了多少宿。' },
+      { title: '马文藻被怼那日之后画的漫画小像', desc: '把马老夫子画成一只摇折扇的大螃蟹，解气得不行，难怪藏进最底层怕丢文人面子。' },
+      { title: '一根不知何时顺走的你的发绳', desc: '乌木烟盒旁边就压着这根发绳，早被磨出了微毛。' }
+    ],
+    4: [
+      { title: '写了半匣的“心肝·言午叩上”练字草稿纸', desc: '白天在讲台上声嘶力竭演讲的硬骨头，夜里在桐油灯下把这两个肉麻字练了一遍又一遍。' },
+      { title: '一张折成小方块的《裕泰当铺当票》', desc: '典当物件栏赫然写着：“西洋毛呢大衣一件，换大洋三十块”——难怪前几日骗你说送去干洗了。' },
+      { title: '一叠按年月日编好号的你的每封来信', desc: '哪怕只有四个字的电报条，也被他整整齐齐压在书底一路带着。' },
+      { title: '写着“若逢危难，先保心上人周全”的嘱托手札', desc: '纸页边缘发黄，还写好了若自己出事托付程少游与丁素秋接应你的全部安排。' },
+      { title: '裹着干涸血迹的旧棉帕', desc: '夜里刻章贴补家用把手磨破，他拿这条帕子草草缠住没让你瞧见。' },
+      { title: '门生林致远早年送来的感谢短笺', desc: '上面还沾着干涸的雨渍，字迹刚正却透着少年人的倔强。' }
+    ],
+    5: [
+      { title: '装满几十年的完整书信与字条合集', desc: '从民国廿二年第一张带注音的小字条，到后来的长信，一张没少。' },
+      { title: '两枚用红绒布细细裹好的“白首·阿树”私印', desc: '印泥盒子里的朱砂已经用空了三罐，全是盖在两人书页里的印记。' },
+      { title: '生母吴静娴那方褪色的兰草帕子', desc: '旁边压着许季衡后来补写的一行小字：“娘，阿树没有辜负人家，这辈子都值了。”' },
+      { title: '当年那枚牙印结痂后他自己偷画的速写', desc: '旁边批注着岁数与日期：“廿四岁那年她咬得最狠，疼得爽极了，永不忘。”' },
+      { title: '一枚早就换掉的生锈铜锁头', desc: '他笑着早就不锁这只铁盒了，里头所有秘密如今全归你管。' }
+    ]
+  };
+
+  // ====== 胡同往来人物 ======
+  const NPC_ATLAS = [
+    {
+      name: '陈妈', role: '许家忠厚老仆妇', minStage: 1, maxStage: 5,
+      stageInfo: {
+        1: '每日端茶送饭，常趁少爷不在压低嗓门向你抖搂他放错盐罐、照半天镜子的糗事。',
+        2: '总在灶房忙着晒梅干菜与吴兴点心，念叨着少爷在外头吃不惯冷面包。',
+        3: '见小两口搬进一屋住乐得合不拢嘴，隔三差五炖一大盅老母鸡汤往屋里送。',
+        4: '战乱将至时省吃俭用护主，夜里还偷偷往你棉衣夹衬里缝银角子。',
+        5: '院里闲晒太阳时仍会被你们笑吟吟念叨起那年盐茶风波的旧事。'
+      },
+      hook: '陈妈端着一碟刚出笼的桂花糕掀帘进来，朝东厢努努嘴，压低嗓门向你学说方才书房里的动静。'
+    },
+    {
+      name: '程少游', role: '北大西洋文学系教授', minStage: 1, maxStage: 5,
+      stageInfo: {
+        1: '穿着英式三件套西装的损友，一口一个“嫂夫人”专逗许平甫脸红。',
+        2: '自己暗恋女教员写情书紧张得写废两篓纸，半夜溜进胡同求你出主意。',
+        3: '抱得美人归后总邀你们下馆子，一提当年“秘密军师交情”就让平甫吃飞醋。',
+        4: '紧要关头最重义气，脱下金表塞进你们包袱作路费。',
+        5: '风波过后依旧穿得精神来讨涮羊肉吃，爱笑平甫“妻管严”。'
+      },
+      hook: '程少游叼着雪茄晃进槐树胡同，老远便喊了一声洋泾浜调的“My dear 嫂夫人”。'
+    },
+    {
+      name: '卢子敬', role: '《北平晨报》副刊主编', minStage: 1, maxStage: 5,
+      stageInfo: {
+        1: '温厚惜才，只要见着有灵气的文字便拍案邀稿；背地用女性笔名在小报连载武侠言情。',
+        2: '在报社帮你登文章发大洋稿费，还常借样刊信封替你捎跨洋包裹。',
+        3: '对你们夫妻的文风极为赏识，每回送稿费来都笑眯眯喝两盏茶才走。',
+        4: '报社停刊前冒着风险替你们转递紧要书信与稿件。',
+        5: '雪夜聚会时总爱翻出当年泛黄的旧报副刊重读。'
+      },
+      hook: '卢子敬夹着磨损牛皮公文包前来喝茶，一不留神把几张写着“幽兰女士连载”的手稿掉在了桌上。'
+    },
+    {
+      name: '丁素秋', role: '培华女子学堂教务长', minStage: 1, maxStage: 4,
+      stageInfo: {
+        1: '表面严肃讲女性自立的留法女先生，见着稻香村桂花糕瞬间破功。',
+        2: '学堂里的引路人，甚至肯借收发室帮你绕开老宅耳目收寄家书。',
+        3: '常上门串门喝茶，爱当面打趣许教授当年把你托付给她时紧张得手心出汗。',
+        4: '女校停课迁徙前冒雨上门塞给你们急需胃药与转信路线。'
+      },
+      hook: '丁素秋推开院门刚端起架子说话，眼神却直勾勾钉在了桌上的稻香村点心盒上。'
+    },
+    {
+      name: '许存礼', role: '吴兴老宅老举人', minStage: 1, maxStage: 3,
+      stageInfo: {
+        1: '盘着一对核桃、动不动骂“成何体统”的老举人，最怵亡妻吴静娴那句遗训。',
+        2: '生怕儿子光顾着写情书耽误学业与前程，暗地截留过几封跨洋家书。',
+        3: '被儿子硬顶过一回长信后收敛许多，嘴上依旧死硬却按季寄来江南特产。'
+      },
+      hook: '邮差送来一封从吴兴老宅寄来的厚毛笔信，封皮上“许存礼手谕”五个字墨黑沉重。'
+    },
+    {
+      name: '宋佩瑜', role: '北大文学院女学生', minStage: 1, maxStage: 1,
+      stageInfo: {
+        1: '热情大胆的新派女学生，误以为许教授困于旧婚约，借还诗集之由频频试探。'
+      },
+      hook: '在红楼外或胡同口迎面撞见抱书走来的宋佩瑜，她礼貌点了点头，目光却不动声色打量了你一番。'
+    },
+    {
+      name: '马文藻', role: '北大国学系讲师', minStage: 1, maxStage: 3,
+      stageInfo: {
+        1: '摇着折扇极爱拿门第学历说事，实则背地偷买法国香水且在家里重度怕老婆。',
+        3: '茶会上再次阴阳怪气挑衅门第，恰撞见某人当众冷脸护短。'
+      },
+      hook: '马文藻摇着折扇冷笑两声凑近一步，刚清了清嗓子要拿学堂门第说几句酸话。'
+    },
+    {
+      name: '林致远', role: '北大文学院寒门学生', minStage: 3, maxStage: 5,
+      stageInfo: {
+        3: '瘦高耿直的寒门学生，常受你们借口“抄讲义”暗中塞大洋接济，唤你一声“师母”。',
+        4: '因街头散发救亡传单被捕，牵动整个小院人的心。',
+        5: '风波平息后远赴外地教书，逢年过节必寄平安家书与茶饼回来。'
+      },
+      hook: '穿着洗白学生装的林致远站在院门口恭敬低头喊了声“师母”，怀里抱着刚抄好的讲义。'
+    }
+  ];
+
+  // ====== 工具函数 ======
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function copyReceipt(elId) {
+    const text = document.getElementById(elId).innerText;
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('已复制！回聊天框粘贴即可');
+      }).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      const copied = document.execCommand('copy');
+      showToast(copied ? '已复制！回聊天框粘贴即可' : '请长按上方虚线框手动全选复制');
+    } catch (e) {
+      showToast('请长按上方虚线框手动全选复制');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function pickRandomN(arr, n) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy.slice(0, Math.min(n, copy.length));
+  }
+
+  function switchMainTab(idx) {
+    document.querySelectorAll('.nav-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+    document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+  }
+
+  function switchSubTab(idx) {
+    document.querySelectorAll('.sub-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+    [0, 1, 2].forEach(i => {
+      document.getElementById('sub-' + i).style.display = (i === idx) ? 'block' : 'none';
+    });
+  }
+
+  // ====== 全局阶段切换（静默过滤） ======
+  function setGlobalStage(stage) {
+    currentStage = stage;
+    document.querySelectorAll('.stage-pill').forEach((p, i) => p.classList.toggle('active', i + 1 === stage));
+    const headerSubtitle = document.getElementById('header-sub');
+    const subtitle = STAGE_META[stage].headerSub ?? '';
+    headerSubtitle.textContent = subtitle;
+    headerSubtitle.hidden = !subtitle;
+
+    syncFortunePanelForStage();
+    rollComposerAll(true);
+    syncMsgPanelForStage();
+    syncEcoForStage();
+    syncSealForStage();
+    syncBoxForStage();
+    renderNpcAtlas();
+    syncPlayPanels();
+
+    showToast(`已切至阶段${['一','二','三','四','五'][stage - 1]}`);
+  }
+
+  // ====== 自设性情匹配（快捷 + 自由输入后台智能匹配） ======
+  function setPresetRoute(route, label, el) {
+    currentRoute = route;
+    customRouteText = '';
+    document.getElementById('custom-route-input').value = '';
+    document.querySelectorAll('#route-chips-row .route-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    const hint = document.getElementById('route-active-hint');
+    hint.style.display = route === 'all' ? 'none' : 'block';
+    hint.innerText = `已按「${label}」挑选眼下最贴切的内容`;
+    syncFortunePanelForStage();
+    showToast(`已切至：${label}`);
+  }
+
+  function detectRouteFromText(txt) {
+    const scores = { learner: 0, talent: 0, merchant: 0, bold: 0 };
+    if (/不识字|笨|学字|蒙学|拙|呆|糊涂|小白|软|怯|乖|老实/.test(txt)) scores.learner += 3;
+    if (/才女|写诗|诗|画|洋文|留洋|读书|书香|文雅|医|先生|清冷|聪慧|通透|书/.test(txt)) scores.talent += 3;
+    if (/财|钱|算账|管账|做饭|厨|点心|戏|逛|市井|泼辣|精明|管家|生意|买|吃|甜/.test(txt)) scores.merchant += 3;
+    if (/直球|撩|主动|坏|逗|黏|撒娇|妖|大胆|亲|吻|勾|捉弄|傲娇|倔|烈|凶/.test(txt)) scores.bold += 3;
+    let best = 'all', bestScore = 0;
+    Object.keys(scores).forEach(k => {
+      if (scores[k] > bestScore) { best = k; bestScore = scores[k]; }
+    });
+    return best;
+  }
+
+  function applyCustomRoute() {
+    const val = document.getElementById('custom-route-input').value.trim();
+    if (!val) {
+      const firstBtn = document.querySelector('#route-chips-row .route-chip');
+      setPresetRoute('all', '随缘通用', firstBtn);
+      return;
+    }
+    customRouteText = val;
+    currentRoute = detectRouteFromText(val);
+    document.querySelectorAll('#route-chips-row .route-chip').forEach(c => c.classList.remove('active'));
+    const hint = document.getElementById('route-active-hint');
+    hint.style.display = 'block';
+    hint.innerText = `已按自设「${val}」匹配签文与传书语句`;
+    syncFortunePanelForStage();
+    updateComposerReceipt();
+    showToast(`已记住你的性情：${val}`);
+  }
+
+  // ====== 模块一：书斋摇签 & 东厢拾景 ======
+  function setLotMode(mode) {
+    lotMode = mode;
+    document.getElementById('lot-mode-tube').classList.toggle('active', mode === 'tube');
+    document.getElementById('lot-mode-composer').classList.toggle('active', mode === 'composer');
+    document.getElementById('panel-lot-tube').style.display = mode === 'tube' ? 'block' : 'none';
+    document.getElementById('panel-lot-composer').style.display = mode === 'composer' ? 'block' : 'none';
+  }
+
+  function setOrderCat(cat, el) {
+    orderCat = cat;
+    el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    syncFortunePanelForStage();
+  }
+
+  function setR18Sub(sub, el) {
+    r18Sub = sub;
+    el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    syncFortunePanelForStage();
+  }
+
+  function getFilteredFortunePool() {
+    const pool = FORTUNE_DB[currentStage][orderCat] || [];
+    let filtered = pool;
+    if (orderCat === 'r18' && r18Sub !== 'all') {
+      const bySub = pool.filter(x => x.sub === r18Sub);
+      if (bySub.length > 0) filtered = bySub;
+    }
+    if (currentRoute !== 'all') {
+      const byRoute = filtered.filter(x => !x.routes || x.routes.includes(currentRoute) || x.routes.includes('all'));
+      if (byRoute.length > 0) filtered = byRoute;
+    }
+    return filtered;
+  }
+
+  function syncFortunePanelForStage() {
+    const isR18 = orderCat === 'r18';
+    document.getElementById('r18-intensity-bar').style.display = isR18 ? 'block' : 'none';
+    const tube = document.getElementById('bamboo-tube');
+    tube.classList.toggle('r18-tube', isR18);
+    tube.innerText = isR18 ? '红烛夜令' : '书斋雅签';
+
+    const pool = getFilteredFortunePool();
+    document.getElementById('pool-count-badge').innerText = `${pool.length} 支题签`;
+    document.getElementById('fortune-card').style.display = 'none';
+    document.getElementById('order-receipt').innerText = `轻叩上方“${tube.innerText}”竹筒，摇出一支题签。`;
+  }
+
+  function drawFortune() {
+    const tube = document.getElementById('bamboo-tube');
+    tube.classList.remove('shaking');
+    void tube.offsetWidth;
+    tube.classList.add('shaking');
+
+    setTimeout(() => {
+      const pool = getFilteredFortunePool();
+      let weighted = [];
+      pool.forEach(item => {
+        weighted.push(item);
+        if (currentRoute !== 'all' && item.routes && item.routes.includes(currentRoute)) {
+          weighted.push(item);
+        }
+      });
+      const item = personalizeKeepsakeFortune(pickRandom(weighted.length ? weighted : pool));
+      renderFortuneResult(item, orderCat === 'r18');
+
+      drawHistory.unshift({ stage: currentStage, isR18: orderCat === 'r18', item });
+      if (drawHistory.length > 4) drawHistory.pop();
+      renderDrawHistory();
+    }, 420);
+  }
+
+  function renderFortuneResult(item, isR18) {
+    const card = document.getElementById('fortune-card');
+    card.classList.toggle('r18-card', isR18);
+    document.getElementById('fortune-tag').innerText = item.tag || '书斋签';
+    document.getElementById('fortune-title').innerText = item.title;
+    document.getElementById('fortune-body').innerText = item.body;
+    const stk = document.getElementById('fortune-stake');
+    stk.style.display = item.stake ? 'block' : 'none';
+    stk.innerText = item.stake || '';
+    card.style.display = 'block';
+
+    const lines = [
+      `${item.tag} ${item.title}`,
+      item.body
+    ];
+    if (item.stake) lines.push(item.stake);
+    if (customRouteText) lines.push(`（眼下性情：${customRouteText}）`);
+    document.getElementById('order-receipt').innerText = lines.join('\n');
+  }
+
+  function renderDrawHistory() {
+    const strip = document.getElementById('history-strip');
+    const list = document.getElementById('history-list');
+    if (!drawHistory.length) { strip.style.display = 'none'; return; }
+    strip.style.display = 'block';
+    list.innerHTML = drawHistory.map((h, idx) =>
+      `<div class="history-item" onclick="recallHistory(${idx})">
+        <span>${h.item.title}</span>
+        <span>重看</span>
+      </div>`
+    ).join('');
+  }
+
+  function recallHistory(idx) {
+    const h = drawHistory[idx];
+    if (!h) return;
+    if (h.stage !== currentStage) setGlobalStage(h.stage);
+    setLotMode('tube');
+    renderFortuneResult(h.item, h.isR18);
+    showToast('已重现方才这支签');
+  }
+
+  // ====== 东厢拾景（随机组局，不预设他怎么演） ======
+  const slotState = {
+    time: { label: '⏰ 时辰天色', val: '', locked: false },
+    place: { label: '🏮 所在去处', val: '', locked: false },
+    prop: { label: '🪶 手边物件', val: '', locked: false },
+    action: { label: '✨ 你的举动', val: '', locked: false },
+    stake: { label: '🎯 彩头与余话', val: '', locked: false }
+  };
+
+  function setComposerMood(mood, el) {
+    composerMood = mood;
+    el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    rollComposerAll(true);
+  }
+
+  function toggleSlotLock(key) {
+    slotState[key].locked = !slotState[key].locked;
+    renderComposerSlots();
+  }
+
+  function rerollSingleSlot(key) {
+    const db = COMPOSER_DB[currentStage];
+    const moodDb = db[composerMood];
+    if (key === 'time') slotState.time.val = pickRandom(db.times);
+    else if (key === 'place') slotState.place.val = pickRandom(db.places);
+    else if (key === 'prop') slotState.prop.val = pickRandom(moodDb.props);
+    else if (key === 'action') slotState.action.val = pickRandom(moodDb.actions);
+    else if (key === 'stake') slotState.stake.val = pickRandom(moodDb.stakes);
+    renderComposerSlots();
+    updateComposerReceipt();
+  }
+
+  function rollComposerAll(forceAll) {
+    const db = COMPOSER_DB[currentStage];
+    const moodDb = db[composerMood];
+    if (forceAll || !slotState.time.locked) slotState.time.val = pickRandom(db.times);
+    if (forceAll || !slotState.place.locked) slotState.place.val = pickRandom(db.places);
+    if (forceAll || !slotState.prop.locked) slotState.prop.val = pickRandom(moodDb.props);
+    if (forceAll || !slotState.action.locked) slotState.action.val = pickRandom(moodDb.actions);
+    if (forceAll || !slotState.stake.locked) slotState.stake.val = pickRandom(moodDb.stakes);
+    renderComposerSlots();
+    updateComposerReceipt();
+  }
+
+  function renderComposerSlots() {
+    const keys = ['time', 'place', 'prop', 'action', 'stake'];
+    document.getElementById('slot-list').innerHTML = keys.map(k => {
+      const s = slotState[k];
+      return `<div class="slot-row ${s.locked ? 'locked' : ''}">
+        <div style="flex:1;">
+          <div class="slot-label">${s.label}</div>
+          <div>${s.val}</div>
+        </div>
+        <div class="slot-actions">
+          <button class="slot-btn ${s.locked ? 'locked' : ''}" onclick="toggleSlotLock('${k}')">${s.locked ? '🔒 锁定' : '🔓 留着'}</button>
+          <button class="slot-btn" onclick="rerollSingleSlot('${k}')">🎲 换一项</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function updateComposerReceipt() {
+    const lines = [
+      `${slotState.time.val}，在${slotState.place.val}。`,
+      `手边正备着${slotState.prop.val}——${slotState.action.val}。`,
+      `${slotState.stake.val}`
+    ];
+    if (customRouteText) lines.push(`（带着平日「${customRouteText}」的性子）`);
+    document.getElementById('composer-receipt').innerText = lines.join('\n');
+  }
+
+  // ====== 模块二：案头传书局 ======
+  const msgState = { mode: 'local', localDelivery: '', remoteType: '' };
+
+  function syncMsgPanelForStage() {
+    const meta = STAGE_META[currentStage];
+    const remoteBtn = document.getElementById('msg-mode-remote');
+    if (!meta.allowRemoteMsg) {
+      remoteBtn.style.display = 'none';
+      msgState.mode = 'local';
+    } else {
+      remoteBtn.style.display = 'block';
+    }
+    document.getElementById('msg-mode-local').classList.toggle('active', msgState.mode === 'local');
+    document.getElementById('msg-mode-remote').classList.toggle('active', msgState.mode === 'remote');
+    document.getElementById('local-options').style.display = msgState.mode === 'local' ? 'block' : 'none';
+    document.getElementById('remote-options').style.display = msgState.mode === 'remote' ? 'block' : 'none';
+
+    msgState.localDelivery = meta.localDeliveries[0];
+    document.getElementById('local-delivery-chips').innerHTML = meta.localDeliveries.map((d, i) =>
+      `<button class="chip ${i === 0 ? 'active' : ''}" onclick="selectMsgChip(this, 'localDelivery')">${d}</button>`
+    ).join('');
+
+    if (meta.remoteTypes.length) {
+      msgState.remoteType = meta.remoteTypes[0];
+      document.getElementById('remote-type-chips').innerHTML = meta.remoteTypes.map((r, i) =>
+        `<button class="chip ${i === 0 ? 'active' : ''}" onclick="selectMsgChip(this, 'remoteType')">${r}</button>`
+      ).join('');
+    }
+    updateMsgMonitor();
+  }
+
+  function setMsgMode(mode) {
+    if (mode === 'remote' && !STAGE_META[currentStage].allowRemoteMsg) return;
+    msgState.mode = mode;
+    document.getElementById('msg-mode-local').classList.toggle('active', mode === 'local');
+    document.getElementById('msg-mode-remote').classList.toggle('active', mode === 'remote');
+    document.getElementById('local-options').style.display = mode === 'local' ? 'block' : 'none';
+    document.getElementById('remote-options').style.display = mode === 'remote' ? 'block' : 'none';
+    updateMsgMonitor();
+  }
+
+  function selectMsgChip(el, key) {
+    el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    msgState[key] = el.innerText;
+    updateMsgMonitor();
+  }
+
+  function appendSymbol(sym) {
+    const ta = document.getElementById('msg-input');
+    ta.value = (ta.value ? ta.value + ' ' : '') + sym;
+    updateMsgMonitor();
+  }
+
+  function fillMsgInspiration() {
+    const stagePool = MSG_INSPIRATIONS[currentStage];
+    const list = stagePool[currentRoute] || stagePool.all;
+    const allOpts = list.concat(stagePool.all);
+    document.getElementById('msg-input').value = pickRandom(allOpts);
+    updateMsgMonitor();
+  }
+
+  function updateMsgMonitor() {
+    const raw = document.getElementById('msg-input').value.trim();
+    const len = raw.replace(/\s+/g, '').length;
+    const isRemote = msgState.mode === 'remote';
+    byId('msg-log-button').hidden = !isRemote;
+    const isTelegram = isRemote && msgState.remoteType.includes('电报');
+
+    document.getElementById('msg-cost-display').innerText = isTelegram
+      ? `字数：${len} 字（约耗 ${len} 块大洋）`
+      : `字数：${len} 字`;
+
+    let blush = 18, pulse = 20, blushText = '微凉', pulseText = '沉静';
+    let quote = '案头笔砚刚干，还没递过去这页字纸。';
+
+    if (len > 0) {
+      if (len <= 4) {
+        blush = 42; pulse = 76; blushText = '微热'; pulseText = '微急';
+        quote = isTelegram
+          ? '花大洋拍电报竟惜字如金至此，怕是要对着电报纸把笔杆敲出声来。'
+          : '巴掌大一张字条翻来覆去瞧好几遍，许是要敲着乌木烟嘴琢磨半天。';
+      } else if (/想|爱|阿树|言午|心肝|抱|吻|冷|暖|陪/.test(raw)) {
+        blush = 94; pulse = 92; blushText = '透红发烫'; pulseText = '乱了章法';
+        quote = '纸上这几个字滚烫得烫手，怕是要悄悄折整齐了往最贴身处收。';
+      } else if (/盐|糖|洋相|笨|呆|糊涂|穷|钱|烟|当票/.test(raw)) {
+        blush = 80; pulse = 68; blushText = '耳尖一热'; pulseText = '暗自发窘';
+        quote = '被这大白话直白戳中痛脚，嘴上或许要端架子哼两声，眼尾却藏不住笑。';
+      } else if (/画|太阳|兰草|指印|问号|糖/.test(raw)) {
+        blush = 66; pulse = 58; blushText = '泛起薄红'; pulseText = '软下眉眼';
+        quote = '盯着纸角这个鲜活记号愣了半晌，怕是会忍不住提笔在旁边回画一笔。';
+      } else {
+        blush = 50; pulse = 48; blushText = '微温'; pulseText = '细细品读';
+        quote = '逐字逐句念过两遍，提笔蘸墨盘算着怎么回几句体面又不失分寸的话。';
+      }
+    }
+
+    document.getElementById('bar-blush').style.width = blush + '%';
+    document.getElementById('val-blush').innerText = blushText;
+    document.getElementById('bar-pulse').style.width = pulse + '%';
+    document.getElementById('val-pulse').innerText = pulseText;
+    document.getElementById('monitor-quote').innerText = quote;
+
+    const content = raw || '（空白信笺，只留下一缕淡淡脂粉与墨香）';
+    const receipt = !isRemote
+      ? [
+          `【案头便笺】`,
+          `我将纸条${msgState.localDelivery}，上头写着：`,
+          `“${content}”`
+        ].join('\n')
+      : [
+          `【寄出一封信】`,
+          `方式：${msgState.remoteType}`,
+          `内容：“${content}”`
+        ].join('\n');
+    document.getElementById('msg-receipt').innerText = receipt;
+  }
+
+  // ====== 模块三：许府账房与街市 ======
+  let activeClaims = [];
+  let activeShop = [];
+
+  function syncEcoForStage() {
+    const cfg = ECO_STAGES[currentStage];
+    document.getElementById('eco-card-title').innerText = cfg.title;
+    document.getElementById('eco-total').innerText = cfg.total;
+    document.querySelectorAll('.eco-unit').forEach(u => u.innerText = cfg.unit);
+    const slider = document.getElementById('pocket-slider');
+    slider.max = cfg.maxPocket;
+    slider.value = cfg.defaultPocket;
+    document.getElementById('shop-title').innerText = '3. ' + cfg.shopTitle;
+    shuffleEcoBatch();
+  }
+
+  function shuffleClaimsOnly() {
+    const cfg = ECO_STAGES[currentStage];
+    activeClaims = pickRandomN(cfg.claimsPool, 4).map(x => ({ ...x }));
+    renderClaimsList();
+    recalcBudget();
+  }
+
+  function shuffleShopOnly() {
+    const cfg = ECO_STAGES[currentStage];
+    activeShop = pickRandomN(cfg.shopPool, 6).map(x => ({ ...x }));
+    renderShopGrid();
+    recalcBudget();
+  }
+
+  function shuffleEcoBatch() {
+    const cfg = ECO_STAGES[currentStage];
+    activeClaims = pickRandomN(cfg.claimsPool, 4).map(x => ({ ...x }));
+    activeShop = pickRandomN(cfg.shopPool, 6).map(x => ({ ...x }));
+    renderClaimsList();
+    renderShopGrid();
+    recalcBudget();
+  }
+
+  function renderClaimsList() {
+    const cfg = ECO_STAGES[currentStage];
+    const fees = bookedSubmissionFees();
+    const ledger = byId('submission-ledger');
+    ledger.hidden = fees.length === 0;
+    ledger.textContent = ['已收到的投稿稿费', ...fees.map(entry =>
+      `《${entry.title}》 +${entry.fee} ${cfg.unit}`
+    )].join('\n');
+    document.getElementById('claims-list').innerHTML = visibleClaims(fees).map(c => {
+      const signStr = c.cost < 0 ? `进账 +${Math.abs(c.cost)}` : `申请 ${c.cost}`;
+      return `<div class="claim-item">
+        <div>
+          <div>${c.name}</div>
+          <div style="font-size:11.5px; color:var(--ink-muted);">${signStr} ${cfg.unit}</div>
+        </div>
+        <button class="toggle-pill ${c.approved ? 'approved' : 'rejected'}" onclick="toggleClaim('${c.id}')">
+          ${c.approved ? '✓ 准支' : '✕ 驳回'}
+        </button>
+      </div>`;
+    }).join('');
+  }
+
+  function renderShopGrid() {
+    const cfg = ECO_STAGES[currentStage];
+    document.getElementById('shop-grid').innerHTML = activeShop.map(it => {
+      const priceLabel = it.price < 0 ? `进账 +${Math.abs(it.price)} ${cfg.unit}` : `${it.price} ${cfg.unit}`;
+      return `<div class="shop-item ${it.selected ? 'selected' : ''}" onclick="toggleShop('${it.id}')">
+        <div class="shop-item-name">${it.selected ? '☑ ' : '☐ '}${it.name}</div>
+        <div class="shop-item-price">${priceLabel}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function toggleClaim(id) {
+    const c = activeClaims.find(x => x.id === id);
+    if (c) c.approved = !c.approved;
+    renderClaimsList();
+    recalcBudget();
+  }
+
+  function toggleShop(id) {
+    const it = activeShop.find(x => x.id === id);
+    if (it) it.selected = !it.selected;
+    renderShopGrid();
+    recalcBudget();
+  }
+
+  function recalcBudget() {
+    const cfg = ECO_STAGES[currentStage];
+    const pocket = parseInt(document.getElementById('pocket-slider').value, 10);
+    document.getElementById('pocket-val').innerText = pocket;
+
+    let comment = '';
+    if (pocket === 0) comment = '一文不留！长衫兜里空荡荡，烟丝抽光便只能开口找你讨。';
+    else if (pocket <= 3) comment = '勉强够买两包普通烟丝与几份报纸，出门连茶钱都得省着花。';
+    else if (pocket <= 10) comment = '手头宽裕了些，够他悄悄攒着买点心或挑一块小印石。';
+    else comment = '手头阔绰！怕是转头又要拿去买旧书或悄悄挑件礼物了。';
+    document.getElementById('pocket-comment').innerText = comment;
+
+    const fees = bookedSubmissionFees();
+    const feeTotal = fees.reduce((total, entry) => total + entry.fee, 0);
+    let spent = pocket - feeTotal;
+    const approvedList = [], rejectedList = [], boughtList = [];
+    visibleClaims(fees).forEach(c => {
+      if (c.approved) { spent += c.cost; approvedList.push(c.name); }
+      else rejectedList.push(c.name);
+    });
+    activeShop.forEach(it => {
+      if (it.selected) { spent += it.price; boughtList.push(it.name); }
+    });
+
+    const remain = cfg.total - spent;
+    document.getElementById('eco-remain').innerText = remain;
+    document.getElementById('eco-remain').style.color = remain < 0 ? '#ff7b6b' : '#e8be6b';
+
+    document.getElementById('eco-receipt').innerText = [
+      `【${cfg.title} · 本月批条】`,
+      `许季衡本月零用：${pocket} ${cfg.unit}`,
+      `准予开支/进账：${approvedList.length ? approvedList.join('、') : '无'}`,
+      ...(feeTotal ? [`已收投稿稿费：+${feeTotal} ${cfg.unit}（${fees.map(entry => '《' + entry.title + '》').join('、')}）`] : []),
+      `暂且驳回：${rejectedList.length ? rejectedList.join('、') : '无'}`,
+      `街市采买清单：${boughtList.length ? boughtList.join('、') : '暂未采买'}`,
+      `本月结余：${remain} ${cfg.unit}${remain < 0 ? '（本月入不敷出，需想法子补齐）' : ''}`
+    ].join('\n');
+  }
+
+  // ====== 模块四 A：寿山石治印工坊（支持中英文/符号自由输入 + 自动排版图片生成） ======
+  let stoneType = 'furong';
+  let carveMode = 'yang'; // yang=朱文红字白底 | yin=白文白字红底
+  let isDrawing = false;
+  let confirmedSealText = '平甫';
+
+  function syncSealForStage() {
+    const presets = STAGE_META[currentStage].sealPresets;
+    document.getElementById('seal-preset-chips').innerHTML = presets.map((p, i) =>
+      `<button class="chip ${i === 0 ? 'active' : ''}" onclick="setSealText('${p.val}', this)">${p.label}</button>`
+    ).join('');
+    confirmedSealText = presets[0].val;
+    document.getElementById('seal-custom-input').value = confirmedSealText;
+    resetSealCanvas(false);
+  }
+
+  function setSealText(txt, el) {
+    el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    confirmedSealText = txt;
+    document.getElementById('seal-custom-input').value = txt;
+    resetSealCanvas(true);
+  }
+
+  function confirmSealInput() {
+    const val = document.getElementById('seal-custom-input').value.trim();
+    if (!val) {
+      showToast('请先输入想刻的字或图案');
+      return;
+    }
+    confirmedSealText = val;
+    document.querySelectorAll('#seal-preset-chips .chip').forEach(c => c.classList.remove('active'));
+    resetSealCanvas(true);
+    showToast(`印文「${confirmedSealText}」已拓上石面，请刮开石粉`);
+  }
+
+  function setCarveMode(mode, el) {
+    carveMode = mode;
+    document.getElementById('carve-yang-btn').classList.toggle('active', mode === 'yang');
+    document.getElementById('carve-yin-btn').classList.toggle('active', mode === 'yin');
+    resetSealCanvas(false);
+  }
+
+  function toggleStoneColor() {
+    stoneType = stoneType === 'furong' ? 'jixue' : (stoneType === 'jixue' ? 'qingtian' : 'furong');
+    document.getElementById('stone-name-badge').innerText = getStoneName();
+    resetSealCanvas(false);
+  }
+
+  function getStoneName() {
+    if (stoneType === 'furong') return '寿山芙蓉石';
+    if (stoneType === 'jixue') return '昌化鸡血石';
+    return '青田冻石';
+  }
+
+  // 核心印面排版绘制函数（同时支持中文、英文、混排、符号自动排版 + 朱文/白文）
+  function drawSealArtwork(ctx, size, text, mode, bgColor, forPaper) {
+    const pad = Math.round(size * 0.08);
+    const inner = size - pad * 2;
+    const red = '#b5382a';
+
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, size, size);
+
+    if (mode === 'yin') {
+      // 白文阴刻：整块红印底 + 白色篆意字
+      ctx.fillStyle = red;
+      const r = Math.round(size * 0.04);
+      ctx.beginPath();
+      ctx.moveTo(pad + r, pad);
+      ctx.lineTo(pad + inner - r, pad);
+      ctx.quadraticCurveTo(pad + inner, pad, pad + inner, pad + r);
+      ctx.lineTo(pad + inner, pad + inner - r);
+      ctx.quadraticCurveTo(pad + inner, pad + inner, pad + inner - r, pad + inner);
+      ctx.lineTo(pad + r, pad + inner);
+      ctx.quadraticCurveTo(pad, pad + inner, pad, pad + inner - r);
+      ctx.lineTo(pad, pad + r);
+      ctx.quadraticCurveTo(pad, pad, pad + r, pad);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = bgColor;
+    } else {
+      // 朱文阳刻：双层/厚朱红印框 + 红色文字
+      ctx.strokeStyle = red;
+      ctx.lineWidth = Math.max(4, Math.round(size * 0.036));
+      ctx.strokeRect(pad, pad, inner, inner);
+      ctx.lineWidth = Math.max(1.5, Math.round(size * 0.01));
+      ctx.strokeRect(pad + Math.round(size * 0.032), pad + Math.round(size * 0.032), inner - Math.round(size * 0.064), inner - Math.round(size * 0.064));
+      ctx.fillStyle = red;
+    }
+
+    const chars = Array.from(text);
+    const isAsciiOnly = /^[\x20-\x7E]+$/.test(text);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    if (isAsciiOnly) {
+      // 英文或纯符号自适应分行排版
+      let lines = [text];
+      if (text.length > 6) {
+        const mid = Math.ceil(text.length / 2);
+        lines = [text.slice(0, mid), text.slice(mid)];
+      }
+      const maxCharsInLine = Math.max(...lines.map(l => l.length));
+      let fontSize = Math.floor((inner * 0.78) / Math.max(1.6, maxCharsInLine * 0.62));
+      fontSize = Math.min(Math.round(size * 0.34), Math.max(Math.round(size * 0.13), fontSize));
+      ctx.font = `bold ${fontSize}px Georgia, "Times New Roman", serif`;
+      if (lines.length === 1) {
+        ctx.fillText(lines[0], size / 2, size / 2 + fontSize * 0.04, inner * 0.86);
+      } else {
+        const gap = fontSize * 1.18;
+        ctx.fillText(lines[0], size / 2, size / 2 - gap * 0.48, inner * 0.86);
+        ctx.fillText(lines[1], size / 2, size / 2 + gap * 0.52, inner * 0.86);
+      }
+    } else if (chars.length === 1) {
+      const fontSize = Math.round(size * 0.44);
+      ctx.font = `bold ${fontSize}px "Songti SC", "Noto Serif SC", serif`;
+      ctx.fillText(chars[0], size / 2, size / 2 + 2);
+    } else if (chars.length === 2) {
+      const fontSize = Math.round(size * 0.31);
+      ctx.font = `bold ${fontSize}px "Songti SC", "Noto Serif SC", serif`;
+      ctx.fillText(chars[0], size * 0.35, size / 2 + 2);
+      ctx.fillText(chars[1], size * 0.65, size / 2 + 2);
+    } else if (chars.length <= 4) {
+      // 3~4字：经典2x2方阵排版
+      const fontSize = Math.round(size * 0.25);
+      ctx.font = `bold ${fontSize}px "Songti SC", "Noto Serif SC", serif`;
+      if (chars.length === 3) {
+        ctx.fillText(chars[0], size * 0.36, size * 0.36);
+        ctx.fillText(chars[1], size * 0.64, size * 0.36);
+        ctx.fillText(chars[2], size * 0.50, size * 0.65);
+      } else {
+        ctx.fillText(chars[0], size * 0.36, size * 0.36);
+        ctx.fillText(chars[1], size * 0.64, size * 0.36);
+        ctx.fillText(chars[2], size * 0.36, size * 0.65);
+        ctx.fillText(chars[3], size * 0.64, size * 0.65);
+      }
+    } else {
+      // 5~12字：自动按每行3~4字分排
+      const perLine = chars.length <= 6 ? 3 : 4;
+      const lines = [];
+      for (let i = 0; i < chars.length; i += perLine) {
+        lines.push(chars.slice(i, i + perLine).join(''));
+      }
+      const fontSize = Math.round((inner * 0.72) / Math.max(perLine, lines.length));
+      ctx.font = `bold ${fontSize}px "Songti SC", "Noto Serif SC", serif`;
+      const stepY = (inner * 0.78) / lines.length;
+      const startY = size / 2 - ((lines.length - 1) * stepY) / 2;
+      lines.forEach((ln, idx) => {
+        ctx.fillText(ln, size / 2, startY + idx * stepY, inner * 0.86);
+      });
+    }
+
+    // 盖印纸效果添加轻微古印石斑纹
+    if (forPaper) {
+      ctx.fillStyle = bgColor;
+      for (let i = 0; i < 65; i++) {
+        const rx = pad + ((i * 73) % inner);
+        const ry = pad + ((i * 137) % inner);
+        ctx.fillRect(rx, ry, (i % 2) + 1, (i % 3 === 0) ? 2 : 1);
+      }
+    }
+  }
+
+  function resetSealCanvas(keepText) {
+    const canvas = document.getElementById('sealCanvas');
+    const ctx = canvas.getContext('2d');
+    const size = canvas.width; // 360
+    const txt = keepText ? confirmedSealText : (document.getElementById('seal-custom-input').value.trim() || confirmedSealText || '平甫');
+    confirmedSealText = txt;
+
+    const stoneBg = stoneType === 'furong' ? '#f5ebd6' : (stoneType === 'jixue' ? '#e5b2a4' : '#d2e2d7');
+    const powderBg = stoneType === 'furong' ? '#cfc4ae' : (stoneType === 'jixue' ? '#a6837b' : '#9eb2a6');
+
+    ctx.globalCompositeOperation = 'source-over';
+    drawSealArtwork(ctx, size, txt, carveMode, stoneBg, false);
+
+    // 盖上石粉层
+    ctx.fillStyle = powderBg;
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = '#473a32';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 26px "Songti SC", serif';
+    ctx.fillText('在此处刮开石粉治印', size / 2, size / 2 - 14);
+    ctx.font = '20px "Songti SC", serif';
+    ctx.fillText(`待刻：【${txt}】`, size / 2, size / 2 + 22);
+
+    document.getElementById('stamped-paper').style.display = 'none';
+    updateSealReceipt(false);
+  }
+
+  function scratchAt(x, y) {
+    const canvas = document.getElementById('sealCanvas');
+    const ctx = canvas.getContext('2d');
+    const scale = canvas.width / canvas.getBoundingClientRect().width;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(x * scale, y * scale, 32, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function initSealEvents() {
+    const canvas = document.getElementById('sealCanvas');
+    const getPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    };
+    canvas.addEventListener('mousedown', (e) => { isDrawing = true; const p = getPos(e); scratchAt(p.x, p.y); });
+    window.addEventListener('mouseup', () => { isDrawing = false; });
+    canvas.addEventListener('mousemove', (e) => { if (!isDrawing) return; const p = getPos(e); scratchAt(p.x, p.y); });
+    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); isDrawing = true; const p = getPos(e); scratchAt(p.x, p.y); }, { passive: false });
+    canvas.addEventListener('touchend', () => { isDrawing = false; });
+    canvas.addEventListener('touchmove', (e) => { e.preventDefault(); if (!isDrawing) return; const p = getPos(e); scratchAt(p.x, p.y); }, { passive: false });
+  }
+
+  function generateStampDataUrl(txt) {
+    const off = document.createElement('canvas');
+    off.width = 240;
+    off.height = 240;
+    const octx = off.getContext('2d');
+    octx.fillStyle = '#fbf6e8';
+    octx.fillRect(0, 0, 240, 240);
+    octx.save();
+    octx.translate(120, 120);
+    octx.rotate(-0.045);
+    octx.translate(-100, -100);
+    drawSealArtwork(octx, 200, txt, carveMode, '#fbf6e8', true);
+    octx.restore();
+    return off.toDataURL('image/png');
+  }
+
+  function stampSeal() {
+    const inputVal = document.getElementById('seal-custom-input').value.trim();
+    if (inputVal) confirmedSealText = inputVal;
+    const txt = confirmedSealText || '平甫';
+
+    const canvas = document.getElementById('sealCanvas');
+    const ctx = canvas.getContext('2d');
+    const stoneBg = stoneType === 'furong' ? '#f5ebd6' : (stoneType === 'jixue' ? '#e5b2a4' : '#d2e2d7');
+    ctx.globalCompositeOperation = 'source-over';
+    drawSealArtwork(ctx, canvas.width, txt, carveMode, stoneBg, true);
+
+    const dataUrl = generateStampDataUrl(txt);
+    document.getElementById('stamp-img-preview').src = dataUrl;
+    const modeLabel = carveMode === 'yang' ? '朱文阳刻' : '白文阴刻';
+    document.getElementById('stamp-desc').innerText = `${getStoneName()}（${modeLabel}）｜印面：“${txt}”，艾草朱砂鲜亮，边款还沾着细石屑。`;
+    document.getElementById('stamped-paper').style.display = 'flex';
+    updateSealReceipt(true);
+    showToast('朱砂印已盖好！');
+  }
+
+  function downloadStampImage() {
+    const src = document.getElementById('stamp-img-preview').src;
+    if (!src) return;
+    const a = document.createElement('a');
+    a.href = src;
+    a.download = `平甫私章_${confirmedSealText}.png`;
+    a.click();
+  }
+
+  function updateSealReceipt(stamped) {
+    const txt = confirmedSealText || '平甫';
+    const stoneName = getStoneName();
+    const modeLabel = carveMode === 'yang' ? '朱文阳刻' : '白文阴刻';
+    document.getElementById('seal-receipt').innerText = stamped
+      ? [
+          `【东厢治印 · 朱砂印蜕】`,
+          `选了块${stoneName}（${modeLabel}），刻好了“${txt}”这方私章，蘸着红印泥在宣纸上重重盖下一枚印蜕，拿去书案前递给他瞧。`
+        ].join('\n')
+      : [
+          `【东厢治印】`,
+          `正握着刻刀打磨一块${stoneName}，准备刻出“${txt}”几个字。`
+        ].join('\n');
+  }
+
+  // ====== 模块四 B：底层铁盒 ======
+  const dials = [0, 1, 4];
+  let boxItem = null;
+
+  function syncBoxForStage() {
+    boxItem = null;
+    closeKeepsakeForm();
+    const meta = STAGE_META[currentStage];
+    document.getElementById('box-hint-text').innerText = meta.boxHint;
+    document.getElementById('box-loot-box').style.display = 'none';
+    document.getElementById('box-receipt').innerText =
+      '趁书房无人，拨动铜字轮，或者干脆拿发钗去试着撬一撬书桌最底层的带锁铁盒。';
+  }
+
+  function stepDial(idx, delta) {
+    dials[idx] = (dials[idx] + delta + 10) % 10;
+    document.getElementById('dial-' + idx).innerText = dials[idx];
+  }
+
+  function unlockBox(byHairpin) {
+    const code = dials.join('');
+    const meta = STAGE_META[currentStage];
+    if (!byHairpin && !meta.validCodes.includes(code)) {
+      showToast(`试了【${code}】没拧动，换组数或拿发钗拨开试试！`);
+      return;
+    }
+    const pool = BOX_LOOTS[currentStage];
+    const item = pickRandom(pool);
+    boxItem = item;
+    document.getElementById('box-loot-title').innerText = item.title;
+    document.getElementById('box-loot-desc').innerText = item.desc;
+    document.getElementById('box-loot-box').style.display = 'block';
+
+    const method = byHairpin ? '趁书房无人时用发钗轻轻拨开了书桌最底层带锁铁盒' : `拨动铜锁密码【${code}】打开了书桌最底层铁盒`;
+    document.getElementById('box-receipt').innerText = [
+      `【翻开底层铁盒】`,
+      `我${method}，竟在夹层里翻出了【${item.title}】——`,
+      `${item.desc}`
+    ].join('\n');
+    showToast('咔哒一声，铁盒开了！');
+  }
+
+  // ====== 模块四 C：胡同往来人物 ======
+  function getStageNpcs() {
+    return NPC_ATLAS.filter(n => currentStage >= n.minStage && currentStage <= n.maxStage);
+  }
+
+  function renderNpcAtlas() {
+    const list = getStageNpcs();
+    document.getElementById('npc-list').innerHTML = list.map(n => {
+      const info = n.stageInfo[currentStage] || Object.values(n.stageInfo)[0];
+      return `<div class="npc-card">
+        <div class="npc-header">
+          <span class="npc-name">${n.name}</span>
+          <span class="npc-role">${n.role}</span>
+        </div>
+        <div style="font-size:12px; color:var(--ink-muted); margin-bottom:6px;">${info}</div>
+        <button class="mini-refresh" onclick="triggerNpcHook('${n.name}')">✨ 撞见${n.name}</button>
+      </div>`;
+    }).join('');
+    document.getElementById('npc-receipt').innerText =
+      '点上方任意一位街坊或故人，或者随手抽一次偶遇。';
+  }
+
+  function triggerNpcHook(name) {
+    const npc = getStageNpcs().find(n => n.name === name);
+    if (!npc) return;
+    document.getElementById('npc-receipt').innerText = [
+      `【胡同往来 · ${npc.name}】`,
+      npc.hook
+    ].join('\n');
+    showToast(`撞见了${npc.name}`);
+  }
+
+  function drawRandomNpcEvent() {
+    const npc = pickRandom(getStageNpcs());
+    triggerNpcHook(npc.name);
+  }
+
+  // 三处玩法共用同一份本机存档。
+  const playStorageKey = 'pingfu-play-v1';
+  const byId = id => document.getElementById(id);
+  const playData = loadPlayData();
+  let keepsakeSource = null;
+
+  function loadPlayData() {
+    const data = { submissions: [], letters: [], keepsakes: [] };
+    try {
+      const saved = JSON.parse(localStorage.getItem(playStorageKey));
+      for (const key of Object.keys(data)) {
+        if (Array.isArray(saved?.[key])) {
+          data[key] = saved[key].filter(entry => entry && typeof entry.id === 'string'
+            && Number.isInteger(entry.stage) && entry.stage >= 1 && entry.stage <= 5);
+        }
+      }
+    } catch {
+      byId('play-storage-notice').hidden = false;
+    }
+    return data;
+  }
+
+  function savePlayData() {
+    try {
+      localStorage.setItem(playStorageKey, JSON.stringify(playData));
+      byId('play-storage-notice').hidden = true;
+    } catch {
+      byId('play-storage-notice').hidden = false;
+      showToast('本次已记录，刷新前可先复制留存。');
+    }
+  }
+
+  function newPlayEntry(stage = currentStage) {
+    return { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`, stage };
+  }
+
+  function fillPlayPicker(id, entries, label, selectedId = byId(id).value) {
+    const picker = byId(id);
+    picker.replaceChildren(...entries.map(entry => new Option(label(entry), entry.id)));
+    if (entries.some(entry => entry.id === selectedId)) picker.value = selectedId;
+  }
+
+  function selectedPlayEntry(entries, pickerId) {
+    return entries.find(entry => entry.id === byId(pickerId).value && entry.stage <= currentStage);
+  }
+
+  function syncPlayPanels() {
+    syncSubmissionPanel();
+    syncMailTracePanel();
+    syncKeepsakePanel();
+  }
+
+  // 北平晨报投稿与收到稿费后的记账。
+  const submissionStatus = {
+    pending: '等回音',
+    revision: '收到退改',
+    published: '已见报'
+  };
+
+  function canSubmitManuscript() {
+    return currentStage <= 3;
+  }
+
+  function getSubmission() {
+    return selectedPlayEntry(playData.submissions, 'submission-picker');
+  }
+
+  function syncSubmissionByline() {
+    const penName = byId('submission-byline').value === 'pen';
+    byId('submission-pen-label').hidden = !penName;
+    byId('submission-pen').required = penName;
+  }
+
+  function submitManuscript(event) {
+    event.preventDefault();
+    if (!canSubmitManuscript()) return;
+    const form = event.currentTarget;
+    const fields = form.elements;
+    const title = fields.title.value.trim();
+    const body = fields.body.value.trim();
+    const pen = fields.byline.value === 'pen' ? fields.pen.value.trim() : '';
+    if (!title || !body || (fields.byline.value === 'pen' && !pen)) {
+      showToast('请把题目、稿件和所选署名填好。');
+      return;
+    }
+    const entry = {
+      ...newPlayEntry(), title, body, pen,
+      genre: fields.genre.value, review: fields.review.checked,
+      status: 'pending', fee: 0, feeStage: null
+    };
+    playData.submissions.unshift(entry);
+    form.reset();
+    syncSubmissionByline();
+    syncSubmissionPanel(entry.id);
+    showToast('已收进投稿簿。');
+    savePlayData();
+  }
+
+  function syncSubmissionPanel(selectedId) {
+    const entries = playData.submissions.filter(entry => entry.stage <= currentStage);
+    const writable = canSubmitManuscript();
+    byId('submission-form').hidden = !writable;
+    byId('submission-closed').hidden = writable;
+    byId('submission-card').hidden = !writable && entries.length === 0;
+    byId('submission-records').hidden = entries.length === 0;
+    fillPlayPicker('submission-picker', entries, entry => `《${entry.title}》${entry.pen ? ' · ' + entry.pen : ''}`, selectedId);
+    renderSubmission();
+  }
+
+  function renderSubmission() {
+    const entry = getSubmission();
+    if (!entry) return;
+    const publishedHere = entry.status === 'published' && entry.publishedStage <= currentStage;
+    const feeText = entry.fee && entry.feeStage <= currentStage ? `｜已入账 ${entry.fee} 大洋（阶段${entry.feeStage}）` : '';
+    const status = entry.status === 'published' && !publishedHere ? 'pending' : entry.status;
+    byId('submission-status').textContent = (submissionStatus[status] ?? submissionStatus.pending) + feeText;
+    byId('submission-sequel').hidden = !publishedHere;
+    byId('submission-clipping').hidden = !publishedHere;
+    const outcome = byId('submission-outcome');
+    outcome.hidden = !canSubmitManuscript() || (entry.status === 'published' && !publishedHere) || entry.feeStage > currentStage;
+    outcome.elements.status.value = status;
+    outcome.elements.fee.value = entry.fee || '';
+    syncSubmissionFeeField();
+
+    const needsRevision = status === 'revision';
+    byId('submission-copy').textContent = needsRevision ? '复制退改情节' : '复制投稿情节';
+    const handoff = entry.review
+      ? '我把稿纸推到许季衡案头，请他先说说哪一处最值得留，再由我决定怎么投给卢子敬。'
+      : '我把稿件送到卢子敬手里，等他看过头一页，再听他说这篇稿子合不合副刊的脾气。';
+    byId('submission-receipt').textContent = [
+      needsRevision ? '【《北平晨报》副刊退改】' : '【《北平晨报》副刊投稿】',
+      `稿件：《${entry.title}》｜${entry.genre}｜${entry.pen ? '笔名 ' + entry.pen : '实名署名'}`,
+      entry.body,
+      needsRevision
+        ? '卢子敬把稿纸原样退回来，页边添了两道铅笔印。我铺开退稿，先看看他在什么地方停了笔。'
+        : handoff
+    ].join('\n');
+  }
+
+  function syncSubmissionFeeField() {
+    byId('submission-fee-label').hidden = byId('submission-outcome-status').value !== 'published';
+  }
+
+  function updateSubmissionOutcome(event) {
+    event.preventDefault();
+    const entry = getSubmission();
+    if (!entry || event.currentTarget.hidden) return;
+    const { status, fee } = event.currentTarget.elements;
+    const amount = status.value === 'published' ? Number(fee.value) : 0;
+    if (!Number.isInteger(amount) || amount < 0 || amount > 9999) return;
+    entry.status = status.value;
+    entry.publishedStage = entry.status === 'published' ? entry.publishedStage ?? currentStage : null;
+    entry.feeStage = amount ? entry.feeStage ?? currentStage : null;
+    entry.fee = amount;
+    renderSubmission();
+    renderClaimsList();
+    recalcBudget();
+    showToast(amount ? '这笔稿费已记进许府账房。' : '投稿进度已更新。');
+    savePlayData();
+  }
+
+  function showPublishedScene() {
+    const entry = getSubmission();
+    if (!entry || entry.status !== 'published' || entry.publishedStage > currentStage) return;
+    byId('submission-copy').textContent = '复制见报情节';
+    byId('submission-receipt').textContent = [
+      '【副刊见报】',
+      `《北平晨报》的副刊上登了《${entry.title}》${entry.pen ? '，署名“' + entry.pen + '”' : ''}。`,
+      entry.pen && !entry.review
+        ? '许季衡带回折得整整齐齐的样刊，指着那篇稿子说有一句写得极好，问我认不认识这位作者。我先听听他挑的是哪一句。'
+        : '许季衡把样刊平铺在灯下，拿指节点了点署名，正经得仿佛要上课：“哪一处是末了才改的？读给我听听。”'
+    ].join('\n');
+  }
+
+  function bookedSubmissionFees() {
+    return playData.submissions.filter(entry => entry.fee > 0 && entry.feeStage === currentStage);
+  }
+
+  function visibleClaims(fees) {
+    const sampleClaim = { 2: 's2c6', 3: 's3c6' }[currentStage];
+    return fees.length && sampleClaim ? activeClaims.filter(claim => claim.id !== sampleClaim) : activeClaims;
+  }
+
+  // 远行书信留存与查问。线索只推进当前记录。
+  const mailTraceRoutes = {
+    2: [
+      { id: 'wire', label: '拍短电报问讯（4 大洋）',
+        action: '我在电报局拍了四字电报“前信可到”，请对面核一下收件日。',
+        clues: ['电报房收下了问讯，回执有号；原来的信仍待核对。', '对面回说近期只收过一封信，落款和你记在存根上的并不相同。'] },
+      { id: 'school', label: '托丁素秋查学堂收发簿',
+        action: '我带着寄信存根去培华，请丁素秋帮忙对一对学堂的收发簿。',
+        clues: ['学堂的收发簿上只查到交接记录，末栏还空着。', '丁素秋把签收页翻过来：有一笔被划了改送记号，却没抄进新的收件簿。'] },
+      { id: 'news', label: '请卢子敬从报社转寄',
+        action: '我把信副本和存根抄号交给卢子敬，请他借报社邮路转寄。',
+        clues: ['卢子敬应下转寄，请你留下能亲手收信的地址。', '报社留下的副本有了签收回条，可原先那一路的签收栏依旧空着。'] }
+    ],
+    3: [
+      { id: 'post', label: '拿存根去邮局核对',
+        action: '我把存根拿到邮局，请柜上查一查最后一笔递送登记。',
+        clues: ['柜上看见了转递戳，建议等原路返回的回单。', '邮局找到了手写的转递号码，但那一栏还没有签收姓名。'] },
+      { id: 'contact', label: '托北大的熟人捎话',
+        action: '我托一位顺路到北大的熟人捎句话，问许季衡有没有收到先前那封。',
+        clues: ['熟人应下了，约归来时替你带个准信。', '带回的话说研究室最近换过收件桌，可以再问一问新收发的人。'] }
+    ],
+    4: [
+      { id: 'post', label: '问邮局最近一次转递',
+        action: '我攥着存根去问邮局，只请他们查最后一站是否盖了转递戳。',
+        clues: ['柜上说这一路交接慢，旧簿还没送回来。', '查到最后一站的邮戳，往后的交接至今还没登记。'] },
+      { id: 'contact', label: '托同乡顺路问讯',
+        action: '我把信封外的地址抄了一份，请要动身的同乡顺路带一句平安话。',
+        clues: ['同乡认得这个地址，答应到站后打听。', '同乡捎来口信：原住处还有人代收，但人已经换了落脚处。'] }
+    ],
+    5: [
+      { id: 'post', label: '拿存根问邮局',
+        action: '我拿着存根问到柜前，请人查查信是不是已经送到。',
+        clues: ['柜上说信件已经转递，还得等回单。', '递送簿多盖了一枚戳，签收页却还没随邮袋回来。'] },
+      { id: 'contact', label: '请故人顺道问一声',
+        action: '我托顺路的故人去递个话，只问他有没有收到先前那封信。',
+        clues: ['故人认得去处，答应回程来坐一坐。', '故人说信有人代收，等许季衡回来便能亲手拆开。'] }
+    ]
+  };
+
+  function getTraceLetter() {
+    return selectedPlayEntry(playData.letters, 'mail-trace-picker');
+  }
+
+  function saveMailStub() {
+    if (!STAGE_META[currentStage].allowRemoteMsg || msgState.mode !== 'remote') return;
+    const body = byId('msg-input').value.trim();
+    if (!body) {
+      showToast('先写几句信，再留存根。');
+      byId('msg-input').focus();
+      return;
+    }
+    const method = msgState.remoteType;
+    let entry = playData.letters.find(letter => letter.stage === currentStage
+      && letter.method === method && letter.body === body && !letter.replied);
+    if (!entry) {
+      entry = { ...newPlayEntry(), body, method, trail: [], replied: false };
+      playData.letters.unshift(entry);
+    }
+    syncMailTracePanel(entry.id);
+    byId('mail-trace-card').open = true;
+    byId('mail-trace-picker').focus();
+    showToast('已留一份寄信存根。');
+    savePlayData();
+  }
+
+  function syncMailTracePanel(selectedId) {
+    const entries = playData.letters.filter(entry => entry.stage <= currentStage);
+    byId('mail-trace-card').hidden = !STAGE_META[currentStage].allowRemoteMsg;
+    byId('mail-trace-empty').hidden = entries.length > 0;
+    byId('mail-trace-records').hidden = entries.length === 0;
+    fillPlayPicker('mail-trace-picker', entries, entry => `${entry.method} · ${Array.from(entry.body.replace(/\s+/g, ' ')).slice(0, 16).join('')}`, selectedId);
+    renderMailTrace();
+  }
+
+  function renderMailTrace() {
+    const entry = getTraceLetter();
+    if (!entry) return;
+    const routes = mailTraceRoutes[entry.stage];
+    const last = entry.trail.at(-1);
+    const availableRoutes = routes.filter(route => !entry.trail.some(step => step.id === route.id));
+    fillPlayPicker('mail-trace-route', availableRoutes, route => route.label);
+    byId('mail-trace-form').hidden = entry.replied || availableRoutes.length === 0;
+    byId('mail-trace-status').textContent = entry.replied
+      ? '已收到回音'
+      : `等回音 · 已查问 ${entry.trail.length} 次${availableRoutes.length ? '' : ' · 已查过所有可用去处'}`;
+    byId('mail-trace-reply').textContent = entry.replied ? '改回等回音' : '标记收到回音';
+    const lastRoute = last && routes.find(route => route.id === last.id);
+    byId('mail-trace-copy').textContent = lastRoute ? '复制查信情节' : '复制存根';
+    const lines = [
+      lastRoute ? '【查一封远行信的下落】' : '【远行信件存根】',
+      `寄送方式：${entry.method}`,
+      `原信：“${entry.body}”`
+    ];
+    if (lastRoute) {
+      lines.push(lastRoute.action, '已知线索：', ...entry.trail.map(step => `· ${step.clue}`));
+      if (!entry.replied) lines.push('从最后一条线索接着演，先听对方把知道的事说完。');
+    }
+    if (entry.replied) lines.push('这封信已有回音。');
+    byId('mail-trace-receipt').textContent = lines.join('\n');
+  }
+
+  function traceMail(event) {
+    event.preventDefault();
+    const entry = getTraceLetter();
+    if (!entry || entry.replied) return;
+    const id = event.currentTarget.elements.route.value;
+    const route = mailTraceRoutes[entry.stage].find(candidate => candidate.id === id);
+    if (!route || entry.trail.some(step => step.id === id)) return;
+    entry.trail.push({ id, clue: route.clues[entry.trail.length ? 1 : 0] });
+    renderMailTrace();
+    savePlayData();
+  }
+
+  function toggleMailReply() {
+    const entry = getTraceLetter();
+    if (!entry) return;
+    entry.replied = !entry.replied;
+    renderMailTrace();
+    savePlayData();
+  }
+
+  // 旧物留档可回到铁盒，也可进入对应的续签。
+  function getKeepsake() {
+    return selectedPlayEntry(playData.keepsakes, 'keepsake-picker');
+  }
+
+  function openKeepsakeForm(kind) {
+    let item;
+    let stage = currentStage;
+    if (kind === 'clipping') {
+      const entry = getSubmission();
+      if (!entry || entry.status !== 'published' || entry.publishedStage > currentStage) return;
+      item = { key: `clipping-${entry.id}`, title: `《${entry.title}》副刊剪报`, desc: '从当期《北平晨报》剪下留存。' };
+      stage = entry.publishedStage ?? currentStage;
+    } else {
+      if (!boxItem) return;
+      item = { key: `box-${currentStage}-${boxItem.title}`, title: boxItem.title, desc: boxItem.desc };
+    }
+    const existing = playData.keepsakes.find(entry => entry.key === item.key);
+    keepsakeSource = { ...item, stage };
+    const form = byId('keepsake-form');
+    byId('keepsake-source-label').textContent = `给「${item.title}」留一句话`;
+    form.elements.note.value = existing?.note ?? '';
+    form.hidden = false;
+    byId('keepsake-card').open = true;
+    if (kind === 'clipping') {
+      switchMainTab(3);
+      switchSubTab(1);
+    }
+    form.elements.note.focus();
+  }
+
+  function storeKeepsake(event) {
+    event.preventDefault();
+    if (!keepsakeSource) return;
+    const note = event.currentTarget.elements.note.value.trim();
+    if (!note) {
+      showToast('先写上想记住的那件事。');
+      return;
+    }
+    let entry = playData.keepsakes.find(item => item.key === keepsakeSource.key);
+    if (entry) entry.note = note;
+    else {
+      entry = { ...newPlayEntry(keepsakeSource.stage), ...keepsakeSource, note };
+      playData.keepsakes.unshift(entry);
+    }
+    closeKeepsakeForm();
+    syncKeepsakePanel(entry.id);
+    showToast('已收进时光留痕。');
+    savePlayData();
+  }
+
+  function closeKeepsakeForm() {
+    keepsakeSource = null;
+    byId('keepsake-form').hidden = true;
+  }
+
+  function syncKeepsakePanel(selectedId) {
+    const entries = playData.keepsakes.filter(item => item.stage <= currentStage);
+    byId('keepsake-empty').hidden = entries.length > 0;
+    byId('keepsake-records').hidden = entries.length === 0;
+    fillPlayPicker('keepsake-picker', entries, item => item.title, selectedId);
+    renderKeepsake();
+  }
+
+  function renderKeepsake() {
+    const item = getKeepsake();
+    if (!item) return;
+    byId('keepsake-receipt').textContent = [
+      `【时光留痕 · ${item.title}】`, item.desc, `当时记下：${item.note}`
+    ].join('\n');
+  }
+
+  function makeKeepsakeScene(item) {
+    return {
+      tag: '📦 重翻旧物',
+      title: `【又见${item.title}】`,
+      body: `我收拾书案时又看见了这件旧物。先前记下的是：“${item.note}”`,
+      stake: '我把它推到许季衡面前，问他还记得哪一点，留他慢慢说。'
+    };
+  }
+
+  function personalizeKeepsakeFortune(fortune) {
+    if (!fortune.revisitKeepsake) return fortune;
+    const items = playData.keepsakes.filter(item => item.stage <= currentStage);
+    return items.length ? makeKeepsakeScene(pickRandom(items)) : fortune;
+  }
+
+  function showKeepsakeScene() {
+    const item = getKeepsake();
+    if (!item) return;
+    const scene = makeKeepsakeScene(item);
+    byId('keepsake-receipt').textContent = [scene.title, scene.body, scene.stake].join('\n');
+  }
+
+  function initPlayEvents() {
+    byId('submission-byline').addEventListener('change', syncSubmissionByline);
+    byId('submission-form').addEventListener('submit', submitManuscript);
+    byId('submission-picker').addEventListener('change', renderSubmission);
+    byId('submission-outcome-status').addEventListener('change', syncSubmissionFeeField);
+    byId('submission-outcome').addEventListener('submit', updateSubmissionOutcome);
+    byId('mail-trace-picker').addEventListener('change', renderMailTrace);
+    byId('mail-trace-form').addEventListener('submit', traceMail);
+    byId('keepsake-form').addEventListener('submit', storeKeepsake);
+    byId('keepsake-picker').addEventListener('change', renderKeepsake);
+  }
+
+  // ====== 初始化 ======
+  initSealEvents();
+  initPlayEvents();
+  setGlobalStage(1);
+</script>
+</body>
+</html>

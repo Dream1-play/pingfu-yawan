@@ -89,6 +89,31 @@
   }
   .stage-bar[hidden], .route-bar[hidden], button[hidden] { display: none !important; }
 
+  .chat-recommendations, .story-archive {
+    margin: 10px 13px 0;
+    padding: 9px 11px;
+    border: 1px solid var(--border-line);
+    border-radius: 7px;
+    background: #fff9eb;
+  }
+  .chat-recommendations h2 {
+    margin: 0 0 7px;
+    font-size: 14px;
+  }
+  .story-archive summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+  }
+  .story-archive p { margin: 6px 0; }
+  .story-archive input {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 7px;
+    padding: 7px;
+  }
+  .chat-recommendations[hidden], .story-archive[hidden], .story-archive [hidden] { display: none; }
+
   .stage-pills {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -948,6 +973,19 @@
 
   <div class="chat-progress" id="chat-progress" role="status" hidden></div>
 
+  <section id="chat-recommendations" class="chat-recommendations" aria-labelledby="chat-recommendation-title" hidden>
+    <h2 id="chat-recommendation-title">此刻推荐</h2>
+    <div id="chat-recommendation-buttons" class="chip-group"></div>
+  </section>
+
+  <details id="story-archive" class="story-archive" hidden>
+    <summary id="story-archive-label">给这段对话绑定存档</summary>
+    <p id="story-archive-help" class="play-note">绑定后，投稿、寄信和旧物都留在这段故事。绑定前的记录只留在当前页。</p>
+    <button id="story-bind" type="button" class="chip">生成绑定口令</button>
+    <input id="story-bind-text" aria-label="绑定口令" type="text" readonly hidden>
+    <p id="story-bind-help" class="play-note" hidden>把口令单独贴到对应的 Rubii 聊天，再点它返回的新入口。</p>
+  </details>
+
   <!-- 极简阶段选择栏：仅显示阶段与分值，无剧透概括与简介 -->
   <div class="stage-bar" id="stage-bar">
     <div class="stage-pills" id="stage-pills">
@@ -1349,6 +1387,14 @@
 </div>
 
 <div id="toast" class="toast">已复制</div>
+<dialog id="receipt-copy-dialog" aria-labelledby="receipt-copy-label">
+  <form method="dialog">
+    <label id="receipt-copy-label">复制完整回执
+      <textarea id="receipt-copy-text" rows="6" readonly></textarea>
+    </label>
+    <button type="submit">关闭</button>
+  </form>
+</dialog>
 
 <script>
   const CHAT_ROUTE_LABELS = {
@@ -1369,12 +1415,12 @@
   const chatEntry = readChatEntry(chatParameter);
 
   function readChatEntry(value) {
-    const match = /^([1-5])-(100|[1-9][0-9]|[0-9])-(all|learner|talent|merchant|bold)-(local|voyage|abroad|overseas|war|short|archive)$/.exec(value ?? '');
+    const match = /^([1-5])-(100|[1-9][0-9]|[0-9])-(all|learner|talent|merchant|bold)-(local|voyage|abroad|overseas|war|short|archive)(?:~([a-f0-9]{12}))?$/.exec(value ?? '');
     if (!match) return null;
-    const [, stageText, affectionText, route, situation] = match;
+    const [, stageText, affectionText, route, situation, archiveId] = match;
     const stage = Number(stageText);
     if (!CHAT_STAGE_SITUATIONS[stage].includes(situation)) return null;
-    return { stage, affection: Number(affectionText), route, situation };
+    return { stage, affection: Number(affectionText), route, situation, archiveId };
   }
 
   // 保留各阶段原有的内容。对于同阶段内有明确分支的场景，选用相应的签和拾景素材。
@@ -1569,6 +1615,8 @@
     const stageLabel = '阶段' + '一二三四五'[stage - 1];
     progress.textContent = [stageLabel, '好感 ' + affection, CHAT_ROUTE_LABELS[route], CHAT_SITUATION_LABELS[situation]].join(' · ');
     progress.hidden = false;
+    showStoryArchive();
+    showChatRecommendations();
     document.getElementById('stage-bar').hidden = true;
     document.getElementById('route-bar').hidden = true;
     const categories = ['daily', 'npc', 'flirt', 'r18'];
@@ -1591,6 +1639,79 @@
       switchMainTab(3);
       switchSubTab(1);
     }
+  }
+
+  function showStoryArchive() {
+    const panel = byId('story-archive');
+    if (!chatEntry) return;
+    panel.hidden = false;
+    panel.open = !chatEntry.archiveId;
+    if (chatEntry.archiveId) {
+      byId('story-archive-label').textContent = '故事档案 · ' + chatEntry.archiveId.slice(-6);
+      byId('story-archive-help').textContent = '从 Rubii 旧存档另开一条故事线时，可生成新档口令，再贴到那条新对话。';
+      byId('story-bind').textContent = '生成新档口令';
+    }
+    byId('story-bind').addEventListener('click', () => {
+      if (!pendingArchiveId) {
+        pendingArchiveId = Array.from(crypto.getRandomValues(new Uint8Array(6)),
+          byte => byte.toString(16).padStart(2, '0')).join('');
+      }
+      const input = byId('story-bind-text');
+      input.value = '[绑定雅玩档]' + pendingArchiveId + '[/绑定雅玩档]';
+      input.hidden = false;
+      byId('story-bind-help').hidden = false;
+      byId('story-bind').textContent = '复制绑定口令';
+      copyText(input.value, input);
+    });
+  }
+
+  function chatRecommendations({ stage, route, situation }) {
+    const openMail = () => switchMainTab(1);
+    const openTrace = () => {
+      openMail();
+      const card = byId('mail-trace-card');
+      card.open = true;
+      card.scrollIntoView({block: 'nearest'});
+    };
+    const openFortune = () => {
+      switchMainTab(0);
+      setLotMode('tube');
+      drawFortune();
+    };
+    if (situation === 'archive') return [['回看旧物', () => { switchMainTab(3); switchSubTab(1); }]];
+    if (canSendRemoteMail()) {
+      const label = { overseas: '写跨洋家书或电报', war: '写战时平信', short: '寄一封短途信' }[situation];
+      return [[label, openMail], ['查信下落', openTrace]];
+    }
+    if (isTravellingTogether()) {
+      const label = situation === 'voyage' ? '在船舱留便笺' : '在寓所留便笺';
+      return [[label, openMail], ['抽一支同行签', openFortune]];
+    }
+    if (route === 'merchant') return [
+      [stage === 4 ? '盘点战时开支' : '盘点许府账房', () => switchMainTab(2)],
+      ['写一张家用便笺', openMail]
+    ];
+    if (route === 'talent' && canSubmitManuscript()) return [
+      ['抽一支诗画题签', openFortune],
+      ['写一篇副刊稿', () => { switchMainTab(0); byId('submission-card').open = true;
+        byId('submission-card').scrollIntoView({block: 'nearest'}); }]
+    ];
+    const label = route === 'learner' ? '留一张习字便笺' : '留一张案头便笺';
+    return [[label, openMail], ['抽一支当下题签', openFortune]];
+  }
+
+  function showChatRecommendations() {
+    if (!chatEntry) return;
+    byId('chat-recommendations').hidden = false;
+    const buttons = chatRecommendations(chatEntry).map(([label, action]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'chip';
+      button.textContent = label;
+      button.addEventListener('click', action);
+      return button;
+    });
+    byId('chat-recommendation-buttons').replaceChildren(...buttons);
   }
 
   // ====== 全局状态 ======
@@ -2271,32 +2392,48 @@
 
   function copyReceipt(elId) {
     const receipt = document.getElementById(elId).innerText;
+    const archive = chatEntry?.archiveId ? '｜' + chatEntry.archiveId : '';
     const text = chatEntry
-      ? '【雅玩回执｜阶段' + chatEntry.stage + '｜' + chatEntry.situation + '】\n' + receipt
+      ? '【雅玩回执｜阶段' + chatEntry.stage + '｜' + chatEntry.situation + archive + '】\n' + receipt
       : receipt;
+    copyText(text);
+  }
+
+  function copyText(text, manualField) {
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(() => {
         showToast('已复制！回聊天框粘贴即可');
-      }).catch(() => fallbackCopy(text));
+      }).catch(() => fallbackCopy(text, manualField));
     } else {
-      fallbackCopy(text);
+      fallbackCopy(text, manualField);
     }
   }
 
-  function fallbackCopy(text) {
+  function fallbackCopy(text, manualField) {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.style.position = 'fixed';
     ta.style.left = '-9999px';
     document.body.appendChild(ta);
     ta.select();
+    let copied = false;
     try {
-      const copied = document.execCommand('copy');
-      showToast(copied ? '已复制！回聊天框粘贴即可' : '请长按上方虚线框手动全选复制');
-    } catch (e) {
-      showToast('请长按上方虚线框手动全选复制');
+      copied = document.execCommand('copy');
+    } catch {
+      copied = false;
     }
     document.body.removeChild(ta);
+    if (!copied && manualField) {
+      manualField.focus();
+      manualField.select();
+    } else if (!copied) {
+      const field = document.getElementById('receipt-copy-text');
+      field.value = text;
+      document.getElementById('receipt-copy-dialog').showModal();
+      field.focus();
+      field.select();
+    }
+    showToast(copied ? '已复制！回聊天框粘贴即可' : '请手动复制页面上的内容。');
   }
 
   function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
@@ -3217,21 +3354,51 @@
     triggerNpcHook(npc.name);
   }
 
-  // 三处玩法共用同一份本机存档。
-  const playStorageKey = 'pingfu-play-v1';
+  // 一个键只保存一条记录。不同故事使用独立命名空间。
+  const legacyPlayStorageKey = 'pingfu-play-v1';
+  const playCollections = ['submissions', 'letters', 'keepsakes'];
+  const playScope = chatParameter === null ? 'standalone' : chatEntry?.archiveId;
+  const playRecordPrefix = playScope ? 'pingfu-play-v2:' + playScope + ':' : null;
   const byId = id => document.getElementById(id);
   const playData = loadPlayData();
   let keepsakeSource = null;
+  let pendingArchiveId = null;
+
+  function validPlayRecord(entry) {
+    return entry && typeof entry.id === 'string' && Number.isInteger(entry.stage)
+      && entry.stage >= 1 && entry.stage <= 5;
+  }
+
+  function recordCollection(key) {
+    if (!playRecordPrefix || !key?.startsWith(playRecordPrefix)) return;
+    const collection = key.slice(playRecordPrefix.length).split(':', 1)[0];
+    return playCollections.includes(collection) ? collection : undefined;
+  }
+
+  function mergePlayRecord(records, record) {
+    const index = records.findIndex(item => item.id === record.id);
+    if (index === -1) {
+      records.unshift(record);
+      records.sort((a, b) => b.id.localeCompare(a.id));
+    } else records[index] = record;
+  }
 
   function loadPlayData() {
     const data = { submissions: [], letters: [], keepsakes: [] };
+    if (!playRecordPrefix) return data;
     try {
-      const saved = JSON.parse(localStorage.getItem(playStorageKey));
-      for (const key of Object.keys(data)) {
-        if (Array.isArray(saved?.[key])) {
-          data[key] = saved[key].filter(entry => entry && typeof entry.id === 'string'
-            && Number.isInteger(entry.stage) && entry.stage >= 1 && entry.stage <= 5);
+      if (playScope === 'standalone') {
+        const previous = JSON.parse(localStorage.getItem(legacyPlayStorageKey));
+        for (const collection of playCollections) {
+          if (Array.isArray(previous?.[collection])) data[collection] = previous[collection].filter(validPlayRecord);
         }
+      }
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        const collection = recordCollection(key);
+        if (!collection) continue;
+        const record = JSON.parse(localStorage.getItem(key));
+        if (validPlayRecord(record)) mergePlayRecord(data[collection], record);
       }
     } catch {
       byId('play-storage-notice').hidden = false;
@@ -3239,13 +3406,48 @@
     return data;
   }
 
-  function savePlayData() {
+  function playRecordKey(collection, id) {
+    return playRecordPrefix + collection + ':' + id;
+  }
+
+  function savePlayRecord(collection, entry, changedFields) {
+    if (!playRecordPrefix) {
+      showToast('已留在本页。绑定故事档后可长期保存记录。');
+      return;
+    }
     try {
-      localStorage.setItem(playStorageKey, JSON.stringify(playData));
+      const key = playRecordKey(collection, entry.id);
+      const current = changedFields && JSON.parse(localStorage.getItem(key));
+      let saved = entry;
+      if (validPlayRecord(current)) {
+        saved = { ...current, ...changedFields };
+        if (changedFields.trail) {
+          saved.trail = current.trail.concat(changedFields.trail.filter(step =>
+            !current.trail.some(previous => previous.id === step.id)));
+        }
+      }
+      Object.assign(entry, saved);
+      localStorage.setItem(key, JSON.stringify(entry));
       byId('play-storage-notice').hidden = true;
     } catch {
       byId('play-storage-notice').hidden = false;
-      showToast('本次已记录，刷新前可先复制留存。');
+      showToast('本次已留在页面内，刷新前可先复制留存。');
+    }
+  }
+
+  function syncExternalRecord(event) {
+    if (event.storageArea !== localStorage || !event.newValue) return;
+    const collection = recordCollection(event.key);
+    if (!collection) return;
+    const entry = JSON.parse(event.newValue);
+    if (!validPlayRecord(entry)) return;
+    mergePlayRecord(playData[collection], entry);
+    if (collection === 'letters') syncMailTracePanel();
+    if (collection === 'keepsakes') syncKeepsakePanel();
+    if (collection === 'submissions') {
+      if (!byId('submission-outcome').contains(document.activeElement)) syncSubmissionPanel();
+      renderClaimsList();
+      recalcBudget();
     }
   }
 
@@ -3312,7 +3514,7 @@
     syncSubmissionByline();
     syncSubmissionPanel(entry.id);
     showToast('已收进投稿簿。');
-    savePlayData();
+    savePlayRecord('submissions', entry);
   }
 
   function syncSubmissionPanel(selectedId) {
@@ -3379,7 +3581,8 @@
     renderClaimsList();
     recalcBudget();
     showToast(amount ? '这笔稿费已记进许府账房。' : '投稿进度已更新。');
-    savePlayData();
+    const { publishedStage, feeStage } = entry;
+    savePlayRecord('submissions', entry, { status: entry.status, publishedStage, feeStage, fee: amount });
   }
 
   function showPublishedScene() {
@@ -3468,7 +3671,7 @@
     byId('mail-trace-card').open = true;
     byId('mail-trace-picker').focus();
     showToast('已留一份寄信存根。');
-    savePlayData();
+    savePlayRecord('letters', entry, {});
   }
 
   function syncMailTracePanel(selectedId) {
@@ -3516,17 +3719,18 @@
     const id = event.currentTarget.elements.route.value;
     const route = mailTraceRoutes[entry.stage].find(candidate => candidate.id === id);
     if (!route || entry.trail.some(step => step.id === id)) return;
-    entry.trail.push({ id, clue: route.clues[entry.trail.length ? 1 : 0] });
+    const step = { id, clue: route.clues[entry.trail.length ? 1 : 0] };
+    entry.trail.push(step);
+    savePlayRecord('letters', entry, { trail: [step] });
     renderMailTrace();
-    savePlayData();
   }
 
   function toggleMailReply() {
     const entry = getTraceLetter();
     if (!entry) return;
     entry.replied = !entry.replied;
+    savePlayRecord('letters', entry, { replied: entry.replied });
     renderMailTrace();
-    savePlayData();
   }
 
   // 旧物留档可回到铁盒，也可进入对应的续签。
@@ -3577,7 +3781,7 @@
     closeKeepsakeForm();
     syncKeepsakePanel(entry.id);
     showToast('已收进时光留痕。');
-    savePlayData();
+    savePlayRecord('keepsakes', entry, { note });
   }
 
   function closeKeepsakeForm() {
@@ -3640,6 +3844,7 @@
   // ====== 初始化 ======
   initSealEvents();
   initPlayEvents();
+  window.addEventListener('storage', syncExternalRecord);
   initChatEntry();
   setGlobalStage(currentStage);
 </script>

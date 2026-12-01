@@ -930,7 +930,6 @@
     pointer-events: auto;
   }
   .xu-menu button { min-height: 38px; border-radius: 6px; font-size: 13px; box-shadow: none; padding: 3px 2px; }
-  .xu-menu-wide { grid-column: 1 / -1; }
 
   .xu-show {
     position: fixed;
@@ -949,27 +948,6 @@
     .xu-menu button { min-height: 42px; }
   }
 
-  .xu-inspect { width: min(730px,calc(100vw - 20px)); max-width: none; max-height: 94vh; max-height: 94dvh;
-    border: 1px solid #c4a77c; border-radius: 17px; padding: 0; color: #322820; background: #faf5e9; overflow: auto; }
-  .xu-inspect::backdrop { background: #261b19a6; }
-  .xu-inspect-header { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; gap: 12px; }
-  .xu-inspect h2 { margin: 0; padding: 0; font: 700 20px serif; }
-  .xu-inspect button { padding: 4px 9px; min-height: 36px; color: #553627; background: #fffaf0; border: 1px solid #cbb497;
-    border-radius: 7px; font: inherit; font-size: 13px; cursor: pointer; }
-  .xu-inspect button:focus-visible { outline: 2px solid #a24835; }
-  .xu-inspect-stage { position: relative; background: radial-gradient(ellipse at 50% 45%,#f7f5ee,#e7ded1); }
-  .xu-inspect model-viewer { width: 100%; height: clamp(260px,60vh,600px); height: clamp(260px,58dvh,600px); }
-  .xu-inspect-controls { padding: 7px 9px 10px; display: grid; gap: 5px; }
-  .xu-inspect-row { display: flex; gap: 5px; flex-wrap: wrap; }
-  .xu-inspect-speech,.xu-inspect-status { position: absolute; top: 10px; inset-inline: 9px; margin: 0 auto; width: max-content;
-    max-width: calc(100% - 18px); pointer-events: none; padding: 6px 10px; border-radius: 10px;
-    background: #fff8e8; border: 1px solid #c4a77c; font-size: 13px; z-index: 2; }
-  .xu-inspect-speech:empty,.xu-inspect-status:empty { display: none; }
-  @media (max-width: 600px) {
-    .xu-inspect { max-height: 96dvh; }
-    .xu-inspect model-viewer { height: clamp(250px,52dvh,500px); }
-    .xu-inspect button { min-height: 40px; }
-  }
 
 </style>
 </head>
@@ -1547,14 +1525,12 @@
   <span id="xuHint" hidden>点头发可以摸头，点身上打招呼，按住拖动可以挪位置。</span>
   <button class="xu-trigger" id="xuTrigger" type="button" aria-label="许季衡的互动菜单" aria-controls="xuMenu" aria-expanded="false">✦</button>
   <div class="xu-menu" id="xuMenu" role="group" aria-label="和许季衡互动" hidden>
-    <button type="button" data-xu-action="inspect" class="xu-menu-wide">放大看平甫</button>
     <button type="button" data-xu-action="pet">揉揉头发</button>
     <button type="button" data-xu-action="call">唤他抬眼</button>
     <button type="button" data-xu-action="tea">递杯茶</button>
     <button type="button" data-xu-action="book">请他翻书</button>
     <button type="button" data-xu-action="sleeve">理理袖口</button>
     <button type="button" data-xu-action="wave">挥挥手</button>
-    <button type="button" data-xu-action="walk">走两步</button>
     <button type="button" data-xu-action="sit">坐一会儿</button>
     <button type="button" data-xu-action="hold_hand">碰一下手</button>
     <button type="button" data-xu-action="shoulder">拍拍肩</button>
@@ -1563,42 +1539,6 @@
   </div>
 </div>
 <button class="xu-show" id="xuShow" type="button" hidden>请平甫出来</button>
-<dialog class="xu-inspect" id="xuInspect" aria-labelledby="xuInspectTitle">
-  <header class="xu-inspect-header">
-    <h2 id="xuInspectTitle">许季衡</h2>
-    <button type="button" id="xuInspectClose">缩回小人</button>
-  </header>
-  <div class="xu-inspect-stage">
-    <model-viewer id="xuLargeModel" alt="许季衡的可旋转三维模型" camera-controls disable-tap touch-action="none"
-      loading="eager" interaction-prompt="none" camera-orbit="0deg 88deg 103%" field-of-view="28deg"
-      min-camera-orbit="auto 5deg 2%" max-camera-orbit="auto 165deg 220%" min-field-of-view="8deg"
-      animation-crossfade-duration="100" exposure="1.10" shadow-intensity=".36"></model-viewer>
-    <p class="xu-inspect-speech" id="xuInspectSpeech" aria-live="polite"></p>
-    <p class="xu-inspect-status" id="xuInspectStatus" role="status">正在请平甫进来…</p>
-  </div>
-  <div class="xu-inspect-controls">
-    <div class="xu-inspect-row" role="group" aria-label="查看角度">
-      <button type="button" data-xu-view="front">正面</button>
-      <button type="button" data-xu-view="side">侧面</button>
-      <button type="button" data-xu-view="back">背面</button>
-      <button type="button" data-xu-view="face">脸与发束</button>
-      <button type="button" data-xu-view="left">左手近景</button>
-      <button type="button" data-xu-view="right">右手近景</button>
-    </div>
-    <div class="xu-inspect-row" role="group" aria-label="与平甫互动">
-      <button type="button" data-xu-action="pet">摸头发</button>
-      <button type="button" data-xu-action="call">唤他一声</button>
-      <button type="button" data-xu-action="shoulder">拍拍肩</button>
-      <button type="button" data-xu-action="hold_hand">碰一下手</button>
-      <button type="button" data-xu-action="sleeve">理理袖口</button>
-      <button type="button" data-xu-action="tea">递杯茶</button>
-      <button type="button" data-xu-action="book">请他翻书</button>
-      <button type="button" data-xu-action="wave">挥挥手</button>
-      <button type="button" data-xu-action="sit">请他坐</button>
-      <button type="button" data-xu-action="stand">请他起来</button>
-    </div>
-  </div>
-</dialog>
 
 <script>
 // ==================== 1. 双层词根引擎（去重洗牌 + 多维肢体动作拼装） ====================
@@ -4183,18 +4123,12 @@ function initXuCompanion() {
   const menu = document.getElementById("xuMenu");
   const show = document.getElementById("xuShow");
   const tiny = document.getElementById("xuTinyModel");
-  const inspector = document.getElementById("xuInspect");
-  const closeInspector = document.getElementById("xuInspectClose");
-  const large = document.getElementById("xuLargeModel");
-  const largeSpeech = document.getElementById("xuInspectSpeech");
-  const largeStatus = document.getElementById("xuInspectStatus");
   const assetDirectory = new URL("./", document.baseURI);
-  const modelUrl = new URL("xu-jiheng-web.glb", assetDirectory).href;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const storageKey = "yawan-companion-ui-v1";
   const seatedTargets = ".paper-card, .arch-card, .ink-banner, .slot-card, .nav-tab, .mode-btn, .chip, .btn-ink, .btn-cinnabar";
-  const duration = { pet:1160, call:1130, tea:1870, book:2120, sleeve:1700, wave:1580, bow:1030, walk:1250,
-    shoulder:1140, hold_hand:1360, sit_down:1720, stand_up:1450 };
+  const duration = { pet:1160, call:1130, tea:1870, book:2120, sleeve:1700, wave:1580, bow:1030,
+    shoulder:1140, hold_hand:1360, sit_down:1720 };
   const cues = {
     pet: ["轻些，头发才理好。", "怎么又来揉我头发？", "手凉不凉？这一绺随你罢。"],
     call: ["嗯？你叫我。", "我在。慢慢说。", "听见了。方才恰读到有意思处。"],
@@ -4202,9 +4136,7 @@ function initXuCompanion() {
     book: ["读到这句，倒想听听你的意思。", "再翻一页，且瞧后文怎么说。", "这一页先夹好，咱们回头再看。"],
     sleeve: ["袖口又折进去了么？劳你了。", "这身衣裳经得起穿，倒叫你费心。", "行了，理得齐整。"],
     wave: ["瞧见了。你去忙罢。", "慢些走，回头再叙。", "我在这儿，回见。"],
-    walk: ["坐久了，正该走两步。", "容我踱两步，方才那句自会想起来。", "这一小段路，我自己走。"],
     sit: ["这儿倒坐得稳。", "借这处歇歇脚。", "我在这里坐一会儿。"],
-    stand: ["坐足了，我起来透口气。", "我这就起来，等我理一理衣摆。", "歇过这一会儿，精神倒好了。"],
     shoulder: ["嗯，我听见了。", "怎么，有事要我帮手？", "叫我一声，我总听得见的。"],
     hold_hand: ["你的手凉，先捧一盏热茶。", "当心，我指尖还有没洗净的墨。", "怎么，找我借一点暖意？"],
     setDown: ["好，脚总算着地了。", "这处站得，劳驾。", "就搁这儿罢。"],
@@ -4236,16 +4168,16 @@ function initXuCompanion() {
     parcelSent: ["物件已经上路，且等过海。", "由这条邮路寄去，回头再问消息。"]
   };
   const moves = {
-    pet:"pet", call:"call", tea:"tea", book:"book", sleeve:"sleeve", wave:"wave", walk:"walk",
+    pet:"pet", call:"call", tea:"tea", book:"book", sleeve:"sleeve", wave:"wave",
     menu:"idle", shop:"bow", trip:"call", scene:"call", oracle:"call", mail:"bow", cook:"tea", food:"call",
     ledger:"bow", seal:"sleeve", press:"book", receipt:"bow", parcelSent:"wave", parcelReceived:"call",
-    parcelReply:"book", archive:"book", setDown:"idle", sit:"idle", shoulder:"shoulder", hold_hand:"hold_hand", stand:"stand_up"
+    parcelReply:"book", archive:"book", setDown:"idle", sit:"idle", shoulder:"shoulder", hold_hand:"hold_hand"
   };
   const lastLine = new Map();
   const position = { x:0, y:0 };
   let bubbleTimer, motionTimer;
   let hidden = false, moved = false, sit = false, dock = null, drag = null;
-  let landing = null, scrollFrame = 0, walking = null;
+  let landing = null, scrollFrame = 0;
   const playbackVersions = new WeakMap();
 
   function measure() {
@@ -4311,7 +4243,6 @@ function initXuCompanion() {
   function hideBubble() {
     clearTimeout(bubbleTimer);
     bubble.hidden = true;
-    largeSpeech.textContent = "";
   }
 
   function say(cue, space) {
@@ -4323,7 +4254,6 @@ function initXuCompanion() {
     bubble.hidden = false;
     root.dataset.bubbleSide = "above";
     bubble.textContent = line;
-    if (inspector.open) largeSpeech.textContent = line;
     alignBubble();
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(hideBubble, 3100);
@@ -4338,10 +4268,10 @@ function initXuCompanion() {
     const clip = sit && view.availableAnimations.includes(seatedName) ? seatedName : baseName;
     view.animationName = view.availableAnimations.includes(clip) ? clip : sit ? "seated" : "idle";
     await view.updateComplete;
-    if (playbackVersions.get(view)!==version || hidden || document.hidden || view!==(inspector.open?large:tiny)) return;
+    if (playbackVersions.get(view)!==version || hidden || document.hidden) return;
     if (restart) view.currentTime = 0;
     if (reducedMotion.matches) {
-      view.currentTime = name === "sit_down" || name === "stand_up" ? view.duration : duration[name] ? view.duration*.48 : 0;
+      view.currentTime = name === "sit_down" ? view.duration : duration[name] ? view.duration*.48 : 0;
       view.pause();
       return;
     }
@@ -4351,33 +4281,27 @@ function initXuCompanion() {
 
   function refreshPlayback() {
     if (hidden || document.hidden) {
-      tiny.pause?.(); large.pause?.(); return;
+      tiny.pause?.(); return;
     }
     const playing = root.dataset.pose;
-    if (inspector.open) { tiny.pause?.(); playView(large,playing); }
-    else { large.pause?.(); playView(tiny,playing); }
+    playView(tiny,playing);
   }
 
-  function pose(name, finish) {
+  function pose(name) {
     clearTimeout(motionTimer);
     root.dataset.pose = name;
-    const view = inspector.open ? large : tiny;
-    if (!document.hidden && !hidden) playView(view,name,true);
+    if (!document.hidden && !hidden) playView(tiny,name,true);
     if (duration[name]) {
-      motionTimer = setTimeout(() => {
-        if (walking) endWalk(true);
-        if (finish) finish();
-        else pose(sit ? "sit" : "idle");
-      },reducedMotion.matches && (name==="sit_down" || name==="stand_up") ? 60 : duration[name]);
+      motionTimer = setTimeout(() => pose(sit ? "sit" : "idle"),
+        reducedMotion.matches && name==="sit_down" ? 60 : duration[name]);
     }
   }
 
   function react(cue, space = state.space) {
     if (hidden || drag?.active || !Object.hasOwn(cues,cue)) return;
-    if (walking && cue !== "walk") endWalk();
     say(cue,space);
     const movement = moves[cue];
-    if (/^(sit_down|stand_up)$/.test(root.dataset.pose)) return;
+    if (root.dataset.pose==="sit_down") return;
     pose(movement === "idle" && sit ? "sit" : movement);
   }
 
@@ -4393,7 +4317,6 @@ function initXuCompanion() {
     root.hidden = value;
     show.hidden = !value;
     if (value) {
-      endWalk();
       setMenu(false);
       hideBubble();
     } else {
@@ -4405,15 +4328,28 @@ function initXuCompanion() {
 
   async function setupModel() {
     tiny.addEventListener("load",()=>{root.dataset.render="3d"; refreshPlayback();});
-    large.addEventListener("load",()=>{largeStatus.textContent=""; refreshPlayback();});
-    large.addEventListener("error",()=>{largeStatus.textContent="模型暂时未能载入。请刷新页面后重试。";});
     try {
-      await import(new URL("model-viewer.min.js",assetDirectory).href);
-      tiny.src = modelUrl;
-      if (inspector.open) large.src = modelUrl;
+      const embedded = document.getElementById("xuPreviewEngine");
+      if (embedded) {
+        const blobUrl=(element,mime)=>{
+          const code=element.textContent.trim(), blocks=[];
+          for(let offset=0;offset<code.length;offset+=262144) {
+            const decoded=atob(code.slice(offset,offset+262144)), bytes=new Uint8Array(decoded.length);
+            for(let i=0;i<decoded.length;i++)bytes[i]=decoded.charCodeAt(i);
+            blocks.push(bytes);
+          }
+          element.remove();
+          return URL.createObjectURL(new Blob(blocks,{type:mime}));
+        };
+        const runtime=blobUrl(embedded,"text/javascript");
+        try { await import(runtime); } finally { URL.revokeObjectURL(runtime); }
+        tiny.src=blobUrl(document.getElementById("xuPreviewMesh"),"model/gltf-binary");
+      } else {
+        await import(new URL("model-viewer.min.js",assetDirectory).href);
+        tiny.src=new URL("xu-jiheng-web.glb",assetDirectory).href;
+      }
     } catch {
       root.dataset.render = "image";
-      largeStatus.textContent="模型暂时未能载入。请刷新页面后重试。";
     }
   }
 
@@ -4467,47 +4403,8 @@ function initXuCompanion() {
     pose("sit_down");
   }
 
-  function standUp(after) {
-    if (!sit) { if (after) after(); return; }
-    leaveSeat();
-    say("stand",state.space);
-    pose("stand_up",()=>after ? after() : pose("idle"));
-  }
-
-  function endWalk(complete = false) {
-    if (!walking) return;
-    const until = walking;
-    walking = null;
-    until.animation.onfinish = null;
-    if (complete) place(until.x,position.y);
-    else {
-      const rect = root.getBoundingClientRect();
-      place(rect.left,rect.top);
-    }
-    until.animation.cancel();
-    remember();
-  }
-
-  function walk() {
-    setMenu(false);
-    if (sit) { standUp(walk); return; }
-    endWalk();
-    const {viewportWidth,width} = measure();
-    const goal = clamp(position.x + (position.x < (viewportWidth-width)/2 ? 62 : -62),6,viewportWidth-width-7);
-    moved = true;
-    react("walk");
-    if (reducedMotion.matches || !root.animate) { place(goal,position.y); remember(); return; }
-    const animation = root.animate([
-      {transform:"translate3d("+position.x+"px,"+position.y+"px,0)"},
-      {transform:"translate3d("+goal+"px,"+position.y+"px,0)"}
-    ],{duration:duration.walk,fill:"forwards",easing:"ease-in-out"});
-    walking = {animation,x:goal};
-    animation.onfinish = () => endWalk(true);
-  }
-
   avatar.addEventListener("pointerdown", event => {
     if (drag || !event.isPrimary || event.button !== 0) return;
-    endWalk();
     drag = {id:event.pointerId, startX:event.clientX,startY:event.clientY, x:position.x,y:position.y, active:false};
     avatar.setPointerCapture(event.pointerId);
   });
@@ -4567,15 +4464,7 @@ function initXuCompanion() {
     if (!action) return;
     setMenu(false);
     if (action === "hide") { setHidden(true); show.focus({preventScroll:true}); return; }
-    if (action === "inspect") {
-      if (!inspector.open) inspector.showModal();
-      if (customElements.get("model-viewer") && !large.src) large.src=modelUrl;
-      refreshPlayback();
-      closeInspector.focus({preventScroll:true});
-      return;
-    }
     if (action === "reset") {
-      endWalk();
       leaveSeat();
       moved = false;
       home();
@@ -4583,9 +4472,7 @@ function initXuCompanion() {
       react("setDown");
       return;
     }
-    if (action === "walk") { walk(); return; }
     if (action === "sit") { takeSeat(); return; }
-    if (action === "stand") { standUp(); return; }
     react(action);
   }
   menu.addEventListener("click",event => {
@@ -4593,42 +4480,6 @@ function initXuCompanion() {
     if (!action) return;
     trigger.focus({preventScroll:true});
     perform(action);
-  });
-  closeInspector.addEventListener("click",()=>inspector.close());
-  inspector.addEventListener("close",()=>{
-    largeSpeech.textContent="";
-    refreshPlayback();
-    trigger.focus({preventScroll:true});
-  });
-  const views = {
-    front:[0,89,103,0,0],side:[90,89,103,0,0],back:[180,89,103,0,0],face:[0,89,46,0,.31],
-    left:[-17,89,47,-.30,-.065],right:[17,89,47,.30,-.065]
-  };
-  inspector.addEventListener("click",event=>{
-    const key=event.target.closest("[data-xu-view]")?.dataset.xuView;
-    if (key && large.loaded) {
-      const [turn,elevation,radius,x,y]=views[key];
-      const center=large.getBoundingBoxCenter(), size=large.getDimensions();
-      large.cameraTarget=(center.x+x*size.x)+"m "+(center.y+y*size.y)+"m "+center.z+"m";
-      large.cameraOrbit=turn+"deg "+elevation+"deg "+radius+"%";
-    }
-    perform(event.target.closest("[data-xu-action]")?.dataset.xuAction);
-  });
-  let touchStart;
-  large.addEventListener("pointerdown",event=>{
-    touchStart=event.isPrimary ? {id:event.pointerId,x:event.clientX,y:event.clientY} : null;
-  });
-  large.addEventListener("pointercancel",()=>{touchStart=null;});
-  large.addEventListener("pointerup",event=>{
-    const start=touchStart; touchStart=null;
-    if (!large.loaded || start?.id!==event.pointerId || Math.hypot(event.clientX-start.x,event.clientY-start.y)>8) return;
-    const point=large.positionAndNormalFromPoint(event.clientX,event.clientY)?.position;
-    if (!point) return;
-    const center=large.getBoundingBoxCenter(), size=large.getDimensions();
-    const x=Math.abs((point.x-center.x)/size.x), y=(point.y-center.y)/size.y;
-    const motion=y>.39 ? "pet" : y>.23 ? "call" : x>.28&&y<-.035 ? "hold_hand" :
-      x>.18&&y<.09 ? "sleeve" : y>.075&&x>.10 ? "shoulder" : "call";
-    react(motion);
   });
   show.addEventListener("click",() => { setHidden(false); trigger.focus({preventScroll:true}); });
   document.addEventListener("pointerdown",event => {
@@ -4639,7 +4490,6 @@ function initXuCompanion() {
     if (document.activeElement !== avatar || !event.key.startsWith("Arrow")) return;
     event.preventDefault();
     leaveSeat();
-    endWalk();
     const dx = event.key === "ArrowLeft" ? -18 : event.key === "ArrowRight" ? 18 : 0;
     const dy = event.key === "ArrowUp" ? -18 : event.key === "ArrowDown" ? 18 : 0;
     moved = true;

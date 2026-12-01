@@ -771,6 +771,27 @@
     font-size: 13px;
   }
 
+  #recordDeleteModal { z-index: 110; }
+  #recordDeleteTitle { margin: 0; }
+  #recordDeleteMessage {
+    margin: 10px 0 16px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .record-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .record-confirm-actions > button {
+    min-height: 44px;
+    padding-inline: 16px;
+    touch-action: manipulation;
+  }
+
   .modal-field-label {
     display: block;
     margin: 8px 0 4px;
@@ -873,6 +894,7 @@
     font-weight: 700;
     line-height: 1;
     cursor: pointer;
+    touch-action: manipulation;
     list-style: none;
   }
 
@@ -909,6 +931,7 @@
   .record-remove {
     color: var(--cinnabar);
     white-space: nowrap;
+    touch-action: manipulation;
   }
 
   .inline-field {
@@ -1654,6 +1677,17 @@
       </label>
       <button class="btn-cinnabar" id="parcelSubmit" type="submit">确认交寄</button>
     </form>
+  </div>
+</div>
+
+<div class="modal-mask" id="recordDeleteModal" onclick="if (event.target === this) dismissRecordDeletion()">
+  <div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="recordDeleteTitle" aria-describedby="recordDeleteMessage">
+    <h2 class="sec-title" id="recordDeleteTitle">确认删除</h2>
+    <p id="recordDeleteMessage"></p>
+    <div class="record-confirm-actions">
+      <button type="button" class="mini-pill-btn" id="recordDeleteCancel" onclick="dismissRecordDeletion()">取消</button>
+      <button type="button" class="btn-cinnabar" id="recordDeleteConfirm" onclick="confirmRecordDeletion()">确认删除</button>
+    </div>
   </div>
 </div>
 
@@ -3416,6 +3450,8 @@ function renderArchivePeriodMenu(periodLabel, scope, value, actionLabel) {
   </details>`;
 }
 
+let pendingRecordDeletion = null;
+
 document.addEventListener("click", event => {
   for (const menu of document.querySelectorAll(".archive-period-menu[open]")) {
     if (!menu.contains(event.target)) menu.open = false;
@@ -3423,6 +3459,18 @@ document.addEventListener("click", event => {
 });
 
 document.addEventListener("keydown", event => {
+  if (pendingRecordDeletion) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      dismissRecordDeletion();
+    } else if (event.key === "Tab") {
+      event.preventDefault();
+      const cancel = document.getElementById("recordDeleteCancel");
+      const confirm = document.getElementById("recordDeleteConfirm");
+      (document.activeElement === cancel ? confirm : cancel).focus({ preventScroll: true });
+    }
+    return;
+  }
   if (event.key !== "Escape") return;
   const menu = document.querySelector(".archive-period-menu[open]");
   if (!menu) return;
@@ -3498,6 +3546,7 @@ function renderRecordCollection(wrap, save, view, allowInteraction = false) {
 }
 
 function deleteStoredRecords(button) {
+  if (pendingRecordDeletion) return;
   const view = button.closest("[data-record-view]")?.dataset.recordView;
   if (!Object.hasOwn(RECORD_VIEWS, view)) return;
   const { deleteYear: year, deleteMonth: month, deleteKind: kind, deleteId: id } = button.dataset;
@@ -3523,11 +3572,25 @@ function deleteStoredRecords(button) {
   if (rows.some(row => row.kind === "parcel")) messages.push("已寄出的物品仍按原剧情处理。");
   if (rows.some(row => row.kind === "ingredient")) messages.push("删除的食材会从厨房库存移出。");
   const menu = button.closest(".archive-period-menu");
-  if (menu) {
-    menu.open = false;
-    menu.querySelector("summary").focus({ preventScroll: true });
-  }
-  if (!window.confirm(messages.join("\n")) || state.saveId !== saveId) return;
+  if (menu) menu.open = false;
+  pendingRecordDeletion = { saveId, rows, trigger: menu ? menu.querySelector("summary") : button };
+  document.getElementById("recordDeleteMessage").textContent = messages.join("\n");
+  openModal("recordDeleteModal");
+  document.getElementById("recordDeleteCancel").focus({ preventScroll: true });
+}
+
+function dismissRecordDeletion() {
+  const pending = pendingRecordDeletion;
+  pendingRecordDeletion = null;
+  closeModal("recordDeleteModal");
+  if (pending?.trigger.isConnected) pending.trigger.focus({ preventScroll: true });
+  return pending;
+}
+
+function confirmRecordDeletion() {
+  const pending = dismissRecordDeletion();
+  if (!pending || state.saveId !== pending.saveId) return;
+  const { rows, saveId } = pending;
 
   const idsByKind = new Map();
   for (const row of rows) {
@@ -4333,6 +4396,7 @@ function closeBgModal(e, id) { if (e.target.id === id) closeModal(id); }
 
 function readSaveContext(hex) {
   if (state.saveId !== hex) {
+    if (pendingRecordDeletion) dismissRecordDeletion();
     closeModal("parcelModal");
     parcelEditor = null;
     selectedIngs = [];

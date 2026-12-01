@@ -686,6 +686,20 @@
     gap: 8px;
   }
 
+  .flow-row > :first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .flow-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    gap: 4px 8px;
+  }
+
   .flow-plus { color: var(--jade); font-weight: 700; }
   .flow-minus { color: var(--cinnabar); font-weight: 700; }
 
@@ -809,27 +823,92 @@
     border-top: 1px dashed var(--border-line);
   }
 
-  .month-archive {
+  .archive-period { position: relative; }
+
+  .year-archive, .month-archive {
     border: 1px solid var(--border-line);
     border-radius: var(--radius-md);
     margin-bottom: 8px;
     padding: 8px 12px;
   }
 
-  .month-archive > summary {
+  .year-archive > summary, .month-archive > summary {
     color: var(--ink-dark);
     cursor: pointer;
     font-weight: 700;
+    padding-inline-end: 38px;
   }
 
-  .month-archive[open] > summary {
+  .year-archive.current-year, .month-archive.current-month {
+    border-color: var(--border-strong);
+  }
+
+  .month-meta {
+    margin-left: 5px;
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .year-archive[open] > summary, .month-archive[open] > summary {
     margin-bottom: 8px;
   }
 
-  .month-actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 8px;
+  .archive-period-menu {
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-end: 5px;
+  }
+
+  .archive-period-menu[open] { z-index: 2; }
+
+  .archive-period-menu > summary {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 32px;
+    border-radius: 6px;
+    color: var(--ink-muted);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .archive-period-menu > summary::-webkit-details-marker { display: none; }
+
+  .archive-period-menu > summary:hover, .archive-period-menu[open] > summary {
+    background: var(--bg-subcard);
+    color: var(--ink-dark);
+  }
+
+  .archive-period-menu > button {
+    position: absolute;
+    inset-block-start: calc(100% + 2px);
+    inset-inline-end: 0;
+    width: max-content;
+    min-height: 34px;
+    padding: 6px 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    box-shadow: 0 4px 12px rgba(44, 35, 30, .15);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .archive-period-menu > button:hover { background: var(--bg-subcard); }
+
+  .archive-period-menu > :focus-visible {
+    outline: 2px solid var(--ink-dark);
+    outline-offset: 1px;
+  }
+
+  .record-remove {
+    color: var(--cinnabar);
+    white-space: nowrap;
   }
 
   .inline-field {
@@ -1042,6 +1121,7 @@
     <div class="paper-card">
       <div class="sec-head">
         <div class="sec-title">红烛书斋 · 摇签与拾景</div>
+        <button class="mini-pill-btn" onclick="openSavedSubModal('scene')">已存拾景与摇签</button>
       </div>
 
       <div class="mode-switch">
@@ -1068,7 +1148,6 @@
         <button class="btn-ink" onclick="confirmYaqianDraft()">✅ 确定这一幕</button>
         <button class="btn-cinnabar" onclick="copyReceiptFrom('yaqianPreview', 'yaqian')">📋 复制这一幕</button>
       </div>
-      <button class="mini-pill-btn" onclick="openSavedSubModal('event')">回看已存拾景与游记</button>
     </div>
   </div>
 
@@ -1082,7 +1161,10 @@
     <div id="manyou-trip" class="paper-card">
       <div class="sec-head">
         <div class="sec-title" id="tripTitle">北平地标 · 选一处去处</div>
-        <button class="mini-pill-btn" onclick="openSavedSubModal('event')">🌿 游记食单 <span class="pill-count">（<span id="tripSavedCount">0</span>）</span></button>
+        <div class="sec-actions">
+          <button class="mini-pill-btn" onclick="openSavedSubModal('trip')">🌿 漫游游记 <span class="pill-count">（<span id="tripSavedCount">0</span>）</span></button>
+          <button class="mini-pill-btn" onclick="openSavedSubModal('purchase')">采买库存</button>
+        </div>
       </div>
 
       <div style="font-size:12px;color:var(--ink-muted);margin-bottom:6px;">
@@ -1142,7 +1224,10 @@
     <div id="manyou-oracle" class="paper-card" style="display:none;">
       <div class="sec-head">
         <div class="sec-title">古刹求签 · 每日一占</div>
-        <button class="mini-pill-btn" onclick="rollOracleSign()">🎲 再摇一签</button>
+        <div class="sec-actions">
+          <button class="mini-pill-btn" onclick="openSavedSubModal('oracle')">已存签文</button>
+          <button class="mini-pill-btn" onclick="rollOracleSign()">🎲 再摇一签</button>
+        </div>
       </div>
 
       <div class="chip-row" id="oracleAskRow">
@@ -1222,7 +1307,10 @@
     <div id="chuanshu-cook" class="paper-card" style="display:none;">
       <div class="sec-head">
         <div class="sec-title">灶台下厨 · 食材变佳肴</div>
-        <span class="sec-meta">做完自动存入珍馐匣</span>
+        <div class="sec-actions">
+          <button class="mini-pill-btn" onclick="openSavedSubModal('ingredient')">食材库存</button>
+          <button class="mini-pill-btn" onclick="openSavedSubModal('cook')">已存私房菜</button>
+        </div>
       </div>
 
       <div style="font-size:12.5px;color:var(--ink-muted);margin-bottom:8px;">
@@ -1249,7 +1337,10 @@
     <div id="chuanshu-food" class="paper-card" style="display:none;">
       <div class="sec-head">
         <div class="sec-title" id="foodTitle">胡同食单 · 节气点膳</div>
-        <button class="mini-pill-btn" onclick="rerollUnlockedFood()">🎲 换一桌菜</button>
+        <div class="sec-actions">
+          <button class="mini-pill-btn" onclick="openSavedSubModal('food')">已存食单</button>
+          <button class="mini-pill-btn" onclick="rerollUnlockedFood()">🎲 换一桌菜</button>
+        </div>
       </div>
 
       <div class="slot-list" id="foodSlotList"></div>
@@ -1334,7 +1425,7 @@
     <div id="yawan-seal" class="paper-card" style="display:none;">
       <div class="sec-head">
         <div class="sec-title">寿山石私章工坊</div>
-        <span class="sec-meta">刻完可存入信物匣送礼</span>
+        <button class="mini-pill-btn" onclick="openSavedSubModal('seal')">印石与印蜕</button>
       </div>
 
       <div class="chip-row" id="sealPresetRow">
@@ -2201,11 +2292,18 @@ function normalizeSave(save) {
   save.meta = { space: Object.hasOwn(SPACE_INFO, meta.space) ? meta.space : "local", ym, ymd };
   save.cash = Number.isFinite(save.cash) ? save.cash : OPENING_RESERVE;
   if (!Array.isArray(save.cashLogs)) save.cashLogs = [];
+  save.cashLogs = save.cashLogs.filter(record => record && typeof record === "object").map((record, index) => ({
+    ...record,
+    id: record.id || `old-log-${index}`
+  }));
   if (!Array.isArray(save.fridge)) save.fridge = [...PANTRY];
-  save.fridge = save.fridge.flatMap(item => {
-    if (typeof item === "string") return [{ name: item, quantity: item.startsWith("常备：") ? null : 1 }];
-    if (!item || typeof item.name !== "string") return [];
-    if (item.quantity === null || (Number.isInteger(item.quantity) && item.quantity > 0)) return [item];
+  save.fridge = save.fridge.flatMap((item, index) => {
+    const batch = typeof item === "string" ? { name: item, quantity: item.startsWith("常备：") ? null : 1 } : item;
+    if (!batch || typeof batch.name !== "string") return [];
+    if (batch.quantity === null) return [batch];
+    if (Number.isInteger(batch.quantity) && batch.quantity > 0) {
+      return [{ ...batch, id: batch.id || `old-ingredient-${index}`, date: batch.date || "" }];
+    }
     return [];
   });
   save.items = Object.fromEntries(SAVE_CATEGORIES.map(category => [category, Array.isArray(save.items?.[category]) ? save.items[category] : []]));
@@ -2217,6 +2315,10 @@ function normalizeSave(save) {
 function storeSave(id, obj) {
   localStorage.setItem(SAVE_PREFIX + (id || "temp"), JSON.stringify(obj));
   if (id) registerSave(id);
+}
+
+function newRecordId() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(12)), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
 function ymToMonths(ymStr) {
@@ -2270,7 +2372,7 @@ function dateMonth(label) {
 }
 
 function getRecordMonth(record) {
-  return dateMonth(record.ym || record.date);
+  return dateMonth(record.ym) || dateMonth(record.date);
 }
 
 // 根据 Rubii 入口链接打开对应网页存档。
@@ -2293,7 +2395,7 @@ function parseLinkParam(str) {
   d.meta = { space, ym, ymd };
   if (isNewSave) {
     d.salaryStartYM = ym < OPENING_MONTH ? OPENING_MONTH : ym;
-    d.cashLogs[0] = { ym, date: formatStoryDate(d.meta), note: "开局家用现银", delta: OPENING_RESERVE };
+    d.cashLogs[0] = { id: newRecordId(), ym, date: formatStoryDate(d.meta), note: "开局家用现银", delta: OPENING_RESERVE };
   }
   return finishSync(saveId, d);
 }
@@ -2314,7 +2416,7 @@ function postDueSalary(save) {
   const logs = [];
   for (let month = first; month <= due; month++) {
     const dueMonth = monthFromIndex(month);
-    logs.push({ ym: dueMonth, date: formatYM(dueMonth) + "." + PAYDAY, note: `【每月家用】${SPACE_INFO[space].name}${space === "overseas" ? "汇款" : "薪俸"}`, delta: amount });
+    logs.push({ id: newRecordId(), ym: dueMonth, date: formatYM(dueMonth) + "." + PAYDAY, note: `【每月家用】${SPACE_INFO[space].name}${space === "overseas" ? "汇款" : "薪俸"}`, delta: amount });
     save.lastSalaryYM = dueMonth;
   }
   const total = amount * logs.length;
@@ -2327,7 +2429,7 @@ function postDueSalary(save) {
 
 function applyCashChange(d, delta, note, date) {
   d.cash = roundMoney(d.cash + delta);
-  d.cashLogs.unshift({ ym: dateMonth(date), date, note, delta });
+  d.cashLogs.unshift({ id: newRecordId(), ym: dateMonth(date), date, note, delta });
 }
 
 function adjustCash(delta, note, dateLabel) {
@@ -2566,7 +2668,8 @@ function renderYaqianSlots(keepPreview = false) {
 function confirmYaqianDraft() {
   const val = document.getElementById("yaqianPreview").value.trim();
   if (!val) { showToast("内容不能为空"); return; }
-  addArchiveRecord("event", `拾景 · ${formatStoryDate(state)}`, `书斋拾景 · ${state.yaqianFilter}`, val);
+  const mode = state.yaqianMode === "micro" ? "摇签" : "拾景";
+  addArchiveRecord("event", `${mode} · ${formatStoryDate(state)}`, `书斋${mode} · ${state.yaqianFilter}`, val);
   markDraftConfirmed("yaqian", "✓ 已定稿并存档");
   showToast("已存入拾景与游记", "scene");
 }
@@ -2797,14 +2900,14 @@ function checkoutPlaceGoods() {
   // 自动分门别类存入宝匣或厨房食材篮
   picked.forEach(item => {
     if (p.cat === "fridge") {
-      const stock = d.fridge.find(entry => entry.name === item.name);
+      const stock = d.fridge.find(entry => entry.name === item.name && entry.date === dateLbl && entry.quantity !== null);
       if (stock) stock.quantity++;
-      else d.fridge.unshift({ name: item.name, quantity: 1 });
+      else d.fridge.unshift({ id: newRecordId(), name: item.name, quantity: 1, date: dateLbl });
     } else {
       const targetCat = p.cat || "wardrobe";
       if (!d.items[targetCat]) d.items[targetCat] = [];
       d.items[targetCat].unshift({
-        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        id: newRecordId(),
         fp: targetCat + "_" + item.name,
         ym: state.ym,
         date: `购于 ${dateLbl}`,
@@ -2841,6 +2944,15 @@ function pickOracleAsk(el, ask) {
 
 function rollOracleSign() {
   const saved = loadSave(state.saveId).oracleDays?.[state.ymd];
+  if (saved?.deleted) {
+    document.getElementById("oracleDisplayCard").textContent = "今日的签文已删除，下一剧情日可再占。";
+    const preview = document.getElementById("oraclePreview");
+    preview.value = "";
+    preview.readOnly = true;
+    markDraftDirty("oracle");
+    document.getElementById("oracleStatus").textContent = "今日签文已删除";
+    return;
+  }
   const pool = isApart() ? ORACLE_SIGNS.filter((_, index) => [1, 3, 4].includes(index)) : ORACLE_SIGNS;
   state.currentOracle = saved?.sign || drawUnique("oracle_" + state.space, pool);
   const o = state.currentOracle;
@@ -2980,14 +3092,18 @@ function confirmAndSaveMail() {
 let selectedIngs = [];
 function renderFridge() {
   const d = loadSave(state.saveId);
-  const list = d.fridge || [];
-  selectedIngs = selectedIngs.filter(name => list.some(item => item.name === name));
-  document.getElementById("fridgeGrid").innerHTML = list.map(ing => {
-    const chk = selectedIngs.includes(ing.name);
+  const amounts = new Map();
+  for (const batch of d.fridge) {
+    const quantity = amounts.get(batch.name);
+    amounts.set(batch.name, batch.quantity === null || quantity === null ? null : (quantity || 0) + batch.quantity);
+  }
+  selectedIngs = selectedIngs.filter(name => amounts.has(name));
+  document.getElementById("fridgeGrid").innerHTML = [...amounts].map(([name, quantity]) => {
+    const chk = selectedIngs.includes(name);
     return `
-      <button class="shop-item ${chk ? 'checked' : ''}" data-ingredient="${escapeHTML(ing.name)}" onclick="toggleIng(this.dataset.ingredient)" aria-pressed="${chk}">
-        <span class="shop-name">${chk ? '☑' : '☐'} ${escapeHTML(ing.name)}</span>
-        <span class="shop-price">${ing.quantity === null ? "常备食材" : "库存 " + ing.quantity + " 份"}</span>
+      <button class="shop-item ${chk ? 'checked' : ''}" data-ingredient="${escapeHTML(name)}" onclick="toggleIng(this.dataset.ingredient)" aria-pressed="${chk}">
+        <span class="shop-name">${chk ? '☑' : '☐'} ${escapeHTML(name)}</span>
+        <span class="shop-price">${quantity === null ? "常备食材" : "库存 " + quantity + " 份"}</span>
       </button>
     `;
   }).join("");
@@ -3014,7 +3130,12 @@ function finishCookingDish() {
   const d = loadSave(state.saveId);
   if (selectedIngs.some(name => !d.fridge.some(item => item.name === name))) { renderFridge(); showToast("食材库存已经变动，请重新选择"); return; }
   const dishTitle = selectedIngs.length ? `私房菜（${selectedIngs[0].replace(/^常备：/, "")}）` : "灶台家常菜";
-  d.fridge = d.fridge.map(item => selectedIngs.includes(item.name) && item.quantity !== null ? { ...item, quantity: item.quantity - 1 } : item).filter(item => item.quantity !== 0);
+  for (const name of selectedIngs) {
+    if (d.fridge.some(batch => batch.name === name && batch.quantity === null)) continue;
+    const batch = d.fridge.findLast(item => item.name === name);
+    batch.quantity--;
+  }
+  d.fridge = d.fridge.filter(batch => batch.quantity !== 0);
   appendArchiveRecord(d, "event", `下厨 · ${formatStoryDate(state)}`, dishTitle, txt, false);
   storeSave(state.saveId, d);
   selectedIngs = [];
@@ -3116,7 +3237,12 @@ function rollLedgerBills() {
 
 function pocketPaid(save) {
   return save.pocketMonths?.includes(state.ym) || (save.items.ledger || []).some(record =>
-    getRecordMonth(record) === state.ym && /核发许季衡零用：(?!0(?:[ .]|$))\d/.test(record.desc));
+    getRecordMonth(record) === state.ym && isPaidPocketReceipt(record));
+}
+
+function isPaidPocketReceipt(record) {
+  const amount = record.desc?.match(/(?:核发许季衡零用|从家用里给许季衡留零用)：\s*(\d+(?:\.\d+)?)/)?.[1];
+  return Number(amount) > 0;
 }
 
 function renderBills() {
@@ -3222,22 +3348,17 @@ function submitManualCash() {
 }
 
 function renderCashFlows() {
-  const d = loadSave(state.saveId);
-  const wrap = document.getElementById("cashFlowList");
-  const records = d.cashLogs.concat(d.items.ledger);
-  if (!records.length) {
-    wrap.innerHTML = `<div style="font-size:12.5px;color:var(--ink-muted);">暂无流水记录</div>`;
-    return;
-  }
-  wrap.innerHTML = renderMonthlyRecords(records, renderCashEntry, "cash", true);
+  renderRecordCollection(document.getElementById("cashFlowList"), loadSave(state.saveId), "cash");
 }
 
 function renderCashEntry(log) {
-  if (typeof log.delta !== "number") return renderArchiveCard("ledger", log, "history");
   return `
     <div class="flow-row">
       <span><span style="color:var(--ink-muted);">[${escapeHTML(log.date)}]</span> ${escapeHTML(log.note)}</span>
-      <span class="${log.delta >= 0 ? 'flow-plus' : 'flow-minus'}">${log.delta >= 0 ? '+' : ''}${log.delta} 元</span>
+      <div class="flow-actions">
+        <span class="${log.delta >= 0 ? 'flow-plus' : 'flow-minus'}">${log.delta >= 0 ? '+' : ''}${escapeHTML(log.delta)} 元</span>
+        ${deleteRecordButton("flow", log.id)}
+      </div>
     </div>
   `;
 }
@@ -3247,56 +3368,215 @@ function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => entities[char]);
 }
 
-function renderMonthlyRecords(records, renderEntry, kind, allowDelete, view = "archive") {
-  const months = new Map();
-  for (const record of records) {
-    const month = getRecordMonth(record);
-    if (!months.has(month)) months.set(month, []);
-    months.get(month).push(record);
+const RECORD_ROOTS = { flow: "cashLogs", parcel: "parcels", ingredient: "fridge" };
+const RECORD_VIEWS = {
+  wardrobe: { title: "衣饰首饰", kinds: ["wardrobe"] },
+  event: { title: "食单游记", kinds: ["event"] },
+  token: { title: "信物雅玩", kinds: ["token"] },
+  letter: { title: "往来尺素", kinds: ["letter"] },
+  press: { title: "已存稿件", kinds: ["press"] },
+  cash: { title: "收支流水与批条", kinds: ["flow", "ledger"] },
+  parcel: { title: "寄件留底", kinds: ["parcel"] },
+  ingredient: { title: "食材库存", kinds: ["ingredient"], includes: item => item.quantity !== null },
+  purchase: {
+    title: "采买库存",
+    kinds: ["wardrobe", "token", "event", "ingredient"],
+    includes: (item, kind) => kind === "ingredient" ? item.quantity !== null : /^购于\s/.test(item.date)
+  },
+  scene: { title: "已存拾景与摇签", kinds: ["event"], includes: item => /^(拾景|摇签) · /.test(item.date) },
+  trip: { title: "漫游游记", kinds: ["event"], includes: item => /^漫游 · /.test(item.date) },
+  oracle: { title: "已存签文", kinds: ["event"], includes: item => /^求签 · /.test(item.date) },
+  cook: { title: "已存私房菜", kinds: ["event"], includes: item => /^下厨 · /.test(item.date) },
+  food: { title: "已存食单", kinds: ["event"], includes: item => /^点膳 · /.test(item.date) },
+  seal: {
+    title: "印石与印蜕",
+    kinds: ["token"],
+    includes: item => item.material || /^治印 · /.test(item.date) || /印石|印章料|私章|印蜕/.test(item.title)
   }
-  return [...months.keys()].sort().reverse().map(month => {
-    const entries = months.get(month);
-    const label = month ? formatYM(month) : "未标注月份";
-    const canDelete = allowDelete && month && month < state.ym;
-    const action = canDelete ? `
-      <div class="month-actions">
-        <button class="mini-pill-btn" onclick="removeMonthRecords('${kind}', '${month}', '${view}')">删除 ${label} 整月记录</button>
-      </div>` : "";
-    return `<details class="month-archive" data-month="${month}" ${month === state.ym ? "open" : ""}>
-      <summary>${label}${month === state.ym ? "（本月）" : ""} · ${entries.length} 条</summary>
-      ${entries.map(renderEntry).join("")}${action}
-    </details>`;
-  }).join("");
+};
+
+function recordsForView(save, view) {
+  const { kinds, includes } = RECORD_VIEWS[view];
+  return kinds.flatMap(kind => {
+    const root = RECORD_ROOTS[kind];
+    const records = root ? save[root] : save.items[kind];
+    return records.filter(record => !includes || includes(record, kind))
+      .map(record => ({ kind, record, month: getRecordMonth(record) }));
+  });
 }
 
-function removeMonthRecords(kind, month, view) {
-  if (!["cash", "event", "letter", "parcel"].includes(kind) || !month || month >= state.ym) return;
-  const label = { cash: "收支流水与批条", event: "食单游记", letter: "往来尺素", parcel: "已送达寄件记录" }[kind];
-  const extra = kind === "cash" ? "\n现银余额、已发薪月份和已入库物品会保留。" : "";
-  if (!window.confirm(`永久删除 ${formatYM(month)} 的全部${label}？${extra}`)) return;
-  const d = loadSave(state.saveId);
-  if (kind === "cash") {
-    d.importedCashKeys = [...importedCashKeys(d)];
-    d.cashLogs = d.cashLogs.filter(record => getRecordMonth(record) !== month);
-    if (d.items.ledger.some(record => getRecordMonth(record) === month && /核发许季衡零用：[1-9]/.test(record.desc))) {
-      d.pocketMonths = [...new Set([...(d.pocketMonths || []), month])];
+function deleteRecordButton(kind, id) {
+  return `<button type="button" class="mini-pill-btn record-remove" data-delete-kind="${kind}" data-delete-id="${escapeHTML(id)}" onclick="deleteStoredRecords(this)">删除</button>`;
+}
+
+function renderArchivePeriodMenu(periodLabel, scope, value, actionLabel) {
+  return `<details class="archive-period-menu">
+    <summary aria-label="管理${periodLabel}"><span aria-hidden="true">···</span></summary>
+    <button type="button" class="record-remove" data-delete-${scope}="${value}" onclick="deleteStoredRecords(this)">${actionLabel}</button>
+  </details>`;
+}
+
+document.addEventListener("click", event => {
+  for (const menu of document.querySelectorAll(".archive-period-menu[open]")) {
+    if (!menu.contains(event.target)) menu.open = false;
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  const menu = document.querySelector(".archive-period-menu[open]");
+  if (!menu) return;
+  menu.open = false;
+  menu.querySelector("summary").focus({ preventScroll: true });
+});
+
+function renderRecordRow({ kind, record }, allowInteraction) {
+  if (kind === "flow") return renderCashEntry(record);
+  if (kind === "parcel") return renderParcelCard(record);
+  if (kind === "ingredient") {
+    const date = record.date ? `<span class="sec-meta">[${escapeHTML(record.date)}]</span> ` : "";
+    return `<div class="flow-row"><span>${date}${escapeHTML(record.name)} · ${record.quantity} 份</span>
+      ${deleteRecordButton(kind, record.id)}</div>`;
+  }
+  return renderArchiveCard(kind, record, allowInteraction);
+}
+
+function renderRecordCollection(wrap, save, view, allowInteraction = false) {
+  const context = `${state.saveId}/${view}/${state.ym}`;
+  const openGroups = new Map(wrap.dataset.archiveContext === context ?
+    [...wrap.querySelectorAll("details[data-period]")].map(group => [group.dataset.period, group.open]) : []);
+  wrap.dataset.archiveContext = context;
+  wrap.dataset.recordView = view;
+  const records = recordsForView(save, view);
+  if (!records.length) {
+    wrap.innerHTML = '<p class="sec-meta">暂无已保存的记录</p>';
+    return;
+  }
+
+  const months = new Map();
+  for (const row of records) {
+    if (!months.has(row.month)) months.set(row.month, []);
+    months.get(row.month).push(row);
+  }
+  const years = new Map();
+  for (const month of [...months.keys()].filter(Boolean).sort().reverse()) {
+    const year = month.slice(0, 4);
+    if (!years.has(year)) years.set(year, []);
+    years.get(year).push(month);
+  }
+
+  const currentYear = state.ym.slice(0, 4);
+  const defaultYear = years.has(currentYear) ? currentYear : years.keys().next().value;
+  const renderMonth = (month, defaultOpen) => {
+    const rows = months.get(month);
+    const period = `month-${month}`;
+    const current = month === state.ym;
+    const label = month ? `${Number(month.slice(4))} 月` : "年月未标注";
+    const periodLabel = month ? ` ${month.slice(0, 4)} 年 ${label}` : `「${label}」`;
+    return `<div class="archive-period">
+      <details class="month-archive${current ? " current-month" : ""}" data-month="${month}" data-period="${period}" ${(openGroups.get(period) ?? defaultOpen) ? "open" : ""}>
+        <summary>${label}<span class="month-meta">${current ? "本月 · " : ""}${rows.length} 条</span></summary>
+        ${rows.map(row => renderRecordRow(row, allowInteraction)).join("")}
+      </details>
+      ${renderArchivePeriodMenu(periodLabel, "month", month, month ? "删除整月" : "删除这组未标注记录")}
+    </div>`;
+  };
+
+  const dated = [...years].map(([year, yearMonths]) => {
+    const period = `year-${year}`;
+    const count = yearMonths.reduce((sum, month) => sum + months.get(month).length, 0);
+    const defaultMonth = yearMonths.includes(state.ym) ? state.ym : yearMonths[0];
+    return `<div class="archive-period">
+      <details class="year-archive${year === currentYear ? " current-year" : ""}" data-year="${year}" data-period="${period}" ${(openGroups.get(period) ?? year === defaultYear) ? "open" : ""}>
+        <summary>${year} 年<span class="month-meta">${year === currentYear ? "本年 · " : ""}${yearMonths.length} 个月 · ${count} 条</span></summary>
+        ${yearMonths.map(month => renderMonth(month, month === defaultMonth)).join("")}
+      </details>
+      ${renderArchivePeriodMenu(` ${year} 年`, "year", year, "删除整年")}
+    </div>`;
+  }).join("");
+  wrap.innerHTML = dated + (months.has("") ? renderMonth("", years.size === 0) : "");
+}
+
+function deleteStoredRecords(button) {
+  const view = button.closest("[data-record-view]")?.dataset.recordView;
+  if (!Object.hasOwn(RECORD_VIEWS, view)) return;
+  const { deleteYear: year, deleteMonth: month, deleteKind: kind, deleteId: id } = button.dataset;
+  const saveId = state.saveId;
+  const rows = recordsForView(loadSave(saveId), view).filter(row => {
+    if (year !== undefined) return row.month.slice(0, 4) === year;
+    if (month !== undefined) return row.month === month;
+    return row.kind === kind && row.record.id === id;
+  });
+  if (!rows.length) return;
+
+  const title = RECORD_VIEWS[view].title;
+  const target = rows[0].record;
+  const messages = [];
+  if (year !== undefined) messages.push(`删除 ${year} 年的${title}，共 ${rows.length} 条？`);
+  else if (month !== undefined) {
+    const period = month ? formatYM(month) : "年月未标注";
+    messages.push(`删除 ${period} 的${title}，共 ${rows.length} 条？`);
+  } else messages.push(`删除「${target.title || target.name || target.note}」${target.date ? "（" + target.date + "）" : ""}？`);
+  if (rows.some(row => row.kind === "flow" || row.kind === "ledger" || row.kind === "parcel")) {
+    messages.push("此操作只清除记录，现银余额和已经发生的收支照旧。");
+  }
+  if (rows.some(row => row.kind === "parcel")) messages.push("已寄出的物品仍按原剧情处理。");
+  if (rows.some(row => row.kind === "ingredient")) messages.push("删除的食材会从厨房库存移出。");
+  const menu = button.closest(".archive-period-menu");
+  if (menu) {
+    menu.open = false;
+    menu.querySelector("summary").focus({ preventScroll: true });
+  }
+  if (!window.confirm(messages.join("\n")) || state.saveId !== saveId) return;
+
+  const idsByKind = new Map();
+  for (const row of rows) {
+    if (!idsByKind.has(row.kind)) idsByKind.set(row.kind, new Set());
+    idsByKind.get(row.kind).add(row.record.id);
+  }
+  const saved = loadSave(saveId);
+  let removedCount = 0;
+  let refreshOracle = false;
+  for (const [type, ids] of idsByKind) {
+    const root = RECORD_ROOTS[type];
+    const collection = root ? saved : saved.items;
+    const key = root || type;
+    const removed = collection[key].filter(record => ids.has(record.id));
+    if (!removed.length) continue;
+    if (type === "flow") saved.importedCashKeys = [...importedCashKeys(saved)];
+    if (SAVE_CATEGORIES.includes(type)) rememberRemovedRecords(saved, type, removed);
+    if (type === "ledger") {
+      const paidMonths = removed.filter(isPaidPocketReceipt).map(getRecordMonth).filter(Boolean);
+      saved.pocketMonths = [...new Set([...(saved.pocketMonths || []), ...paidMonths])];
     }
-    rememberRemovedRecords(d, "ledger", d.items.ledger.filter(record => getRecordMonth(record) === month));
-    d.items.ledger = d.items.ledger.filter(record => getRecordMonth(record) !== month);
-  } else if (kind === "parcel") {
-    d.parcels = d.parcels.filter(parcel => !parcel.received || getRecordMonth(parcel) !== month);
-  } else {
-    const removed = d.items[kind].filter(record => getRecordMonth(record) === month);
-    rememberRemovedRecords(d, kind, removed);
-    d.items[kind] = d.items[kind].filter(record => getRecordMonth(record) !== month);
+    if (type === "event") {
+      for (const record of removed) {
+        if (!record.date?.startsWith("求签 · ")) continue;
+        const day = record.date.slice("求签 · ".length).replaceAll(".", "");
+        if (saved.oracleDays?.[day]) {
+          saved.oracleDays[day] = { deleted: true };
+          if (day === state.ymd) refreshOracle = true;
+        }
+      }
+    }
+    collection[key] = collection[key].filter(record => !ids.has(record.id));
+    removedCount += removed.length;
   }
-  storeSave(state.saveId, d);
-  if (kind === "cash") renderCashFlows();
-  else {
-    renderArchiveList();
-    if (view === "history") openSavedSubModal(kind);
+  if (!removedCount) {
+    showToast("记录已变动，未删除其他内容");
+    return;
   }
-  showToast(`已删除 ${formatYM(month)} 的${label}`);
+  try {
+    storeSave(saveId, saved);
+  } catch (error) {
+    showToast("删除未保存，请检查浏览器存储空间后重试");
+    return;
+  }
+  if (idsByKind.has("ingredient")) renderFridge();
+  if (idsByKind.has("flow") || idsByKind.has("ledger")) renderCashFlows();
+  if (refreshOracle) rollOracleSign();
+  renderArchiveList();
+  showToast(`已删除 ${removedCount} 条记录`);
 }
 
 // 治印工坊
@@ -3503,7 +3783,7 @@ function appendArchiveRecord(d, cat, date, title, desc, deduplicate = true) {
   if (!d.items[cat]) d.items[cat] = [];
   if (deduplicate && d.items[cat].some(it => it.date === date && it.title === title && it.desc === desc)) return false;
   d.items[cat].unshift({
-    id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    id: newRecordId(),
     ym: dateMonth(date), date, title, desc
   });
   return true;
@@ -3785,12 +4065,7 @@ function storeParcelChanges(save) {
 function renderParcelRecords(save) {
   const button = document.getElementById("parcelNewBtn");
   button.hidden = !isApart();
-  const wrap = document.getElementById("parcelList");
-  if (!save.parcels.length) { wrap.innerHTML = '<p class="sec-meta">暂无寄件记录</p>'; return; }
-  const travelling = save.parcels.filter(parcel => !parcel.received);
-  const delivered = save.parcels.filter(parcel => parcel.received);
-  wrap.innerHTML = travelling.map(renderParcelCard).join("") +
-    renderMonthlyRecords(delivered, renderParcelCard, "parcel", true);
+  renderRecordCollection(document.getElementById("parcelList"), save, "parcel");
 }
 
 function renderParcelCard(parcel) {
@@ -3809,7 +4084,7 @@ function renderParcelCard(parcel) {
     <div class="sec-head"><strong>${escapeHTML(parcel.title)}</strong><span class="sec-meta">${status}</span></div>
     <div class="sec-meta">寄件号 ${id.slice(-6)} · ${escapeHTML(parcel.carrier)} · 寄往${escapeHTML(parcel.destination)} · 邮资 ${parcel.fee} 元</div>
     <ol class="parcel-progress">${entries}</ol>
-    ${button}
+    <div class="arch-card-foot">${button}${deleteRecordButton("parcel", parcel.id)}</div>
   </div>`;
 }
 
@@ -3845,40 +4120,29 @@ function renderArchiveList() {
 
   document.getElementById("pressCountBtn").textContent = (d.items.press || []).length;
   document.getElementById("mailSavedCount").textContent = (d.items.letter || []).length;
-  document.getElementById("tripSavedCount").textContent = (d.items.event || []).length;
+  document.getElementById("tripSavedCount").textContent = recordsForView(d, "trip").length;
 
-  const list = d.items[state.archCat] || [];
-  const wrap = document.getElementById("archListWrap");
-  if (!list.length) {
-    wrap.innerHTML = `<div class="dashed-box" style="text-align:center;color:var(--ink-muted);font-size:13px;">此匣暂无物品，去「民国漫游」采买或下厨做菜后便会自动入库。</div>`;
-    return;
+  renderRecordCollection(document.getElementById("archListWrap"), d, state.archCat, true);
+  const history = document.getElementById("historyModalList");
+  if (document.getElementById("historyViewModal").classList.contains("show")) {
+    const view = history.dataset.recordView;
+    if (Object.hasOwn(RECORD_VIEWS, view)) renderRecordCollection(history, d, view);
   }
-  wrap.innerHTML = renderArchiveRecords(state.archCat, list);
 }
 
-function renderArchiveRecords(cat, records, view = "archive") {
-  const renderEntry = item => renderArchiveCard(cat, item, view);
-  if (["event", "letter", "press"].includes(cat)) {
-    return renderMonthlyRecords(records, renderEntry, cat, cat !== "press", view);
-  }
-  return records.map(renderEntry).join("");
-}
-
-function renderArchiveCard(cat, item, view) {
+function renderArchiveCard(cat, item, allowInteraction) {
   const id = escapeHTML(item.id);
-  const canRemove = ["wardrobe", "token", "event", "letter"].includes(cat);
-  const remove = canRemove ? `<button class="mini-pill-btn" data-id="${id}" onclick="removeArchItem('${cat}', this.dataset.id, '${view}')">删除</button>` : "";
   let interact = "";
-  if (view === "archive") {
+  if (allowInteraction) {
     interact = isApart() && canMailItem(cat, item)
       ? `<button class="mini-pill-btn" data-id="${id}" onclick="openParcelModal('${cat}', this.dataset.id)">📦 登记寄件</button>`
       : `<button class="mini-pill-btn" style="color:var(--cinnabar);border-color:var(--cinnabar);" data-id="${id}" onclick="interactWithStoredItem('${cat}', this.dataset.id)">🎁 拿出来送礼/互动</button>`;
   }
   return `
     <div class="arch-card">
-      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--gold);margin-bottom:2px;">
-        <span>${escapeHTML(item.date)}</span>
-        ${remove}
+      <div class="sec-head" style="font-size:12px;color:var(--gold);margin-bottom:2px;">
+        <span>${escapeHTML(item.date || "日期未标注")}</span>
+        ${deleteRecordButton(cat, item.id)}
       </div>
       <div style="font-weight:700;color:var(--ink-dark);font-size:14px;margin-bottom:3px;">${escapeHTML(item.title)}</div>
       <div style="font-size:13px;color:var(--ink-body);white-space:pre-line;">${escapeHTML(item.desc)}</div>
@@ -3922,35 +4186,11 @@ async function copyStoredText(cat, id) {
   if (await doCopy(item.desc)) showToast("已复制记录原文");
 }
 
-function openSavedSubModal(cat) {
-  const titles = {
-    press: "📰 《北平晨报》已存投稿",
-    letter: "📜 往来尺素档案",
-    event: "🌿 漫游·求签·食单手记"
-  };
-  document.getElementById("historyModalTitle").textContent = titles[cat] || "📚 已存记录回看";
-  const d = loadSave(state.saveId);
-  const list = d.items[cat] || [];
-  const wrap = document.getElementById("historyModalList");
-  if (!list.length) {
-    wrap.innerHTML = `<div class="dashed-box" style="text-align:center;color:var(--ink-muted);font-size:13px;">暂无已保存的记录。</div>`;
-  } else {
-    wrap.innerHTML = renderArchiveRecords(cat, list, "history");
-  }
+function openSavedSubModal(view) {
+  if (!Object.hasOwn(RECORD_VIEWS, view)) return;
+  document.getElementById("historyModalTitle").textContent = RECORD_VIEWS[view].title;
+  renderRecordCollection(document.getElementById("historyModalList"), loadSave(state.saveId), view);
   openModal("historyViewModal");
-}
-
-function removeArchItem(cat, id, view) {
-  if (!["wardrobe", "token", "event", "letter"].includes(cat)) return;
-  const d = loadSave(state.saveId);
-  const item = d.items[cat].find(entry => entry.id === id);
-  if (!item || !window.confirm(`永久删除「${item.title}」？`)) return;
-  rememberRemovedRecords(d, cat, [item]);
-  d.items[cat] = (d.items[cat] || []).filter(x => x.id !== id);
-  storeSave(state.saveId, d);
-  renderArchiveList();
-  if (view === "history") openSavedSubModal(cat);
-  showToast("已移出该条记录");
 }
 
 function submitManualItem() {

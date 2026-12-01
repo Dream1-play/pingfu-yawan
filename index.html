@@ -1437,14 +1437,17 @@
 
       <div class="paper-card">
         <div class="sec-head">
-          <div class="sec-title">🔒 底层铁盒 · 粘贴正文同步记录</div>
+          <div class="sec-title">🔒 底层铁盒 · 把聊天里的记录收进来</div>
         </div>
-        <p style="font-size:12.5px;color:var(--ink-muted);margin:0 0 8px;">
-          在对话里单独发送 <code>$同步雅玩</code>，把提取的记录粘贴到下方。<code>#账房</code> 中已实收实付的款项用 <code>+8元</code>、<code>-3元</code> 记账。网页已记的薪俸、采买和批条请勿重复导入。
+        <p class="modal-help">
+          在 Rubii 聊天里收到信、礼物，或者有一笔收支想记下来？单独发一句 <code>$同步雅玩</code>，把角色回给你的整段记录贴到下面，再点「收进网页存档」。信件、信物等会放到各自的分类里。
         </p>
-        <textarea class="paper-textarea" id="importArea" placeholder="粘贴 $同步雅玩 提取出的记录……" style="min-height:66px;"></textarea>
+        <p class="modal-help">
+          <strong><code>#账房</code> 是记钱的那一行。</strong> 比如收了 8 元稿费，写 <code>+8元</code>，花了 3 元邮费，写 <code>-3元</code>。网页会按这笔实际收支加减余额。网页已经记过的家用、采买或批条，导入前把那一行去掉，免得算两次。
+        </p>
+        <textarea class="paper-textarea" id="importArea" aria-label="Rubii 回给你的雅玩记录" placeholder="把 Rubii 回给你的整段记录贴在这里" style="min-height:66px;"></textarea>
         <div style="margin-top:8px;">
-          <button class="btn-cinnabar" onclick="runImportSync()">✨ 智能入账并归类存入</button>
+          <button class="btn-cinnabar" onclick="runImportSync()">收进网页存档</button>
         </div>
       </div>
     </div>
@@ -3543,7 +3546,7 @@ function rememberRemovedRecords(save, cat, records) {
 function runImportSync() {
   const raw = document.getElementById("importArea").value.trim();
   if (!raw) {
-    showToast("请先粘贴 $同步雅玩 提取的内容");
+    showToast("先在 Rubii 发「$同步雅玩」，再把回复贴到这里");
     return;
   }
   const idMatch = raw.match(/【雅玩同步档案[｜|]([0-9a-fA-F]{12})】/);

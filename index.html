@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>平甫雅玩集 · 民国风物与交互总录</title>
 <style>
   :root {
@@ -87,8 +87,9 @@
 
   .brand {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 8px;
+    gap: 0 8px;
   }
 
   .brand h1 {
@@ -116,6 +117,9 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    flex-shrink: 0;
+    min-height: 36px;
+    white-space: nowrap;
     box-shadow: 0 2px 6px rgba(44, 35, 30, 0.05);
   }
 
@@ -168,7 +172,7 @@
 
   .nav-tabs {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
     margin-bottom: 10px;
   }
@@ -223,10 +227,18 @@
 
   .sec-head {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 11px;
     gap: 8px;
+  }
+
+  .sec-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
   }
 
   .sec-title {
@@ -253,7 +265,17 @@
     cursor: pointer;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    max-width: 100%;
     gap: 4px;
+  }
+
+  .pill-count {
+    display: inline-block;
+    flex: none;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
 
   .mini-pill-btn:active {
@@ -262,7 +284,7 @@
 
   .mode-switch {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     background: var(--bg-subcard);
     border: 1px solid var(--border-line);
     border-radius: var(--radius-md);
@@ -270,8 +292,12 @@
     margin-bottom: 10px;
   }
 
+  .mode-switch.three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .mode-switch.four {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .mode-btn {
@@ -441,7 +467,7 @@
 
   .two-btn-row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 
@@ -466,6 +492,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 4px 8px;
+    flex-wrap: wrap;
   }
 
   .status-dot {
@@ -475,6 +503,7 @@
     background: var(--gold-soft);
     color: #825b2b;
     font-weight: 600;
+    white-space: nowrap;
   }
 
   .dashed-box.confirmed .status-dot {
@@ -525,8 +554,10 @@
     font-size: 13px;
     font-weight: 600;
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    gap: 4px 10px;
     margin: 10px 0;
   }
 
@@ -537,7 +568,7 @@
   /* 货架与食材选择网格 */
   .shop-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
     margin-bottom: 10px;
   }
@@ -567,7 +598,9 @@
     font-size: 11.8px;
     color: var(--ink-muted);
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
+    gap: 2px 6px;
   }
 
   /* 寺庙灵签红底签文卡 */
@@ -736,6 +769,7 @@
     width: 100%;
     max-width: 460px;
     max-height: 84vh;
+    max-height: 84dvh;
     overflow-y: auto;
     padding: 16px;
     box-shadow: 0 12px 32px rgba(32, 24, 18, 0.25);
@@ -755,7 +789,10 @@
     pointer-events: none;
     transition: all 0.22s;
     z-index: 200;
-    white-space: nowrap;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    text-align: center;
+    overflow-wrap: anywhere;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
   }
 
@@ -770,10 +807,12 @@
     border-radius: var(--radius-md);
     padding: 10px 12px;
     margin-bottom: 8px;
+    overflow-wrap: anywhere;
   }
 
   .arch-card-foot {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
     margin-top: 6px;
@@ -803,6 +842,37 @@
     justify-content: flex-end;
     margin-top: 8px;
   }
+
+  .inline-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .inline-field > input {
+    flex: 1 1 10rem;
+    min-width: 0;
+  }
+
+  .inline-field > button {
+    width: auto;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 480px) {
+    .sec-head > .sec-actions { flex-basis: 100%; }
+    .paper-card { padding: 12px; }
+    .nav-tab, .mode-btn { min-height: 42px; }
+  }
+
+  @media (max-width: 360px) {
+    .nav-tabs, .mode-switch.four {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   .xu-companion {
     --xu-width: 106px;
     --xu-height: 154px;
@@ -1026,7 +1096,7 @@
     <div id="manyou-trip" class="paper-card">
       <div class="sec-head">
         <div class="sec-title" id="tripTitle">北平地标 · 选一处去处</div>
-        <button class="mini-pill-btn" onclick="openSavedSubModal('event')">🌿 游记食单 (<span id="tripSavedCount">0</span>)</button>
+        <button class="mini-pill-btn" onclick="openSavedSubModal('event')">🌿 游记食单 <span class="pill-count">（<span id="tripSavedCount">0</span>）</span></button>
       </div>
 
       <div style="font-size:12px;color:var(--ink-muted);margin-bottom:6px;">
@@ -1115,7 +1185,7 @@
 
   <!-- ==================== 3. 尺素灶台（案头传书 + 灶台下厨 + 节气食单） ==================== -->
   <div id="tab-chuanshu" class="tab-panel">
-    <div class="mode-switch" style="grid-template-columns:repeat(3,1fr);">
+    <div class="mode-switch three">
       <button class="mode-btn active" id="subMailBtn" onclick="switchMailSub('mail')">✉️ 案头传书</button>
       <button class="mode-btn" id="subCookBtn" onclick="switchMailSub('cook')">🍳 灶台下厨</button>
       <button class="mode-btn" id="subFoodBtn" onclick="switchMailSub('food')">🍽️ 随机点膳</button>
@@ -1125,8 +1195,8 @@
     <div id="chuanshu-mail" class="paper-card">
       <div class="sec-head">
         <div class="sec-title">案头传书 · 尺素便笺</div>
-        <div style="display:flex;gap:6px;">
-          <button class="mini-pill-btn" onclick="openSavedSubModal('letter')">📜 往来尺素 (<span id="mailSavedCount">0</span>)</button>
+        <div class="sec-actions">
+          <button class="mini-pill-btn" onclick="openSavedSubModal('letter')">📜 往来尺素 <span class="pill-count">（<span id="mailSavedCount">0</span>）</span></button>
           <button class="mini-pill-btn" onclick="rerollUnlockedMail()">🎲 换传书组合</button>
         </div>
       </div>
@@ -1227,7 +1297,7 @@
       <div class="paper-card">
         <div class="sec-head">
           <div class="sec-title" id="ledgerTitle">槐树胡同小家账房</div>
-          <div style="display:flex;gap:6px;">
+          <div class="sec-actions">
             <button class="mini-pill-btn" onclick="openModal('cashLogModal')">✍️ 手动记收支</button>
             <button class="mini-pill-btn" onclick="rollLedgerBills()">🎲 换单据</button>
           </div>
@@ -1235,17 +1305,17 @@
 
         <div class="ink-banner">
           <span>小家现银总额：<span id="realCashDisplay">380</span> 元</span>
-          <span>本次批条扣减：<span id="batchSpendDisplay">4.0</span> 元</span>
+          <span>本次批条扣减：<span id="batchSpendDisplay">0</span> 元</span>
         </div>
 
         <div class="slider-wrap">
           <div class="slider-head">
-            <span>1. 核定许季衡本月零用：</span>
-            <span style="color:var(--cinnabar);"><span id="pocketVal">4</span> 元</span>
+            <span>1. 本次给许季衡留的零用（可选）：</span>
+            <span style="color:var(--cinnabar);"><span id="pocketVal">0</span> 元</span>
           </div>
-          <input type="range" id="pocketSlider" min="0" max="25" value="4" oninput="updateLedgerCalc()">
+          <input type="range" id="pocketSlider" min="0" max="25" value="0" oninput="updateLedgerCalc()">
           <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;" id="pocketComment">
-            手头宽裕了些，够他悄悄攒着买点心或挑一块小印石。
+            分账时可留在零元。
           </div>
         </div>
 
@@ -1288,7 +1358,7 @@
         <span class="chip" onclick="pickSealPreset(this, '同心')">同心</span>
       </div>
 
-      <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <div class="inline-field">
         <input class="paper-input" id="sealTextInput" value="平甫" maxlength="4" placeholder="输入1~4字印文">
         <button class="btn-cinnabar" style="width:auto;padding:0 18px;flex-shrink:0;" onclick="prepareSealCarve()">确定</button>
       </div>
@@ -1330,7 +1400,7 @@
     <div id="yawan-press" class="paper-card" style="display:none;">
       <div class="sec-head">
         <div class="sec-title">《北平晨报》副刊投稿箱</div>
-        <button class="mini-pill-btn" onclick="openSavedSubModal('press')">📚 已存稿件 (<span id="pressCountBtn">0</span>)</button>
+        <button class="mini-pill-btn" onclick="openSavedSubModal('press')">📚 已存稿件 <span class="pill-count">（<span id="pressCountBtn">0</span>）</span></button>
       </div>
       <div style="font-size:12.5px;color:var(--ink-muted);margin-bottom:8px;">
         挑个栏目写稿，可署笔名或真名。
@@ -1341,8 +1411,8 @@
         <span class="chip" data-col="市井掌故杂谈" onclick="selectPressCol(this)">市井掌故杂谈</span>
         <span class="chip" data-col="新诗犀利评点" onclick="selectPressCol(this)">新诗犀利评点</span>
       </div>
-      <div style="display:flex;gap:6px;margin-bottom:8px;">
-        <input class="paper-input" id="pressPenName" value="匿名投稿" placeholder="署名（填笔名或真名）" style="flex:1;" oninput="updatePressPreview()">
+      <div class="inline-field">
+        <input class="paper-input" id="pressPenName" value="匿名投稿" placeholder="署名（填笔名或真名）" oninput="updatePressPreview()">
         <button class="mini-pill-btn" onclick="rollPressSnippet()">✨ 替我拟一段稿子</button>
       </div>
       <textarea class="paper-textarea" id="pressBody" placeholder="写下你想投稿的段落或诗句……" oninput="updatePressPreview()"></textarea>
@@ -1370,11 +1440,11 @@
           拿出衣裳、饭菜或信物，就能把这件东西带回对话。
         </div>
         <div class="chip-row" id="archCatRow">
-          <span class="chip active" data-cat="wardrobe" onclick="switchArchCat(this)">👗 衣饰 (<span id="c-wardrobe">0</span>)</span>
-          <span class="chip" data-cat="event" onclick="switchArchCat(this)">🍲 食单游记 (<span id="c-event">0</span>)</span>
-          <span class="chip" data-cat="token" onclick="switchArchCat(this)">🏺 信物 (<span id="c-token">0</span>)</span>
-          <span class="chip" data-cat="letter" onclick="switchArchCat(this)">📜 尺素 (<span id="c-letter">0</span>)</span>
-          <span class="chip" data-cat="press" onclick="switchArchCat(this)">📰 晨报 (<span id="c-press">0</span>)</span>
+          <span class="chip active" data-cat="wardrobe" onclick="switchArchCat(this)">👗 衣饰 <span class="pill-count">（<span id="c-wardrobe">0</span>）</span></span>
+          <span class="chip" data-cat="event" onclick="switchArchCat(this)">🍲 食单游记 <span class="pill-count">（<span id="c-event">0</span>）</span></span>
+          <span class="chip" data-cat="token" onclick="switchArchCat(this)">🏺 信物 <span class="pill-count">（<span id="c-token">0</span>）</span></span>
+          <span class="chip" data-cat="letter" onclick="switchArchCat(this)">📜 尺素 <span class="pill-count">（<span id="c-letter">0</span>）</span></span>
+          <span class="chip" data-cat="press" onclick="switchArchCat(this)">📰 晨报 <span class="pill-count">（<span id="c-press">0</span>）</span></span>
         </div>
         <div id="archListWrap"></div>
       </div>
@@ -1610,7 +1680,7 @@ const SCENE_GRAMMAR = {
     ],
     place: [
       "槐树胡同正房临窗的罗汉床边", "东厢书房金兰红漆书案旁",
-      "北大红楼文学院静悄悄的廊檐下", "琉璃厂海王村公园的旧书摊前",
+      "北平大学红楼静悄悄的廊檐下", "琉璃厂海王村公园的旧书摊前",
       "东安市场玻璃柜台明亮的走廊旁", "中山公园来今雨轩临水竹椅边",
       "什刹海傍晚微风拂面的堤岸柳树下", "前门外老字号绸缎庄与南纸店门口"
     ],
@@ -1694,7 +1764,7 @@ const SCENE_GRAMMAR = {
   },
 
   abroad: {
-    filters: ["异国甜蜜日常", "街头与画廊", "唐人街烟火", "1933芝加哥世博"],
+    filters: ["异国同住日常", "街头与画廊", "唐人街烟火", "1933芝加哥世博"],
     time_tpl: ["{day_part}，{light_detail}"],
     day_part: ["异国暮色渐浓的傍晚", "密歇根湖畔微风拂面的午后", "异国寓所壁炉烧得暖融融的深夜", "周末教堂钟声敲响的晴朗清晨"],
     light_detail: ["街灯在薄雾里晕开暖黄光圈", "玻璃窗上蒙着一层细密的白雾", "留声机里正放着舒缓的西洋小调", "阳光穿过梧桐叶洒在红砖人行道上"],
@@ -1708,7 +1778,7 @@ const SCENE_GRAMMAR = {
       "你把刚买的热咖啡塞进他微凉的掌心，抬头直勾勾望着他笑"
     ],
     encounter_tpl: {
-      "异国甜蜜日常": ["异国他乡的语言与喧嚣全被关在门外，屋里只有你们二人彼此照应。"],
+      "异国同住日常": ["街上的喧嚣隔着门板静了下来，屋里有一会儿说话的工夫。"],
       "街头与画廊": ["在画廊展厅里，一位金发洋人教授正礼貌却带着几分傲慢打量着你们，似乎想上来搭话。"],
       "唐人街烟火": ["茶庄的老华侨掌柜听出你们的北平口音，热情地拉着你们打听故乡近况。"],
       "1933芝加哥世博": ["世博会展厅外，几位同样留美的中国青年学者正聚在一起激烈讨论国内局势。"]
@@ -1753,11 +1823,11 @@ const SCENE_GRAMMAR = {
       "你替他披上外衣，指尖轻轻扣好领口最上面那颗纽扣"
     ],
     encounter_tpl: {
-      "患难相依日常": ["兵荒马乱之中，能与彼此守在同一盏灯下，便已是最大的安稳。"],
+      "患难相依日常": ["外头兵荒马乱，眼下总算有个能坐下说话的地方。"],
       "南下老街烟火": ["在茶铺避雨时，竟撞见昔日北平文学院的故人风尘仆仆赶来，衣衫上还沾着尘土。"],
       "战时暗流秘密": ["在药铺抓药时，无意间听见隔壁隔间有人用暗号低声接头，似乎在秘密转移一批高校古籍文物；深夜门缝下又悄悄塞进一张无署名纸条。"]
     },
-    tail: ["乱世之中彼此就是唯一的依靠。", "看他眼底的疲惫一点点化开。"]
+    tail: ["外头的路还长，今夜先把这盏灯护住。", "看他眼底的疲惫一点点化开。"]
   }
 };
 
@@ -1774,7 +1844,7 @@ const MICRO_GRAMMAR = {
   prop: [
     "半盏温热微甜的陈年桂花酿",
     "案头那支笔尖柔软的细狼毫",
-    "刚摘下来还带着体温的金丝眼镜与怀表链",
+    "一只刚从长衫兜里取出来的黄铜怀表",
     "一方沾着淡淡香粉气息的素白棉帕",
     "他身上那件扣得严严实实的深色长衫"
   ],
@@ -3102,7 +3172,7 @@ function updateLedgerCalc() {
 
   const commentEl = document.getElementById("pocketComment");
   if (issued) commentEl.textContent = "本月零用已发放。";
-  else if (pocket === 0) commentEl.textContent = "本次批条无零用支出。";
+  else if (pocket === 0) commentEl.textContent = "分账时可留在零元。";
   else if (pocket <= 5) commentEl.textContent = "手头宽裕了些，够他悄悄攒着买点心或挑一块小印石。";
   else commentEl.textContent = "出手阔绰，足够他在琉璃厂逛上一整天了。";
 
@@ -3123,7 +3193,7 @@ function updateLedgerCalc() {
   const title = document.getElementById("ledgerTitle").textContent;
   const lines = [
     `【${title} · 核账批条】`,
-    `核发许季衡零用：${pocket} 元`,
+    ...(pocket ? [`从家用里给许季衡留零用：${pocket} 元`] : []),
     `准予开支：${approvedList.length ? approvedList.join("、") : "无"}`,
     `暂且驳回：${rejectedList.length ? rejectedList.join("、") : "无"}`,
     `本次合计支出：${spent} 元（批后现银结余：${Number((d.cash - spent).toFixed(2))} 元）`
@@ -4068,7 +4138,7 @@ function readSaveContext(hex) {
     state.stoneIdx = 0;
     document.getElementById("stoneName").textContent = state.stones[0];
     document.getElementById("sealTextInput").value = "平甫";
-    document.getElementById("pocketSlider").value = "4";
+    document.getElementById("pocketSlider").value = document.getElementById("pocketSlider").defaultValue;
   }
   state.saveId = hex;
   const d = loadSave(hex);

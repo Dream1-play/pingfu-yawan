@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>东厢书案 · 平甫雅玩集</title>
+<meta name="pingfu-release" content="archive-receipts-20261201">
 <style>
   :root {
     --bg-outer: #1e1815;
@@ -106,6 +107,12 @@
     font-weight: bold;
   }
   .story-archive p { margin: 6px 0; }
+  #story-details[hidden], #box-controls[hidden], #box-receipt[hidden] { display: none; }
+  #story-details input[type=checkbox] { width:auto; margin: 0 .35em 0 0; }
+  #story-details label { display:block; margin-top: 8px; }
+  #story-details label[hidden] { display: none; }
+  #story-details select { margin-left: 6px; max-width: 100%; padding: 4px 6px; font: inherit; }
+  #story-details .play-note { margin-top: 8px; }
   .story-archive input {
     box-sizing: border-box;
     width: 100%;
@@ -978,22 +985,36 @@
     <div id="chat-recommendation-buttons" class="chip-group"></div>
   </section>
 
+  <details id="story-details" class="story-archive" hidden>
+    <summary>补充眼下剧情</summary>
+    <label>现在想玩
+      <select id="scene-focus">
+        <option value="">随手看看</option><option value="work">工作与营生</option><option value="care">医务与照料</option>
+        <option value="press">采访与稿件</option><option value="school">教书与求学</option><option value="craft">手艺与创作</option><option value="stagecraft">排演与戏台</option>
+      </select>
+    </label>
+    <label>手头在做什么<input id="scene-activity" type="text" maxlength="48" placeholder="例如：修钟表、去照相馆取底片"></label>
+    <label id="scene-desk-label"><input id="scene-desk" type="checkbox"> 此刻能去东厢书房</label>
+    <label id="scene-close-label"><input id="scene-close" type="checkbox"> 想找亲近互动的灵感</label>
+    <p class="play-note">选眼下的活动，或填一件手头的事。本页会据此挑素材。</p>
+  </details>
+
   <details id="story-archive" class="story-archive" hidden>
     <summary id="story-archive-label">给这段对话绑定存档</summary>
-    <p id="story-archive-help" class="play-note">绑定后，投稿、寄信和旧物都留在这段故事。绑定前的记录只留在当前页。</p>
+    <p id="story-archive-help" class="play-note">先绑定本档，才能复制接戏回执。绑定后，投稿、寄信和旧物会留在这段故事。</p>
     <button id="story-bind" type="button" class="chip">生成绑定口令</button>
     <input id="story-bind-text" aria-label="绑定口令" type="text" readonly hidden>
-    <p id="story-bind-help" class="play-note" hidden>把口令单独贴到对应的 Rubii 聊天，再点它返回的新入口。</p>
+    <p id="story-bind-help" class="play-note" hidden>把口令单独发到当前聊天。收到绑定确认后，再发「打开平甫雅玩集」，从新入口进入。</p>
   </details>
 
   <!-- 极简阶段选择栏：仅显示阶段与分值，无剧透概括与简介 -->
   <div class="stage-bar" id="stage-bar">
     <div class="stage-pills" id="stage-pills">
-      <button class="stage-pill active" onclick="setGlobalStage(1)"><strong>阶段一</strong><span>0~20分</span></button>
-      <button class="stage-pill" onclick="setGlobalStage(2)"><strong>阶段二</strong><span>21~40分</span></button>
-      <button class="stage-pill" onclick="setGlobalStage(3)"><strong>阶段三</strong><span>41~60分</span></button>
-      <button class="stage-pill" onclick="setGlobalStage(4)"><strong>阶段四</strong><span>61~80分</span></button>
-      <button class="stage-pill" onclick="setGlobalStage(5)"><strong>阶段五</strong><span>81~100分</span></button>
+      <button class="stage-pill active" onclick="setGlobalStage(1)"><strong>阶段一</strong></button>
+      <button class="stage-pill" onclick="setGlobalStage(2)"><strong>阶段二</strong></button>
+      <button class="stage-pill" onclick="setGlobalStage(3)"><strong>阶段三</strong></button>
+      <button class="stage-pill" onclick="setGlobalStage(4)"><strong>阶段四</strong></button>
+      <button class="stage-pill" onclick="setGlobalStage(5)"><strong>阶段五</strong></button>
     </div>
   </div>
 
@@ -1183,20 +1204,9 @@
 
       <div class="monitor-box">
         <div class="monitor-header">
-          <span>✒️ 拆信估摸</span>
+          <span>✒️ 信笺</span>
           <span id="msg-cost-display">字数：0 字</span>
         </div>
-        <div class="meter-row">
-          <span style="width:66px;">面皮热意</span>
-          <div class="meter-bar-bg"><div id="bar-blush" class="meter-bar-fill" style="width:20%; background:#d96b52;"></div></div>
-          <span id="val-blush" style="width:54px; text-align:right;">微凉</span>
-        </div>
-        <div class="meter-row">
-          <span style="width:66px;">心里波澜</span>
-          <div class="meter-bar-bg"><div id="bar-pulse" class="meter-bar-fill" style="width:25%; background:#e8be6b;"></div></div>
-          <span id="val-pulse" style="width:54px; text-align:right;">沉静</span>
-        </div>
-        <div id="monitor-quote" class="monitor-quote"></div>
       </div>
 
       <div id="msg-receipt" class="receipt-box"></div>
@@ -1316,11 +1326,11 @@
     <!-- 子模块 4B：偷翻底层铁盒 -->
     <div id="sub-1" class="card" style="display:none;">
       <div class="card-title">
-        <span>书桌最底层带锁铁盒</span>
-        <span style="font-size:11.5px; color:var(--ink-muted); font-weight:normal;">趁书房无人</span>
+        <span id="box-label">书桌最底层带锁铁盒</span>
+        <span id="box-caption" style="font-size:11.5px; color:var(--ink-muted); font-weight:normal;">趁书房无人</span>
       </div>
 
-      <div style="background:#efe6cf; padding:10px; border-radius:6px; text-align:center; border:1px solid var(--border-line);">
+      <div id="box-controls" style="background:#efe6cf; padding:10px; border-radius:6px; text-align:center; border:1px solid var(--border-line);">
         <div style="font-size:12px; color:var(--ink-muted);" id="box-hint-text"></div>
         <div class="lock-dials">
           <div class="dial-box">
@@ -1330,12 +1340,12 @@
           </div>
           <div class="dial-box">
             <button class="dial-btn" onclick="stepDial(1, 1)">▲</button>
-            <div id="dial-1" class="dial-num">1</div>
+            <div id="dial-1" class="dial-num">0</div>
             <button class="dial-btn" onclick="stepDial(1, -1)">▼</button>
           </div>
           <div class="dial-box">
             <button class="dial-btn" onclick="stepDial(2, 1)">▲</button>
-            <div id="dial-2" class="dial-num">4</div>
+            <div id="dial-2" class="dial-num">0</div>
             <button class="dial-btn" onclick="stepDial(2, -1)">▼</button>
           </div>
         </div>
@@ -1353,7 +1363,7 @@
       </div>
 
       <div id="box-receipt" class="receipt-box"></div>
-      <button class="action-btn" onclick="copyReceipt('box-receipt')">📋 复制翻到的物事</button>
+      <button class="action-btn" id="box-copy" onclick="copyReceipt('box-receipt')">📋 复制翻到的物事</button>
 
       <details class="play-card play-inline" id="keepsake-card">
         <summary>🗂️ 时光留痕</summary>
@@ -1366,7 +1376,7 @@
           <label class="play-select-label">收存的旧物<select id="keepsake-picker"></select></label>
           <div class="receipt-box" id="keepsake-receipt"></div>
           <div class="play-actions">
-            <button class="action-btn secondary-btn" type="button" onclick="showKeepsakeScene()">续写这一幕</button>
+            <button class="action-btn secondary-btn" type="button" id="keepsake-sequel" onclick="showKeepsakeScene()">续写这一幕</button>
             <button class="action-btn secondary-btn" type="button" onclick="copyReceipt('keepsake-receipt')">复制当前内容</button>
           </div>
         </div>
@@ -1411,16 +1421,28 @@
     4: ['local', 'war'],
     5: ['local', 'short', 'archive']
   };
-  const chatParameter = currentChatParameter();
-  const chatEntry = readChatEntry(chatParameter);
+  const storyFocusLabels = {
+    work: '工作与营生', care: '医务与照料', press: '采访与稿件',
+    school: '教书与求学', craft: '手艺与创作', stagecraft: '排演与戏台'
+  };
+  const chatEntry = readChatEntry(currentChatParameter());
+  const chatParameter = chatEntry?.publicValue ?? currentChatParameter();
 
   function readChatEntry(value) {
-    const match = /^([1-5])-(100|[1-9][0-9]|[0-9])-(all|learner|talent|merchant|bold)-(local|voyage|abroad|overseas|war|short|archive)(?:~([a-f0-9]{12}))?$/.exec(value ?? '');
+    const [base = '', extra, ...rest] = (value ?? '').split('!');
+    const match = /^([1-5])-(100|[1-9][0-9]|[0-9])-(all|learner|talent|merchant|bold)-(local|voyage|abroad|overseas|war|short|archive)(?:~([a-f0-9]{12}))?$/.exec(base);
     if (!match) return null;
     const [, stageText, affectionText, route, situation, archiveId] = match;
     const stage = Number(stageText);
     if (!CHAT_STAGE_SITUATIONS[stage].includes(situation)) return null;
-    return { stage, affection: Number(affectionText), route, situation, archiveId };
+    const tags = extra && !rest.length ? extra.split('.') : [];
+    const matching = tags.filter(tag => Object.hasOwn(storyFocusLabels, tag));
+    const focus = matching.length === 1 ? matching[0] : '';
+    const desk = situation === 'local' && tags.includes('desk');
+    const publicTags = [focus, desk ? 'desk' : ''].filter(Boolean);
+    const publicValue = publicTags.length ? `${base}!${publicTags.join('.')}` : base;
+    const scene = { focus, activity: '', desk: stage === 1 || desk, close: false };
+    return { stage, affection: Number(affectionText), route, situation, archiveId, scene, publicValue };
   }
 
   // 保留各阶段原有的内容。对于同阶段内有明确分支的场景，选用相应的签和拾景素材。
@@ -1442,7 +1464,7 @@
         }
       },
       letters: {
-        all: ['行李还敞着，收拾完之前过来喝碗热茶。'],
+        all: ['行李还敞着，收拾完之前过来喝碗热茶。', '上船要用的东西我搁在一处了，临走前你再瞧一遍。', '留盏灯，等你得空来坐片刻。'],
         learner: ['今天新学的字写在字帖末页，你收拾完替我瞧一眼。'],
         talent: ['我抄了一句你还没改定的诗，留在镇纸下面，且看看我的批注。'],
         merchant: ['船钱和零用分开收好了，你记得把数目再过一遍。'],
@@ -1484,7 +1506,7 @@
         }
       },
       deliveries: ['夹进随船带的书里', '放在船舱桌上', '等他回船舱亲手递过去'],
-      letters: { all: ['船舱风凉，我把厚衣裳搁在手边了，你回来记得添一件。'] }
+      letters: { all: ['船舱风凉，我把厚衣裳搁在手边了，你回来记得添一件。', '方才望见海上有一线晴光，你若也得空，一起去看看。', '水壶在桌上，回舱时先喝两口热的。'] }
     },
     '2:abroad': {
       fortune: {
@@ -1508,7 +1530,7 @@
       },
       deliveries: ['压在寓所书桌的镇纸下', '夹进他的讲义本', '等他回寓所亲手递过去'],
       letters: {
-        all: ['回寓所前顺路买面包，我把书桌留了一半给你。'],
+        all: ['回寓所前顺路买面包，我把书桌留了一半给你。', '街角的书摊今儿开着，得空一同去看。', '门匙在手边，若你回来早，先开窗透透气。'],
         learner: ['新学的那两个路牌词我抄下来了，你回来教我怎么念。'],
         talent: ['桌上新书翻到最后一页，我画下了今天走过的街角。'],
         merchant: ['面包钱我记在账页左栏，买书的钱请先生自己补上。'],
@@ -1559,7 +1581,7 @@
         }
       },
       letters: {
-        all: ['我这里尚安，收到信便报个新地址，省得一路找错。'],
+        all: ['我这里尚安，收到信便报个新地址，省得一路找错。', '天气凉了。我在信纸后附上两处可托人带话的地址。'],
         learner: ['我在纸角画了个太阳，见了便当我向你报平安。'],
         talent: ['你的信我抄了一份留底。新写的诗若要寄，别忘了附上落款。'],
         merchant: ['暂时能住下，钱粮也够用，下一封信只写你那边缺什么。'],
@@ -1583,7 +1605,7 @@
           stakes: ['把余下的话等到见面再说。']
         }
       },
-      letters: { all: ['一路平安。回程定了给我写一句，我留着那天。'] }
+      letters: { all: ['一路平安。回程定了给我写一句，我留着那天。', '这两日都好，等你回来再细说院里的小事。', '路上记得用饭，得闲再写信。'] }
     }
   };
   const chatScene = chatEntry
@@ -1602,35 +1624,30 @@
     window.addEventListener('hashchange', () => {
       if (currentChatParameter() !== chatParameter) location.reload();
     });
+    if (chatEntry && currentChatParameter() !== chatParameter) {
+      const params = new URLSearchParams(location.hash.slice(1));
+      params.set('chat', chatEntry.publicValue);
+      history.replaceState(history.state, '', '#' + params.toString());
+    }
     const progress = document.getElementById('chat-progress');
+    initSceneDetails();
     if (!chatEntry) {
       if (chatParameter !== null) {
-        progress.textContent = '请按聊天状态选择阶段。';
+        progress.textContent = '这是手动入口。可按剧情选择阶段和路线，复制内容后当作普通行动发回聊天。';
         progress.hidden = false;
       }
       return;
     }
 
-    const { stage, affection, route, situation } = chatEntry;
-    const stageLabel = '阶段' + '一二三四五'[stage - 1];
-    progress.textContent = [stageLabel, '好感 ' + affection, CHAT_ROUTE_LABELS[route], CHAT_SITUATION_LABELS[situation]].join(' · ');
-    progress.hidden = false;
+    renderChatProgress();
     showStoryArchive();
     showChatRecommendations();
     document.getElementById('stage-bar').hidden = true;
     document.getElementById('route-bar').hidden = true;
-    const categories = ['daily', 'npc', 'flirt', 'r18'];
-    document.querySelectorAll('#fortune-cat-chips button').forEach((button, index) => {
-      button.hidden = fortunePoolForSituation(categories[index]).length === 0;
-    });
-    document.querySelectorAll('#composer-mood-chips button').forEach((button, index) => {
-      if (chatScene) button.hidden = index > 0;
-    });
 
     const nav = document.querySelectorAll('.nav-btn');
     const subnav = document.querySelectorAll('.sub-btn');
     if (isTravellingTogether()) {
-      nav[2].hidden = true;
       subnav[1].hidden = true;
       subnav[2].hidden = true;
     }
@@ -1638,7 +1655,61 @@
       for (const button of [nav[0], nav[1], nav[2], subnav[0], subnav[2]]) button.hidden = true;
       switchMainTab(3);
       switchSubTab(1);
+      byId('keepsake-card').open = true;
+      byId('keepsake-sequel').textContent = '回想这一幕';
+      byId('keepsake-empty').textContent = '这一档还没有收存的旧物或剪报。';
+    } else if (['war', 'short'].includes(situation)) {
+      subnav[2].hidden = true;
     }
+  }
+
+  function renderChatProgress() {
+    if (!chatEntry) return;
+    const { stage, affection, route, situation } = chatEntry;
+    const stageLabel = '阶段' + '一二三四五'[stage - 1];
+    const focus = storyFocusLabels[sceneState.focus];
+    const playLabel = focus ?? (route === 'all' ? '通用玩法' : CHAT_ROUTE_LABELS[route]);
+    const progress = byId('chat-progress');
+    progress.textContent = [stageLabel, '好感 ' + affection, CHAT_SITUATION_LABELS[situation], playLabel].join(' · ');
+    progress.hidden = false;
+  }
+
+  function initSceneDetails() {
+    if (isArchiveView()) return;
+    byId('story-details').hidden = false;
+    for (const id of ['scene-focus', 'scene-desk', 'scene-close']) {
+      byId(id).addEventListener('change', () => {
+        sceneState = {
+          focus: byId('scene-focus').value,
+          activity: byId('scene-activity').value.trim().slice(0, 48),
+          desk: hasLocalAccess() && byId('scene-desk').checked,
+          close: canMeetNow() && byId('scene-close').checked
+        };
+        drawHistory = [];
+        renderDrawHistory();
+        syncSceneDetails();
+        renderChatProgress();
+        if (chatEntry) showChatRecommendations();
+        setGlobalStage(currentStage);
+      });
+    }
+    byId('scene-activity').addEventListener('input', event => {
+      sceneState.activity = event.target.value.trim().slice(0, 48);
+      drawHistory = [];
+      renderDrawHistory();
+      syncFortunePanelForStage();
+      if (chatEntry) showChatRecommendations();
+    });
+    syncSceneDetails();
+  }
+
+  function syncSceneDetails() {
+    byId('scene-focus').value = sceneState.focus;
+    byId('scene-activity').value = sceneState.activity;
+    byId('scene-desk-label').hidden = currentStage === 1 || !hasLocalAccess();
+    byId('scene-desk').checked = sceneState.desk;
+    byId('scene-close-label').hidden = !canMeetNow();
+    byId('scene-close').checked = sceneState.close;
   }
 
   function showStoryArchive() {
@@ -1647,15 +1718,12 @@
     panel.hidden = false;
     panel.open = !chatEntry.archiveId;
     if (chatEntry.archiveId) {
-      byId('story-archive-label').textContent = '故事档案 · ' + chatEntry.archiveId.slice(-6);
+      byId('story-archive-label').textContent = '雅玩档 · ' + chatEntry.archiveId.slice(-6);
       byId('story-archive-help').textContent = '从 Rubii 旧存档另开一条故事线时，可生成新档口令，再贴到那条新对话。';
       byId('story-bind').textContent = '生成新档口令';
     }
     byId('story-bind').addEventListener('click', () => {
-      if (!pendingArchiveId) {
-        pendingArchiveId = Array.from(crypto.getRandomValues(new Uint8Array(6)),
-          byte => byte.toString(16).padStart(2, '0')).join('');
-      }
+      pendingArchiveId ??= createArchiveId();
       const input = byId('story-bind-text');
       input.value = '[绑定雅玩档]' + pendingArchiveId + '[/绑定雅玩档]';
       input.hidden = false;
@@ -1663,6 +1731,27 @@
       byId('story-bind').textContent = '复制绑定口令';
       copyText(input.value, input);
     });
+  }
+
+  function createArchiveId() {
+    const used = new Set([chatEntry?.archiveId]);
+    try {
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index) ?? '';
+        const match = /^(?:pingfu-play-v2:|pingfu-archive-v1:)([a-f0-9]{12})(?::|$)/.exec(key);
+        if (match) used.add(match[1]);
+      }
+    } catch {
+      // A browser with local storage turned off can still generate a random code.
+    }
+    let archiveId;
+    do {
+      archiveId = Array.from(crypto.getRandomValues(new Uint8Array(6)),
+        byte => byte.toString(16).padStart(2, '0')).join('');
+    } while (used.has(archiveId));
+    try { localStorage.setItem('pingfu-archive-v1:' + archiveId, '1'); }
+    catch { /* Random generation still works without local storage. */ }
+    return archiveId;
   }
 
   function chatRecommendations({ stage, route, situation }) {
@@ -1673,10 +1762,12 @@
       card.open = true;
       card.scrollIntoView({block: 'nearest'});
     };
-    const openFortune = () => {
+    const openFortune = preferredTag => {
       switchMainTab(0);
       setLotMode('tube');
-      drawFortune();
+      orderCat = 'daily';
+      syncFortunePanelForStage();
+      drawFortune(typeof preferredTag === 'string' ? preferredTag : undefined);
     };
     if (situation === 'archive') return [['回看旧物', () => { switchMainTab(3); switchSubTab(1); }]];
     if (canSendRemoteMail()) {
@@ -1685,8 +1776,15 @@
     }
     if (isTravellingTogether()) {
       const label = situation === 'voyage' ? '在船舱留便笺' : '在寓所留便笺';
-      return [[label, openMail], ['抽一支同行签', openFortune]];
+      return [[label, openMail], route === 'merchant'
+        ? [situation === 'voyage' ? '核一核船上盘缠' : '盘点寓所开支', () => switchMainTab(2)]
+        : ['抽一支同行签', openFortune]];
     }
+    if (sceneState.focus || sceneState.activity) return [
+      [sceneState.activity ? '抽一支手头正事的题签' : `抽一支${storyFocusLabels[sceneState.focus]}题签`,
+        () => openFortune(sceneState.activity ? '手头正事' : storyFocusLabels[sceneState.focus])],
+      ['写一张当下便笺', openMail]
+    ];
     if (route === 'merchant') return [
       [stage === 4 ? '盘点战时开支' : '盘点许府账房', () => switchMainTab(2)],
       ['写一张家用便笺', openMail]
@@ -1696,7 +1794,7 @@
       ['写一篇副刊稿', () => { switchMainTab(0); byId('submission-card').open = true;
         byId('submission-card').scrollIntoView({block: 'nearest'}); }]
     ];
-    const label = route === 'learner' ? '留一张习字便笺' : '留一张案头便笺';
+    const label = { learner: '留一张习字便笺', bold: '留一句直白的话' }[route] ?? '留一张案头便笺';
     return [[label, openMail], ['抽一支当下题签', openFortune]];
   }
 
@@ -1723,6 +1821,32 @@
   let r18Sub = 'all'; // all | soft | deep
   let composerMood = 'daily'; // daily | flirt | r18
   let drawHistory = [];
+  let sceneState = { ...(chatEntry?.scene ?? { focus: '', activity: '', desk: true, close: false }) };
+  let fortuneRequest = 0;
+  let npcSelected = false;
+  const drawCycles = new Map();
+  const fortuneCategories = ['daily', 'npc', 'flirt', 'r18'];
+
+  function hasLocalAccess() {
+    return !chatEntry || chatEntry.situation === 'local';
+  }
+
+  function hasDeskAccess() {
+    return hasLocalAccess() && (currentStage === 1 || sceneState.desk);
+  }
+
+  function canMeetNow() {
+    return hasLocalAccess() || isTravellingTogether();
+  }
+
+  function isArchiveView() {
+    return chatEntry?.situation === 'archive';
+  }
+
+  function matchesPlayerRoute(item) {
+    return !item.routes || item.routes.includes(currentRoute) ||
+      (item.routes.length === 1 && item.routes[0] === 'all');
+  }
 
   // ====== 后台静默阶段配置（绝不向前端输出概括/剧透提示） ======
   const STAGE_META = {
@@ -1730,8 +1854,6 @@
       allowRemoteMsg: false,
       localDeliveries: ['从东厢书房门缝塞进去', '压在八仙桌白瓷茶碗下', '托陈妈送去北大红楼讲台', '夹在描红字帖或书页里'],
       remoteTypes: [],
-      boxHint: '锁扣上刻着三格铜字轮，许是那几个旧岁数（014 / 022 / 024），也可拿发钗试着拨开。',
-      validCodes: ['014', '022', '024'],
       sealPresets: [
         { label: '平甫', val: '平甫' },
         { label: '兰草🌿', val: '🌿' },
@@ -1744,8 +1866,6 @@
       allowRemoteMsg: true,
       localDeliveries: ['临行前塞进他藤箱夹层', '压在东厢书案镇纸下', '托陈妈转交'],
       remoteTypes: ['按字计费加急电报（1字=1大洋）', '跨洋平信（附北平近况）', '托女子学堂收发室转寄家书'],
-      boxHint: '铜字轮或许记着旧岁数或生辰（014 / 022 / 018），也可直接用发钗轻轻拨开。',
-      validCodes: ['014', '022', '024', '018', '108'],
       sealPresets: [
         { label: '平甫', val: '平甫' },
         { label: '盼归', val: '盼归' },
@@ -1758,8 +1878,6 @@
       allowRemoteMsg: true,
       localDeliveries: ['压在他晨起看报的茶碟下', '塞进他长衫袖袋或公文包', '躲门后等他散课亲手递上', '夹进他正在刻章的印盒里'],
       remoteTypes: ['短途出门互寄明信片', '托学生顺路带进北大研究室'],
-      boxHint: '铜字轮常停在生辰或旧年（018 / 014 / 026），也可直接用发钗拨开。',
-      validCodes: ['014', '018', '022', '024', '026', '108'],
       sealPresets: [
         { label: '平甫', val: '平甫' },
         { label: '吾妻', val: '吾妻' },
@@ -1772,8 +1890,6 @@
       allowRemoteMsg: true,
       localDeliveries: ['趁煤油灯未熄压在枕畔', '塞进他洗得发白的旧长衫口袋', '缝进随身棉帕夹角'],
       remoteTypes: ['战时邮政平信', '加急简短电报', '托同乡顺路捎带'],
-      boxHint: '铜字轮记着生辰或旧岁数（018 / 022 / 026），也可拿发钗拨开。',
-      validCodes: ['014', '018', '022', '024', '026', '028', '108'],
       sealPresets: [
         { label: '言午', val: '言午' },
         { label: '心肝', val: '心肝' },
@@ -1786,8 +1902,6 @@
       allowRemoteMsg: true,
       localDeliveries: ['放进他早晨必摸的乌木烟盒旁', '压在老花镜或旧诗集封皮上', '直接塞进他手心里'],
       remoteTypes: ['短别报平安长信', '夹着老照片的寄回信笺'],
-      boxHint: '旧铜扣早已不怎么设防（018 / 022 / 024），随手一拨便能开。',
-      validCodes: ['014', '018', '022', '024', '026', '028', '108', '520', '999'],
       sealPresets: [
         { label: '言午', val: '言午' },
         { label: '白首', val: '白首' },
@@ -1846,7 +1960,7 @@
         { tag: '🧳 整装待发', title: '【行囊签 · 塞进藤箱底的手帕】', body: '船期将近，帮他在东厢收拾装衣裳的藤箱，悄悄把一方绣着小记号的手帕和一小包桂花糖塞进了最贴身那件衬衣夹层里。', stake: '叮嘱他：“到了外头没人在旁边看着，吃饭莫再光顾着啃硬面包。”', routes: ['all','learner','merchant'] },
         { tag: '✉️ 越洋家书', title: '【尺素签 · 提笔写一封寄往大洋彼岸的信】', body: '铺开一张带着暗花纹的信纸，老老实实记下北平院里今天开了几朵花、陈妈又唠叨了什么，末尾再歪歪扭扭添个记号装进航空信封。', stake: '封信之前顺手夹进一片院子里的干花瓣。', routes: ['all','learner','talent'] },
         { tag: '⚡ 简短电报', title: '【电报签 · 去电报局拍一封按字计费的电报】', body: '嫌平信海上走得太慢，攥着几块大洋跑去北平电报局，挑着最省钱又最气人的字眼拍一封加急电报过去：“人安，勿念，勿乱买书。”', stake: '一个字一块大洋，多一个字也不舍得花。', routes: ['all','bold','merchant'] },
-        { tag: '🎓 学堂长进', title: '【进修签 · 把学堂功课或登报剪报寄去】', body: '在北平的日子照样忙碌充实——把自己在培华学堂新学会的算账法子，或是《北平晨报》刚登出来的一小块豆腐干文章剪下来塞进信封寄去。', stake: '附上一行小字：“别小瞧留在北平的人，我也在好好挣大洋呢。”', routes: ['all','talent','merchant'] },
+        { tag: '🎓 学堂长进', title: '【进修签 · 把近日做成的小事写信】', body: '想想近日亲手做成的一件小事，无论是写字、谋生还是照料家用，都挑两三句话写进给他的信里。', stake: '附上一行小字：“别小瞧留在北平的人，我也在好好挣大洋呢。”', routes: ['all','talent','merchant'] },
         { tag: '🚢 同行赴美', title: '【破局签 · 拎着小皮箱直奔码头】', body: '不愿一人留在北平干等，干脆自己订了同班轮船票，拎着小皮箱直接站在甲板或船舱门口，笑眯眯朝正准备上船的他招了招手。', stake: '扬扬手里的船票：“许教授，往后在异国出门迷了路，谁替你问路？”', routes: ['all','bold','merchant'] },
         { tag: '🌙 望月寄思', title: '【月色签 · 记下今晚窗外的银白月亮】', body: '临睡前推开正房木窗看一眼夜色，提笔在信末写了一句家常话：“北平今夜的月亮圆得像块大银元，不知你那头此刻是白天还是黑夜。”', stake: '折好信纸压在枕头底下，明儿一早去邮局寄走。', routes: ['all','learner','talent'] }
       ],
@@ -1875,7 +1989,7 @@
 
     3: {
       daily: [
-        { tag: '🏮 合并一屋', title: '【归燕签 · 搬进北屋正房同住】', body: '把东厢那些乱七八糟的画册和枕被一股脑挪进北屋正房，正经指着靠墙那对描金兰草红漆橱柜，宣布往后早起第一眼便要见着人。', stake: '“今儿起不准再找借口躲去东厢熬半宿了。”', routes: ['all'] },
+        { tag: '🏮 合并一屋', title: '【归燕签 · 给北屋腾一格】', body: '你指着北屋正房靠墙那对描金兰草红漆橱柜，问他要不要留一格放常看的画册。至于今晚歇在哪里，且听他怎么说。', stake: '“常看的几本，搁在手边也好。”', routes: ['all'] },
         { tag: '💥 文人茶会', title: '【赴宴签 · 挽着胳膊走进红楼雅集】', body: '换上一件素雅立领旗袍挽着他出门赴茶会，瞧着他出门前对着穿衣镜整理了半天头发与领口，到了场子面对旁人打量时从容站在他身侧。', stake: '谁若敢出言轻视半句，不必急着退让。', routes: ['all','talent','bold'] },
         { tag: '📸 留影纪念', title: '【照相签 · 拉去东安市场拍双人合影】', body: '硬拽着许教授走进东安市场照相馆，按着他在绸缎背景布前坐直；镁光灯闪亮前那一瞬，你悄悄在宽大袖口底下伸手勾住他的小指头。', stake: '“洗出来裁一张小的，以后塞进你怀表盖里头！”', routes: ['all','merchant','bold'] },
         { tag: '💰 月薪上交', title: '【掌柜签 · 等他把薪水袋全数摆上桌】', body: '月底北大发薪水，你坐在八仙桌边拨着算盘珠或翻着账本，朝刚进门的他伸出手——先收走沉甸甸的大洋袋子，再数出三枚铜板和几块零花塞回他长衫兜里。', stake: '“下月想添什么旧书，先递条子报批。”', routes: ['all','merchant'] },
@@ -1885,7 +1999,7 @@
       ],
       npc: [
         { tag: '🪭 茶会撞见', title: '【马文藻摇扇冷笑】', body: '茶会席间，马文藻摇着折扇冷不丁开口拿你的出身学堂打趣几句，还暗讽留洋大才子身边终究差了几分书香门第。', routes: ['all'] },
-        { tag: '🚬 聚会炫耀', title: '【程少游带着女教员赴宴】', body: '曾经半夜求你出主意追姑娘的程少游终于抱得美人归，得意洋洋邀你们下馆子吃饭，席间险些把当年找你充军师的陈年旧账全抖出来。', routes: ['all','bold'] },
+        { tag: '🚬 聚会炫耀', title: '【程少游邀你们吃顿饭】', body: '程少游难得说自己有件顺心事，邀你们下馆子吃饭。你看他几次想开口，便给他留个机会亲自说。', routes: ['all','bold'] },
         { tag: '📰 副刊见报', title: '【卢子敬差人送来样刊与稿费单】', body: '报社小厮把最新一期《北平晨报》与一封大洋汇款单送进胡同，副刊最醒目的位子上印着你的名字（或一篇把许诗拆解得极妙的评析）。', routes: ['all','talent','merchant'] },
         { tag: '🎓 门生上门', title: '【寒门学生林致远来送讲义】', body: '院门外响起轻轻的叩门声，穿着洗白学生装的瘦高青年林致远抱着讲义站在台阶下，一见你出来便恭敬低头喊了声“师母”。', routes: ['all'] },
         { tag: '👵 灶房炖汤', title: '【陈妈笑眯眯端来滋补鸡汤】', body: '见小两口关在屋里黏糊了半天，陈妈乐得合不拢嘴，亲自端来一大盅炖了两个钟头的老母鸡滋补汤放到正房桌子上。', routes: ['all'] }
@@ -1946,7 +2060,7 @@
     5: {
       daily: [
         { tag: '🍵 岁暮新茶', title: '【廊下签 · 递去一盏不放盐的早茶】', body: '清晨廊下阳光暖融融的，你端来一盏泡得火候正好的龙井递过去，顺手理理他鬓角几缕银丝，笑吟吟夸一句：“老许今儿精神倒比小伙子还好。”', stake: '“放心喝，这回糖罐盐罐早八百年就分清楚了。”', routes: ['all'] },
-        { tag: '📦 重翻旧盒', revisitKeepsake: true, title: '【旧物签 · 搬出那口老铁盒晒太阳】', body: '晴好午后从床底或书柜最下层搬出那只装了半辈子的旧铁盒，坐在竹椅上当着他的面一页页摊开里头泛黄的字条、电报纸与旧速写。', stake: '指着最底下一张歪扭描红纸问他：“当年藏这张纸时，心里到底在念叨什么？”', routes: ['all'] },
+        { tag: '📦 重翻旧盒', revisitKeepsake: true, title: '【旧物签 · 搬出那口老铁盒晒太阳】', body: '晴好午后从床底或书柜最下层搬出那只装了半辈子的旧铁盒，坐在竹椅上当着他的面一页页摊开里头泛黄的字条、电报纸与旧速写。', stake: '从中拾起一件自己认得的旧物，问他还记得哪一桩旧事。', routes: ['all'] },
         { tag: '✒️ 书房对坐', title: '【同案签 · 替他擦拭老花镜讨点评】', body: '他戴上或摘下眼镜改稿子时，你坐在一旁顺手接过笔替他改几个拗口字句，把热腾腾的茶碗往他手边挪半寸，逼这位老教授停笔歇歇眼睛。', stake: '“今日不准熬过十点，写完这行便陪我廊下散步。”', routes: ['all','talent','learner'] },
         { tag: '🪨 白首对章', title: '【对章签 · 铺开宣纸并排盖一对新印】', body: '看他戴着眼镜对着小灯眯眼琢磨两块新寿山石对章，你主动把红印泥盒推过去，铺开一张崭新宣纸，邀他一起在纸上并排盖出两枚鲜红印蜕。', stake: '“这一枚归我压账本，那一枚归你压诗集。”', routes: ['all'] },
         { tag: '🍲 灶房重演', title: '【尝茶签 · 请老许亲手泡一回盖碗茶】', body: '故意在灶房袖手旁观，请许老先生亲自动手泡两盏热茶端回厅里；待他郑重其事端上桌，你呷了一小口故意板起脸憋笑：“咦，怎么好像又放了盐？”', stake: '看他慌慌张张伸手抢茶碗自己尝一口的模样。', routes: ['all','merchant','bold'] }
@@ -1958,7 +2072,7 @@
       ],
       flirt: [
         { tag: '🕯️ 梳理鬓发', title: '【银丝签 · 梳头时偷亲一下他耳尖】', body: '他坐在窗前日光里让你拿着木梳顺头，你指尖穿过那头依旧爱乱翘的发丝，忽然俯下身去贴着他耳尖轻轻啄吻了一记。', stake: '趴在他肩头低笑：“这么大岁数了，耳朵怎么还一碰就红？”', routes: ['all','bold'] },
-        { tag: '📜 重读电报', title: '【陈年签 · 念起当年那张“你死啦？”】', body: '从旧夹层里抖开二十多年前那张发黄的加急电报纸，举在他眼前清清嗓子念出来：“你死啦？半天不回一个字！——许先生当年拍电报倒真阔气。”', stake: '笑弯了眉眼：“那会儿花掉十几块大洋肉不肉疼？”', routes: ['all','bold'] },
+        { tag: '📜 重读电报', title: '【陈年签 · 念起当年那张“你死啦？”】', body: '从旧夹层里抖开一张当年发黄的加急电报纸，举在他眼前清清嗓子念出来：“你死啦？半天不回一个字！——许先生当年拍电报倒真阔气。”', stake: '笑弯了眉眼：“那会儿花掉十几块大洋肉不肉疼？”', routes: ['all','bold'] },
         { tag: '🌙 冰脚暖怀', title: '【无赖签 · 钻进被窝把凉脚塞给他】', body: '夜里躺进被窝，故意把两只冰凉的小脚丫悄悄贴去他暖和的小腿肚上蹭了蹭，理直气壮等着他像往常一样伸手裹进怀里捂热。', stake: '“今夜外头落霜了，脚凉得很。”', routes: ['all'] }
       ],
       r18: [
@@ -2053,13 +2167,13 @@
       times: ['多年后一个宁静晴朗的冬日午后', '连绵细雨滴答敲着青瓦的周末下午', '老槐树重新抽出绿芽的清晨七点', '夜半一点，屋里只有平稳呼吸声', '翻晒陈年旧书箱的秋高气爽时节'],
       places: ['安稳下来的老四合院北屋正房', '摆满几十年记忆旧物的书斋软榻', '暖意融融的午后廊下竹椅旁', '放着旧铁盒与两枚新石印的案几前', '熄灯后暖和厚实的棉被窝里'],
       daily: {
-        props: ['两盏确定没放错盐与糖的龙井早茶', '那口攒了半辈子的老铜扣铁盒', '一副刚擦拭干净的老花眼镜', '两枚刻着“白首·言午”的新寿山石对章', '一张二十多年前发黄的电报纸'],
-        actions: ['你递去一盏泡得恰好的热茶，顺手理理他鬓角银丝笑夸一句“精神得很”', '你搬出那口老铁盒晒太阳，挑出最旧那张歪字帖问他当年的念想', '你铺开新宣纸推出印泥盒，邀他戴着眼镜一起并排盖上这对新章', '你袖手旁观请许老先生亲自进灶房泡一回茶，喝完故意逗他“又咸了”'],
+        props: ['两盏确定没放错盐与糖的龙井早茶', '那口攒了半辈子的老铜扣铁盒', '一副刚擦拭干净的老花眼镜', '两枚刻着“白首·言午”的新寿山石对章', '一张收存多年的旧笺'],
+        actions: ['你递去一盏泡得恰好的热茶，顺手理理他鬓角银丝笑夸一句“精神得很”', '你搬出那口老铁盒晒太阳，挑出一件留存最久的物事问他当年的念想', '你铺开新宣纸推出印泥盒，邀他戴着眼镜一起并排盖上这对新章', '你袖手旁观请许老先生亲自进灶房泡一回茶，喝完故意逗他“又咸了”'],
         stakes: ['老规矩照旧：输了的人晚饭后牵着手沿胡同多散一圈步']
       },
       flirt: {
-        props: ['一把常用作顺发的木梳', '那张写着“你死啦？”的陈年电报原纸', '一双冰凉却偏往被窝深处钻的脚丫', '一盒味道半点没变的桂花糕', '窗前暖洋洋的冬日斜阳'],
-        actions: ['替他梳头穿过微乱的发丝时，你忽然低头往他耳尖轻轻啄吻一下', '抖开那张泛黄旧电报凑到他眼前朗声重读，打趣他当年多舍得花钱', '夜里躺定便把冰凉的小脚丫悄悄贴去他小腿肚上蹭着讨暖'],
+        props: ['一把常用来梳头的木梳', '一封还看得清笔迹的陈年旧笺', '一双冰凉却偏往被窝深处钻的脚丫', '一盒味道半点没变的桂花糕', '窗前暖洋洋的冬日斜阳'],
+        actions: ['替他梳头穿过微乱的发丝时，你忽然低头往他耳尖轻轻啄吻一下', '抖开那封泛黄旧笺凑到他眼前，问他还认不认得当年的字迹', '夜里躺定便把冰凉的小脚丫悄悄贴去他小腿肚上蹭着讨暖'],
         stakes: ['走了半辈子过来，偏爱和拌嘴半点没少']
       },
       r18: {
@@ -2080,15 +2194,15 @@
       bold: ['东厢灯亮到半夜也不见人来正房喝茶，先生莫不是怕了我？', '【蘸红印泥按了个小指印🐾】猜猜这是谁的指印？']
     },
     2: {
-      all: ['大洋彼岸风大，长衫底下记得加毛衣，莫省吃俭用买书。', '这周又没见信，你是掉进密歇根湖里啦？', '北平院里的老槐树落叶了，给你夹了一片在信封里。', '一切安好，学堂功课顺当，勿念。'],
+      all: ['大洋彼岸风大，长衫底下记得加毛衣，莫省吃俭用买书。', '这周又没见信，你是掉进密歇根湖里啦？', '北平院里的老槐树落叶了，给你夹了一片在信封里。', '一切安好，近来手头的事情也还顺当，勿念。'],
       learner: ['这些字都是我自己查字典一个一个憋出来的，可有长进？', '【在信纸边包了一颗水果糖🍬】先吃糖再拆信。'],
-      talent: ['《北平晨报》昨儿登了我的第二篇短文，寄张剪报去给你解闷。', '洋画固然好，可我还是偏爱东厢橱柜上那几笔金兰草。'],
+      talent: ['这些天试着写了段北平的风物，抄来两行，你读完照实评。', '洋画固然好，可我还是偏爱北屋衣橱上那几笔金兰草。'],
       merchant: ['一个字一块大洋太肉疼了，长话短说：人安、账平、速归！', '海运寄去两罐吴兴梅干菜与袜子，少吃冷面包。'],
       bold: ['昨夜北风吹窗，我披了你忘在北屋的那件旧长衫才睡着。', '再不回信，我就自己买张船票飘洋过去捉你了！']
     },
     3: {
       all: ['晚饭炖了烂肉白菜，散了课直接回家，莫又被程少游拽去喝酒。', '桌上有新买的上等龙井，还有半匣桂花糕，等你回来同吃。', '今日逛街买了一块新芙蓉石，晚上替我刻个闲章。'],
-      learner: ['字帖早就写满两本啦，今晚可不可以换些别的玩意儿教？'],
+      learner: ['有个字我写了几遍还不顺，今晚得空可否同我琢磨？'],
       talent: ['马文藻今日在门口又阴阳怪气，我替你狠狠顶回去了，晚上来讨赏！'],
       merchant: ['账房盘点完毕：本月批准烟丝零花钱五块大洋，已压在茶壶底下。'],
       bold: ['今晚正房留一盏暗灯，门没插栓，许教授自己瞧着办吧。', '刚才去书房闻到你的烟味了，怎么还不回来？']
@@ -2101,7 +2215,7 @@
       bold: ['言午叩上什么的写得那样肉麻，回来非得当面念给我听不可！', '高烧刚退就老实躺着，再摸笔杆我就把砚台藏进床底。']
     },
     5: {
-      all: ['老许，早茶刚沏好，没放盐，放心喝。', '翻出你二十四岁那年写废的旧信纸了，傍晚一起晒晒太阳？', '外头风凉，散步记得披好那件旧毛呢大衣。'],
+      all: ['老许，早茶刚沏好，没放盐，放心喝。', '翻出你新婚那阵子写废的旧信纸了，傍晚一起晒晒太阳？', '外头风凉，散步记得披好那件旧毛呢大衣。'],
       learner: ['一辈子字写得还不算顶好，倒也把你的名字稳稳写了一生。'],
       talent: ['新刻的那对白首印章试过了，朱砂鲜亮得很，来盖个印蜕。'],
       merchant: ['今日菜市桂花糕还像从前那样甜，给你留了两块在碗柜里。'],
@@ -2259,48 +2373,12 @@
   };
 
   // ====== 底层铁盒藏品 ======
-  const BOX_LOOTS = {
-    1: [
+  const BOX_LOOTS = [
       { title: '生母吴静娴遗留的素白兰草帕子', desc: '帕角绣着淡青兰草，下面压着一张生母遗墨字条：“阿树，男子汉活着不能亏待辜负人家。”' },
-      { title: '写了一半揉皱又抚平的《嫁接之花》诗稿', desc: '墨迹改了好几遍，最后添了一句：“原以为强扭在枯木上的花，谁知生得那样鲜活。”' },
-      { title: '冷冰冰退回女学生宋佩瑜的信封底稿', desc: '封皮只批着“许某已然成家，宋同学请自重”，连封口火漆都没拆开过。' },
-      { title: '夹着干枯兰叶的北大讲义草稿', desc: '讲义边角被人悄悄用铅笔写了一行：“今夜北屋正房的灯熄得比昨晚早半刻。”' },
-      { title: '一张标满注音符号的小字纸', desc: '怕你认字吃力，他背地里把常用的日常词一个个试着标了音，边角还练画歪扭小太阳。' },
+      { title: '写了一半揉皱又抚平的《嫁接之花》诗稿', desc: '墨迹改过好几遍，纸角还留着他试笔的一点墨。' },
       { title: '一盒只用过一角的金粉与毛笔', desc: '原来成亲前他悄悄躲在屋里试调金粉，才把红漆橱柜上的兰草描得那样齐整。' },
-      { title: '写着“契约成婚·礼貌相待”的旧笺底稿', desc: '最底下那行“绝不动情”四个字，不知何时被乌木烟嘴磕出了一团墨渍又轻轻划掉。' }
-    ],
-    2: [
-      { title: '第一天教认字时你写歪的描红纸', desc: '纸角还沾着墨点，竟被他偷偷折叠好珍藏在铁盒夹层，旁边用红笔悄悄画了个小笑脸。' },
-      { title: '半张炭笔偷画的《北屋午睡图》', desc: '画的是趴在八仙桌上打盹的侧脸，线条极尽温柔，右下角小小签了个“平甫偷写”。' },
-      { title: '写了三页废稿的跨洋加急电报底稿', desc: '纸上全是划掉的狠话：“半月无信，汝欲气死我耶？！”最后才改成克制的“速复”。' },
-      { title: '用红绳系着的一小块水果糖纸', desc: '不知哪回你随手放在茶碟上的糖纸，他竟留着不舍得扔。' },
-      { title: '写着“绝不许老太爷规矩压她”的家书草稿', desc: '整整写了六页反驳许存礼，字字透着“人既进了门便是我护着”的倔强。' },
-      { title: '一张画着两地时差的圆表草图', desc: '旁边密密麻麻算着“她此刻大约正在吃晚饭，不许吃太咸”。' }
-    ],
-    3: [
-      { title: '一张小纸条《夫人好恶备忘录》', desc: '上面清隽却笨拙地记着：“怕苦药需备蜜饯、爱吃甜口点心、听戏爱看武生（可恶）。”' },
-      { title: '两张悄悄剪下贴好《北平晨报》副刊剪报', desc: '每当报纸上出现你的名字或他为你驳斥腐儒的报道，他都宝贝似的剪下来按期收着。' },
-      { title: '东安市场照相馆多洗的一张你的单人底片', desc: '那回拍双人照时他背着你加印了一张，裁得正好能放进怀表里贴身带着。' },
-      { title: '刻废了两块、最终才成型的“同心”初稿石', desc: '印石边还留着深深浅浅的刻刀划痕，可见他躲在书房熬了多少宿。' },
-      { title: '马文藻被怼那日之后画的漫画小像', desc: '把马老夫子画成一只摇折扇的大螃蟹，解气得不行，难怪藏进最底层怕丢文人面子。' },
-      { title: '一根不知何时顺走的你的发绳', desc: '乌木烟盒旁边就压着这根发绳，早被磨出了微毛。' }
-    ],
-    4: [
-      { title: '写了半匣的“心肝·言午叩上”练字草稿纸', desc: '白天在讲台上声嘶力竭演讲的硬骨头，夜里在桐油灯下把这两个肉麻字练了一遍又一遍。' },
-      { title: '一张折成小方块的《裕泰当铺当票》', desc: '典当物件栏赫然写着：“西洋毛呢大衣一件，换大洋三十块”——难怪前几日骗你说送去干洗了。' },
-      { title: '一叠按年月日编好号的你的每封来信', desc: '哪怕只有四个字的电报条，也被他整整齐齐压在书底一路带着。' },
-      { title: '写着“若逢危难，先保心上人周全”的嘱托手札', desc: '纸页边缘发黄，还写好了若自己出事托付程少游与丁素秋接应你的全部安排。' },
-      { title: '裹着干涸血迹的旧棉帕', desc: '夜里刻章贴补家用把手磨破，他拿这条帕子草草缠住没让你瞧见。' },
-      { title: '门生林致远早年送来的感谢短笺', desc: '上面还沾着干涸的雨渍，字迹刚正却透着少年人的倔强。' }
-    ],
-    5: [
-      { title: '装满几十年的完整书信与字条合集', desc: '从民国廿二年第一张带注音的小字条，到后来的长信，一张没少。' },
-      { title: '两枚用红绒布细细裹好的“白首·阿树”私印', desc: '印泥盒子里的朱砂已经用空了三罐，全是盖在两人书页里的印记。' },
-      { title: '生母吴静娴那方褪色的兰草帕子', desc: '旁边压着许季衡后来补写的一行小字：“娘，阿树没有辜负人家，这辈子都值了。”' },
-      { title: '当年那枚牙印结痂后他自己偷画的速写', desc: '旁边批注着岁数与日期：“廿四岁那年她咬得最狠，疼得爽极了，永不忘。”' },
-      { title: '一枚早就换掉的生锈铜锁头', desc: '他笑着早就不锁这只铁盒了，里头所有秘密如今全归你管。' }
-    ]
-  };
+      { title: '写着“分房而居，各守礼数”的旧笺底稿', desc: '最底下另列着成亲时坚持的三条规矩，墨迹已经干透。' }
+  ];
 
   // ====== 胡同往来人物 ======
   const NPC_ATLAS = [
@@ -2309,7 +2387,7 @@
       stageInfo: {
         1: '每日端茶送饭，常趁少爷不在压低嗓门向你抖搂他放错盐罐、照半天镜子的糗事。',
         2: '总在灶房忙着晒梅干菜与吴兴点心，念叨着少爷在外头吃不惯冷面包。',
-        3: '见小两口搬进一屋住乐得合不拢嘴，隔三差五炖一大盅老母鸡汤往屋里送。',
+        3: '隔三差五炖一大盅老母鸡汤，哪间屋里亮着灯，她便送到哪间屋门口。',
         4: '战乱将至时省吃俭用护主，夜里还偷偷往你棉衣夹衬里缝银角子。',
         5: '院里闲晒太阳时仍会被你们笑吟吟念叨起那年盐茶风波的旧事。'
       },
@@ -2320,29 +2398,29 @@
       stageInfo: {
         1: '穿着英式三件套西装的损友，一口一个“嫂夫人”专逗许平甫脸红。',
         2: '自己暗恋女教员写情书紧张得写废两篓纸，半夜溜进胡同求你出主意。',
-        3: '抱得美人归后总邀你们下馆子，一提当年“秘密军师交情”就让平甫吃飞醋。',
+        3: '仍爱邀你们下馆子，往往还没落座，就挑了个话头逗平甫。',
         4: '紧要关头最重义气，脱下金表塞进你们包袱作路费。',
-        5: '风波过后依旧穿得精神来讨涮羊肉吃，爱笑平甫“妻管严”。'
+        5: '爱找旧友吃饭，席间照旧嘴快，最会把沉默的人逗开口。'
       },
       hook: '程少游叼着雪茄晃进槐树胡同，老远便喊了一声洋泾浜调的“My dear 嫂夫人”。'
     },
     {
       name: '卢子敬', role: '《北平晨报》副刊主编', minStage: 1, maxStage: 5,
       stageInfo: {
-        1: '温厚惜才，只要见着有灵气的文字便拍案邀稿；背地用女性笔名在小报连载武侠言情。',
+        1: '温厚惜才，只要见着有灵气的文字便拍案邀稿；挑稿时看重真章，也愿意替新人说一句公道话。',
         2: '在报社帮你登文章发大洋稿费，还常借样刊信封替你捎跨洋包裹。',
-        3: '对你们夫妻的文风极为赏识，每回送稿费来都笑眯眯喝两盏茶才走。',
+        3: '聊起好文章仍兴致勃勃，得空便来问最近有没有新稿。',
         4: '报社停刊前冒着风险替你们转递紧要书信与稿件。',
         5: '雪夜聚会时总爱翻出当年泛黄的旧报副刊重读。'
       },
-      hook: '卢子敬夹着磨损牛皮公文包前来喝茶，一不留神把几张写着“幽兰女士连载”的手稿掉在了桌上。'
+      hook: '卢子敬夹着磨损的牛皮公文包来喝茶，落座时提起最近想找几份有意思的新稿。'
     },
     {
       name: '丁素秋', role: '培华女子学堂教务长', minStage: 1, maxStage: 4,
       stageInfo: {
         1: '表面严肃讲女性自立的留法女先生，见着稻香村桂花糕瞬间破功。',
         2: '学堂里的引路人，甚至肯借收发室帮你绕开老宅耳目收寄家书。',
-        3: '常上门串门喝茶，爱当面打趣许教授当年把你托付给她时紧张得手心出汗。',
+        3: '得空来串门喝茶，会关心你近来的读书和营生。',
         4: '女校停课迁徙前冒雨上门塞给你们急需胃药与转信路线。'
       },
       hook: '丁素秋推开院门刚端起架子说话，眼神却直勾勾钉在了桌上的稻香村点心盒上。'
@@ -2351,8 +2429,8 @@
       name: '许存礼', role: '吴兴老宅老举人', minStage: 1, maxStage: 3,
       stageInfo: {
         1: '盘着一对核桃、动不动骂“成何体统”的老举人，最怵亡妻吴静娴那句遗训。',
-        2: '生怕儿子光顾着写情书耽误学业与前程，暗地截留过几封跨洋家书。',
-        3: '被儿子硬顶过一回长信后收敛许多，嘴上依旧死硬却按季寄来江南特产。'
+        2: '惦记儿子能否专心深造，也爱在来信里过问家中的读书和正事。',
+        3: '依旧爱管家中的礼数，来信偶尔也夹几句对晚辈的挂念。'
       },
       hook: '邮差送来一封从吴兴老宅寄来的厚毛笔信，封皮上“许存礼手谕”五个字墨黑沉重。'
     },
@@ -2375,7 +2453,7 @@
       name: '林致远', role: '北大文学院寒门学生', minStage: 3, maxStage: 5,
       stageInfo: {
         3: '瘦高耿直的寒门学生，常受你们借口“抄讲义”暗中塞大洋接济，唤你一声“师母”。',
-        4: '因街头散发救亡传单被捕，牵动整个小院人的心。',
+        4: '时局动荡，他仍惦记着同窗与师长，能递消息时便设法捎一声。',
         5: '风波平息后远赴外地教书，逢年过节必寄平安家书与茶饼回来。'
       },
       hook: '穿着洗白学生装的林致远站在院门口恭敬低头喊了声“师母”，怀里抱着刚抄好的讲义。'
@@ -2391,10 +2469,25 @@
   }
 
   function copyReceipt(elId) {
+    if (chatEntry && !chatEntry.archiveId) {
+      byId('story-archive').open = true;
+      byId('story-bind').focus();
+      showToast('先绑定本档，然后从聊天里的新入口打开，再复制回执。');
+      return;
+    }
+    const available = {
+      'order-receipt': () => byId('fortune-card').style.display !== 'none',
+      'msg-receipt': () => Boolean(byId('msg-input').value.trim()),
+      'box-receipt': () => Boolean(boxItem) && !isArchiveView(),
+      'npc-receipt': () => npcSelected
+    }[elId];
+    if (available && !available()) {
+      showToast('先完成这项玩法，再复制回执。');
+      return;
+    }
     const receipt = document.getElementById(elId).innerText;
-    const archive = chatEntry?.archiveId ? '｜' + chatEntry.archiveId : '';
     const text = chatEntry
-      ? '【雅玩回执｜阶段' + chatEntry.stage + '｜' + chatEntry.situation + archive + '】\n' + receipt
+      ? `【雅玩回执｜阶段${chatEntry.stage}｜${chatEntry.situation}｜${chatEntry.archiveId}】\n${receipt}`
       : receipt;
     copyText(text);
   }
@@ -2438,6 +2531,26 @@
 
   function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
+  function pickFresh(pool, key, identify = value => value) {
+    if (!pool.length) return;
+    const scope = `${currentStage}:${currentRoute}:${chatEntry?.situation ?? 'manual'}:${sceneState.focus}:${key}`;
+    let cycle = drawCycles.get(scope);
+    if (!cycle) {
+      cycle = { seen: new Set(), last: null };
+      drawCycles.set(scope, cycle);
+    }
+    let available = pool.filter(item => !cycle.seen.has(identify(item)));
+    if (!available.length) {
+      cycle.seen.clear();
+      const withoutLast = pool.filter(item => identify(item) !== cycle.last);
+      available = withoutLast.length ? withoutLast : pool;
+    }
+    const item = pickRandom(available);
+    cycle.last = identify(item);
+    cycle.seen.add(cycle.last);
+    return item;
+  }
+
   function pickRandomN(arr, n) {
     const copy = arr.slice();
     for (let i = copy.length - 1; i > 0; i--) {
@@ -2464,7 +2577,13 @@
   // ====== 全局阶段切换（静默过滤） ======
   function setGlobalStage(stage) {
     if (chatEntry && stage !== chatEntry.stage) return;
+    if (currentStage !== stage) {
+      sceneState = { ...sceneState, desk: stage === 1, close: false };
+      drawHistory = [];
+      renderDrawHistory();
+    }
     currentStage = stage;
+    syncSceneDetails();
     document.querySelectorAll('.stage-pill').forEach((p, i) => p.classList.toggle('active', i + 1 === stage));
 
     syncFortunePanelForStage();
@@ -2490,20 +2609,20 @@
     hint.style.display = route === 'all' ? 'none' : 'block';
     hint.innerText = `已按「${label}」挑选眼下最贴切的内容`;
     syncFortunePanelForStage();
+    refreshRouteContent();
     showToast(`已切至：${label}`);
   }
 
   function detectRouteFromText(txt) {
-    const scores = { learner: 0, talent: 0, merchant: 0, bold: 0 };
-    if (/不识字|笨|学字|蒙学|拙|呆|糊涂|小白|软|怯|乖|老实/.test(txt)) scores.learner += 3;
-    if (/才女|写诗|诗|画|洋文|留洋|读书|书香|文雅|医|先生|清冷|聪慧|通透|书/.test(txt)) scores.talent += 3;
-    if (/财|钱|算账|管账|做饭|厨|点心|戏|逛|市井|泼辣|精明|管家|生意|买|吃|甜/.test(txt)) scores.merchant += 3;
-    if (/直球|撩|主动|坏|逗|黏|撒娇|妖|大胆|亲|吻|勾|捉弄|傲娇|倔|烈|凶/.test(txt)) scores.bold += 3;
-    let best = 'all', bestScore = 0;
-    Object.keys(scores).forEach(k => {
-      if (scores[k] > bestScore) { best = k; bestScore = scores[k]; }
-    });
-    return best;
+    const patterns = {
+      learner: /(?:想学|正在学|初学|学着|跟.{0,5}学).{0,4}(?:识字|写字|认字|习字)|描红|识字启蒙/g,
+      talent: /擅长.{0,4}(?:诗|画|写|文)|写诗|作诗|画画|绘画|吟诗|投稿|诗画|写稿|才女/g,
+      merchant: /算账|管账|开店|经商|做买卖|理财|账房|做生意|管家/g,
+      bold: /直球|撩拨|主动追|主动逗|大胆表白|撒娇|逗他/g
+    };
+    const ranked = Object.entries(patterns).map(([route, pattern]) => [route, [...txt.matchAll(pattern)].length]);
+    ranked.sort((a, b) => b[1] - a[1]);
+    return ranked[0][1] > ranked[1][1] ? ranked[0][0] : 'all';
   }
 
   function applyCustomRoute() {
@@ -2520,8 +2639,18 @@
     hint.style.display = 'block';
     hint.innerText = `已按自设「${val}」匹配签文与传书语句`;
     syncFortunePanelForStage();
-    updateComposerReceipt();
+    refreshRouteContent();
     showToast(`已记住你的性情：${val}`);
+  }
+
+  function refreshRouteContent() {
+    drawHistory = [];
+    renderDrawHistory();
+    rollComposerAll(true);
+    syncEcoForStage();
+    syncSealForStage();
+    syncBoxForStage();
+    renderNpcAtlas();
   }
 
   // ====== 模块一：书斋摇签 & 东厢拾景 ======
@@ -2554,23 +2683,106 @@
       .concat(chatScene.extra?.[category] ?? []) : pool;
   }
 
+  const routeFortunes = {
+    learner: ['习字小签', '挑出一个刚学会的字，写在一张窄纸上，等有机会问他这一笔该如何收。'],
+    talent: ['诗画小签', '从眼前的光景里挑一句入诗，或勾两笔成画，留着与他交换看法。'],
+    merchant: ['账簿小签', '把手里的几笔零碎花销分开记一记，留出一项等同他商量。'],
+    bold: ['直话小签', '把想问的话缩成一句最直白的，等到合宜的时候再问他。']
+  };
+
+  const focusMaterial = {
+    work: ['一纸待办清单', '把眼下要忙的事理出先后，留一句话说清什么时候得空。', '我还有一件正事要了结，等得空了再同你细说。', '一包便于整理文书的夹纸'],
+    care: ['一册问诊手记', '把手头的照料事项理一遍，特意留下需要再打听的一项。', '手头还要照看人，等我忙完再给你个准话。', '一本记出诊和照料事项的簿子'],
+    press: ['一张访记提纲', '拣出一句还没问出实话的问题，留到下回访问再问。', '近来有篇稿子想写，提纲先留着，等得空再对一遍。', '一册随身夹访记的小本'],
+    school: ['一页讲义', '在讲义边上添一句自己的想法，留待得空再同人讨论。', '今天读到一处有意思的，得空我抄来给你看。', '一束订讲义用的纸'],
+    craft: ['半张作品小样', '挑一处还没定稿的细节改一改，等有空再给他看看。', '手上的活计还有一处没定，等做出样子再给你瞧。', '一小批做样用的纸料'],
+    stagecraft: ['一页排演手记', '把还没拿准的一句台词写在纸边，留到下次排演时细试。', '今儿还要理排演的事，忙过这一阵才好回话。', '一叠抄词和记场次的薄纸']
+  };
+
+  const neutralStageLines = {
+    3: ['归国近况', '把近来各自忙的事记下两件，等有空再说给他。'],
+    4: ['乱中记事', '把手上的事和接下来的安排写成短短一页，留待合适时再转告他。'],
+    5: ['后来近况', '挑一件想记住的近况写下，看看还有哪句话值得留到下次再说。']
+  };
+
+  function needsNeutralLateContent() {
+    return currentStage >= 3;
+  }
+
+  function useLocationNeutralContent() {
+    return needsNeutralLateContent() && (hasLocalAccess() || !chatScene);
+  }
+
+  function fortuneOptions(category) {
+    if (isArchiveView()) return [];
+    if (category === 'r18' && (!sceneState.close || !canMeetNow())) return [];
+    if (needsNeutralLateContent() && category !== 'daily' && category !== 'r18') return [];
+    const useNeutralPool = useLocationNeutralContent();
+    const earlyNightPool = category === 'r18' && hasDeskAccess() && !chatScene;
+    if (category === 'r18' && !earlyNightPool) return [];
+    const source = earlyNightPool ? FORTUNE_DB[1].r18 : useNeutralPool ? [] : fortunePoolForSituation(category);
+    const pool = source.filter(matchesPlayerRoute).filter(item => {
+      if (/心肝|言午|白首|同床|贴身物|异国同行/.test(item.tag + item.title + item.body)) return false;
+      if (currentStage === 5 && /银丝|老花|多年|半辈子/.test(item.tag + item.title + item.body)) return false;
+      if (item.tag === '🧔 邮路生疑') return false;
+      if (['📰 副刊见报', '📜 重读电报'].includes(item.tag)) return false;
+      if (item.tag === '🚢 同行赴美') return chatEntry?.situation === 'local' || !chatEntry;
+      if (item.tag === '🧔 短须新貌' && chatEntry?.situation === 'war') return false;
+      return true;
+    });
+    if (category === 'daily') {
+      const focus = focusMaterial[sceneState.focus];
+      if (sceneState.activity) {
+        pool.push({ tag: '手头正事', title: '【正事签 · 留一句实在话】',
+          body: `把「${sceneState.activity}」眼下最要紧的一步记下来。若需要人帮忙，想清楚想请对方做什么。` });
+      }
+      if (focus) {
+        const label = storyFocusLabels[sceneState.focus];
+        pool.push({ tag: label, title: `【${label} · 记下眼前这件事】`, body: focus[1] });
+      }
+      if (useNeutralPool || pool.length === 0) {
+        const [tag, body] = neutralStageLines[currentStage] ?? ['当下见闻', '把今天办妥的一件小事记在纸边，留到有机会时说。'];
+        pool.push({ tag, title: `【${tag} · 随手记】`, body });
+        pool.push({ tag: '一页便笺', title: '【小记 · 把近况写清】', body: '把今天想说的事写短一点，留着日后当面说或托人捎去。' });
+      }
+    }
+    const routeFortune = routeFortunes[currentRoute];
+    if (category === 'daily' && routeFortune) {
+      const [tag, body] = routeFortune;
+      pool.push({ tag, title: `【${tag} · 随手记一笔】`, body, routes: [currentRoute] });
+    }
+    return pool;
+  }
+
   function getFilteredFortunePool() {
-    const pool = fortunePoolForSituation(orderCat);
-    let filtered = pool;
-    if (orderCat === 'r18' && r18Sub !== 'all') {
-      const bySub = pool.filter(x => x.sub === r18Sub);
-      if (bySub.length > 0) filtered = bySub;
-    }
-    if (currentRoute !== 'all') {
-      const byRoute = filtered.filter(item => !item.routes || item.routes.includes(currentRoute)
-        || (item.routes.includes('all') && (!chatEntry || item.routes.length === 1)));
-      if (byRoute.length > 0) filtered = byRoute;
-    }
-    return filtered;
+    const pool = fortuneOptions(orderCat);
+    if (orderCat === 'r18' && r18Sub !== 'all') return pool.filter(item => item.sub === r18Sub);
+    return pool;
   }
 
   function syncFortunePanelForStage() {
+    fortuneRequest += 1;
+    if (!fortuneOptions(orderCat).length) orderCat = 'daily';
+    if (!composerMoodAllowed(composerMood)) composerMood = 'daily';
+    document.querySelectorAll('#composer-mood-chips button').forEach((button, index) => {
+      const mood = ['daily', 'flirt', 'r18'][index];
+      button.hidden = !composerMoodAllowed(mood);
+      button.classList.toggle('active', mood === composerMood);
+    });
+    document.querySelectorAll('#fortune-cat-chips button').forEach((button, index) => {
+      const category = fortuneCategories[index];
+      button.hidden = fortuneOptions(category).length === 0;
+      button.classList.toggle('active', orderCat === category);
+    });
     const isR18 = orderCat === 'r18';
+    document.querySelectorAll('#r18-intensity-bar button').forEach((button, index) => {
+      const sub = ['all', 'soft', 'deep'][index];
+      button.hidden = sub !== 'all' && !fortuneOptions('r18').some(item => item.sub === sub);
+      if (button.hidden && r18Sub === sub) r18Sub = 'all';
+    });
+    document.querySelectorAll('#r18-intensity-bar button').forEach((button, index) => {
+      button.classList.toggle('active', r18Sub === ['all', 'soft', 'deep'][index]);
+    });
     document.getElementById('r18-intensity-bar').style.display = isR18 ? 'block' : 'none';
     const tube = document.getElementById('bamboo-tube');
     tube.classList.toggle('r18-tube', isR18);
@@ -2582,26 +2794,23 @@
     document.getElementById('order-receipt').innerText = `轻叩上方“${tube.innerText}”竹筒，摇出一支题签。`;
   }
 
-  function drawFortune() {
-    const tube = document.getElementById('bamboo-tube');
+  function drawFortune(preferredTag) {
+    const choices = getFilteredFortunePool();
+    const preferred = preferredTag ? choices.filter(item => item.tag === preferredTag) : [];
+    const pool = preferred.length ? preferred : choices;
+    if (!pool.length) return;
+    const tube = byId('bamboo-tube');
     tube.classList.remove('shaking');
     void tube.offsetWidth;
     tube.classList.add('shaking');
-
+    const request = ++fortuneRequest;
+    const category = orderCat;
     setTimeout(() => {
-      const pool = getFilteredFortunePool();
-      let weighted = [];
-      pool.forEach(item => {
-        weighted.push(item);
-        if (currentRoute !== 'all' && item.routes && item.routes.includes(currentRoute)) {
-          weighted.push(item);
-        }
-      });
-      if (!pool.length) return;
-      const item = personalizeKeepsakeFortune(pickRandom(weighted));
-      renderFortuneResult(item, orderCat === 'r18');
-
-      drawHistory.unshift({ stage: currentStage, isR18: orderCat === 'r18', item });
+      if (request !== fortuneRequest) return;
+      const chosen = pickFresh(pool, `fortune:${category}`, item => item.tag);
+      const item = personalizeKeepsakeFortune(chosen);
+      renderFortuneResult(item, category === 'r18');
+      drawHistory.unshift({ stage: currentStage, isR18: category === 'r18', item });
       if (drawHistory.length > 4) drawHistory.pop();
       renderDrawHistory();
     }, 420);
@@ -2662,6 +2871,7 @@
   };
 
   function setComposerMood(mood, el) {
+    if (!composerMoodAllowed(mood)) return;
     composerMood = mood;
     el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
     el.classList.add('active');
@@ -2673,26 +2883,52 @@
     renderComposerSlots();
   }
 
+  const routeComposer = {
+    learner: ['一张才写了半边的练字纸', '你挑一个真想问的字，在纸边留个记号'],
+    talent: ['一页留了大片空白的诗稿', '你在纸边添一句批注，等有机会问他读出了什么'],
+    merchant: ['一册记着零用的账本', '你把两笔容易混淆的开支分开记，留一处问他的意思'],
+    bold: ['一张还没折好的便笺', '你只留一句最想说的话，写完便把笔搁下']
+  };
+
+  function composerMoodAllowed(mood) {
+    return mood === 'daily' || (currentStage === 1 && sceneState.close && mood === 'flirt');
+  }
+
+  const lateComposer = {
+    times: ['得空的傍晚', '一日事情忙完时'], places: ['可以落笔的桌边', '歇脚处的窗旁'],
+    daily: {
+      props: ['一张记着近况的便笺', '一本还留着空页的小册子'],
+      actions: ['你记下自己接下来要办的事', '你把想同他商量的事留到方便时再说'],
+      stakes: ['先把眼下要紧的事说清。', '有合适的时机，再问问他的想法。']
+    }
+  };
+
+  function composerOptions(key) {
+    const db = useLocationNeutralContent() ? lateComposer : chatScene?.composer ?? COMPOSER_DB[currentStage];
+    const mood = db[composerMood] ?? db.daily;
+    const options = { time: db.times, place: db.places, prop: mood.props, action: mood.actions, stake: mood.stakes }[key];
+    const route = composerMood === 'daily' && (focusMaterial[sceneState.focus] ?? routeComposer[currentRoute]);
+    if (route && key === 'prop') return [route[0], ...options];
+    if (route && key === 'action') return [route[1], ...options];
+    return options;
+  }
+
   function rerollSingleSlot(key) {
-    const db = chatScene?.composer ?? COMPOSER_DB[currentStage];
-    const moodDb = db[composerMood] ?? db.daily;
-    if (key === 'time') slotState.time.val = pickRandom(db.times);
-    else if (key === 'place') slotState.place.val = pickRandom(db.places);
-    else if (key === 'prop') slotState.prop.val = pickRandom(moodDb.props);
-    else if (key === 'action') slotState.action.val = pickRandom(moodDb.actions);
-    else if (key === 'stake') slotState.stake.val = pickRandom(moodDb.stakes);
+    const options = composerOptions(key);
+    const other = options.filter(value => value !== slotState[key].val);
+    slotState[key].val = pickFresh(other.length ? other : options, `composer:${composerMood}:${key}`);
     renderComposerSlots();
     updateComposerReceipt();
   }
 
   function rollComposerAll(forceAll) {
-    const db = chatScene?.composer ?? COMPOSER_DB[currentStage];
-    const moodDb = db[composerMood] ?? db.daily;
-    if (forceAll || !slotState.time.locked) slotState.time.val = pickRandom(db.times);
-    if (forceAll || !slotState.place.locked) slotState.place.val = pickRandom(db.places);
-    if (forceAll || !slotState.prop.locked) slotState.prop.val = pickRandom(moodDb.props);
-    if (forceAll || !slotState.action.locked) slotState.action.val = pickRandom(moodDb.actions);
-    if (forceAll || !slotState.stake.locked) slotState.stake.val = pickRandom(moodDb.stakes);
+    const route = composerMood === 'daily' && (focusMaterial[sceneState.focus] ?? routeComposer[currentRoute]);
+    for (const [key, slot] of Object.entries(slotState)) {
+      if (!forceAll && slot.locked) continue;
+      if (forceAll && route && key === 'prop') slot.val = route[0];
+      else if (forceAll && route && key === 'action') slot.val = route[1];
+      else slot.val = pickFresh(composerOptions(key), `composer:${composerMood}:${key}`);
+    }
     renderComposerSlots();
     updateComposerReceipt();
   }
@@ -2728,6 +2964,7 @@
   const msgState = { mode: 'local', localDelivery: '', remoteType: '' };
 
   function canSendRemoteMail() {
+    if (isArchiveView()) return false;
     if (!chatEntry) return STAGE_META[currentStage].allowRemoteMsg;
     return ['overseas', 'war', 'short'].includes(chatEntry.situation);
   }
@@ -2739,7 +2976,8 @@
     remoteBtn.hidden = !remote;
     document.getElementById('msg-mode-local').hidden = Boolean(chatEntry && remote);
     if (chatEntry || !remote) msgState.mode = remote ? 'remote' : 'local';
-    const localDeliveries = chatScene?.deliveries ?? meta.localDeliveries;
+    const localDeliveries = chatScene?.deliveries ?? (hasDeskAccess() ? meta.localDeliveries
+      : ['等碰面时亲手递过去', '托合适的人捎过去', '装好留待下回见面']);
     document.getElementById('msg-mode-local').classList.toggle('active', msgState.mode === 'local');
     document.getElementById('msg-mode-remote').classList.toggle('active', msgState.mode === 'remote');
     document.getElementById('local-options').style.display = msgState.mode === 'local' ? 'block' : 'none';
@@ -2750,12 +2988,12 @@
       `<button class="chip ${i === 0 ? 'active' : ''}" onclick="selectMsgChip(this, 'localDelivery')">${d}</button>`
     ).join('');
 
-    if (meta.remoteTypes.length) {
-      msgState.remoteType = meta.remoteTypes[0];
-      document.getElementById('remote-type-chips').innerHTML = meta.remoteTypes.map((r, i) =>
+    const remoteTypes = chatEntry?.situation === 'overseas' && currentRoute !== 'learner'
+      ? meta.remoteTypes.filter(method => !method.includes('学堂')) : meta.remoteTypes;
+    msgState.remoteType = remoteTypes[0] ?? '';
+    document.getElementById('remote-type-chips').innerHTML = remoteTypes.map((r, i) =>
         `<button class="chip ${i === 0 ? 'active' : ''}" onclick="selectMsgChip(this, 'remoteType')">${r}</button>`
-      ).join('');
-    }
+    ).join('');
     updateMsgMonitor();
   }
 
@@ -2783,19 +3021,35 @@
     updateMsgMonitor();
   }
 
-  function fillMsgInspiration() {
+  const routeLetterLines = {
+    learner: '今天多写了一行字，末尾有一笔还想请你指点。',
+    talent: '想起一个能入诗的字，还没定。也想听听你的说法。',
+    merchant: '有一笔零用我单记了，得空同我对一对数。',
+    bold: '有句话想当面问你。你若得空，先应我一声。'
+  };
+
+  function letterOptions() {
     const stagePool = MSG_INSPIRATIONS[currentStage];
-    const contextual = chatScene?.letters;
-    const general = contextual?.all ?? stagePool.all;
-    const list = currentRoute === 'all' ? [] : (contextual ?? stagePool)[currentRoute] ?? [];
-    const allOpts = list.length && chatEntry ? list : list.concat(general);
-    document.getElementById('msg-input').value = pickRandom(allOpts);
+    const contextual = useLocationNeutralContent() ? null : chatScene?.letters;
+    const pool = contextual ?? (needsNeutralLateContent() ? {
+      all: ['我打算先把手头的事办完，得空时再细说。', '近来还顺当。你那边有什么新安排，方便时知会我。']
+    } : stagePool);
+    const routeLine = routeLetterLines[currentRoute];
+    const focus = focusMaterial[sceneState.focus];
+    const activityLine = sceneState.activity ? `我眼下在忙「${sceneState.activity}」，得空再同你细说。` : null;
+    return [...new Set([...(activityLine ? [activityLine] : []), ...(focus ? [focus[2]] : []), ...(routeLine ? [routeLine] : []),
+      ...(pool[currentRoute] ?? []), ...(pool.all ?? [])])].filter(line =>
+      line === activityLine || !/心肝|言午|拥着|发誓|被窝|暖脚|老许/.test(line));
+  }
+
+  function fillMsgInspiration() {
+    document.getElementById('msg-input').value = pickFresh(letterOptions(), 'letters');
     updateMsgMonitor();
   }
 
   function updateMsgMonitor() {
     const raw = document.getElementById('msg-input').value.trim();
-    const len = raw.replace(/\s+/g, '').length;
+    const len = Array.from(raw.replace(/[\s\p{P}]/gu, '')).length;
     const isRemote = msgState.mode === 'remote';
     byId('msg-log-button').hidden = !isRemote;
     const isTelegram = isRemote && msgState.remoteType.includes('电报');
@@ -2804,37 +3058,7 @@
       ? `字数：${len} 字（约耗 ${len} 块大洋）`
       : `字数：${len} 字`;
 
-    let blush = 18, pulse = 20, blushText = '微凉', pulseText = '沉静';
-    let quote = '案头笔砚刚干，还没递过去这页字纸。';
-
-    if (len > 0) {
-      if (len <= 4) {
-        blush = 42; pulse = 76; blushText = '微热'; pulseText = '微急';
-        quote = isTelegram
-          ? '花大洋拍电报竟惜字如金至此，怕是要对着电报纸把笔杆敲出声来。'
-          : '巴掌大一张字条翻来覆去瞧好几遍，许是要敲着乌木烟嘴琢磨半天。';
-      } else if (/想|爱|阿树|言午|心肝|抱|吻|冷|暖|陪/.test(raw)) {
-        blush = 94; pulse = 92; blushText = '透红发烫'; pulseText = '乱了章法';
-        quote = '纸上这几个字滚烫得烫手，怕是要悄悄折整齐了往最贴身处收。';
-      } else if (/盐|糖|洋相|笨|呆|糊涂|穷|钱|烟|当票/.test(raw)) {
-        blush = 80; pulse = 68; blushText = '耳尖一热'; pulseText = '暗自发窘';
-        quote = '被这大白话直白戳中痛脚，嘴上或许要端架子哼两声，眼尾却藏不住笑。';
-      } else if (/画|太阳|兰草|指印|问号|糖/.test(raw)) {
-        blush = 66; pulse = 58; blushText = '泛起薄红'; pulseText = '软下眉眼';
-        quote = '盯着纸角这个鲜活记号愣了半晌，怕是会忍不住提笔在旁边回画一笔。';
-      } else {
-        blush = 50; pulse = 48; blushText = '微温'; pulseText = '细细品读';
-        quote = '逐字逐句念过两遍，提笔蘸墨盘算着怎么回几句体面又不失分寸的话。';
-      }
-    }
-
-    document.getElementById('bar-blush').style.width = blush + '%';
-    document.getElementById('val-blush').innerText = blushText;
-    document.getElementById('bar-pulse').style.width = pulse + '%';
-    document.getElementById('val-pulse').innerText = pulseText;
-    document.getElementById('monitor-quote').innerText = quote;
-
-    const content = raw || '（空白信笺，只留下一缕淡淡脂粉与墨香）';
+    const content = raw || '（写好信后再复制）';
     const receipt = !isRemote
       ? [
           `【案头便笺】`,
@@ -2853,16 +3077,80 @@
   let activeClaims = [];
   let activeShop = [];
 
+  const travelLedger = {
+    voyage: {
+      titles: ['同船盘缠账', '船上随手采买'],
+      claims: ['核对船票与行李费用', '添船上用的硬面包与茶叶', '给托运行李补一条捆绳', '到站后留一笔换车脚钱', '记下舱中灯油用量', '换一袋能放久的干粮'],
+      shop: ['一册便于随身收起的笔记本', '一小包干茶叶', '一双厚袜子', '一把针线', '一条系行李的帆布带', '一只夹票根的纸套', '可分装的干果', '一盒照明用火柴']
+    },
+    abroad: {
+      titles: ['寓所日用账', '异国街巷采买'],
+      claims: ['预留寓所房租', '补上公用灶间的煤钱', '核对往返学校的车钱', '分开记面包钱与买书钱', '买一把备用门锁钥匙', '添一盏搁在共用桌上的台灯'],
+      shop: ['今日出炉的面包', '一袋土豆', '一册旧书摊上的书', '一块洗衣皂', '一张街区地图', '一包抄写用纸', '两只厚瓷碗', '一盏便携小灯']
+    }
+  };
+
   function getEconomy() {
-    const cfg = ECO_STAGES[currentStage];
-    if (chatEntry?.stage !== 2 || chatEntry.situation !== 'local') return cfg;
-    return {
-      ...cfg,
-      title: '临行家用与盘缠账本',
-      shopTitle: '临行前的北平采买',
-      claimsPool: cfg.claimsPool.filter(item => ['s2c1', 's2c6', 's2c7', 's2c10'].includes(item.id)),
-      shopPool: cfg.shopPool.filter(item => ['s2s1', 's2s3', 's2s5', 's2s6', 's2s8', 's2s9', 's2s10'].includes(item.id))
-    };
+    const stage = currentStage;
+    const cfg = ECO_STAGES[stage];
+    const situation = chatEntry?.situation;
+    const travel = travelLedger[situation];
+    const focus = focusMaterial[sceneState.focus];
+    const extraShop = focus ? [{ id: `focus-${sceneState.focus}`, name: focus[3], price: 4, selected: false }] : [];
+    if (travel) {
+      return { ...cfg, title: travel.titles[0], shopTitle: travel.titles[1],
+        unit: situation === 'abroad' ? '美元' : cfg.unit,
+        total: situation === 'abroad' ? 50 : cfg.total,
+        claimsPool: travel.claims.map((name, index) => ({
+          id: `${situation}-c${index}`, name, cost: index + 3, approved: index < 2
+        })),
+        shopPool: [...travel.shop.map((name, index) => ({
+          id: `${situation}-s${index}`, name, price: index + 1, selected: index < 2
+        })), ...extraShop]
+      };
+    }
+    const claimsPool = cfg.claimsPool.filter(item => {
+      if (['s1c4', 's2c1', 's2c4'].includes(item.id)) return currentRoute === 'learner';
+      if (['s2c6', 's3c6', 's3c10', 's5c5', 's5c6'].includes(item.id)) return false;
+      if (['s5c2', 's5c3', 's5c4', 's5c7', 's5c8'].includes(item.id)) return false;
+      if (['s3c8', 's4c4'].includes(item.id)) return false;
+      if (['s4c1', 's4c6', 's4c9'].includes(item.id)) return false;
+      if (stage === 2 && situation === 'local') return ['s2c7', 's2c10'].includes(item.id);
+      if (item.id === 's2c10' && situation === 'overseas') return false;
+      return true;
+    });
+    const shopPool = cfg.shopPool.filter(item => {
+      if (item.id === 's2s3') return currentRoute === 'learner';
+      if (item.id === 's2s10') return ['merchant', 'talent'].includes(currentRoute);
+      if (stage === 2 && situation === 'local') return ['s2s1','s2s5','s2s6','s2s8','s2s9'].includes(item.id);
+      if (item.id === 's4s5') return false;
+      return true;
+    });
+    shopPool.push(...extraShop);
+    if (stage === 5) {
+      claimsPool.push({ id: 'later-paper', name: '添信纸与邮资', cost: 5, approved: false },
+        { id: 'later-notes', name: '整理近日的小笔支出', cost: 3, approved: false },
+        { id: 'later-books', name: '按需添置日用文具', cost: 4, approved: false });
+    }
+    if (stage === 2 && situation === 'local') {
+      claimsPool.push({ id: 'packing-paper', name: '备好船期要用的信纸与信封', cost: 6, approved: false },
+        { id: 'packing-luggage', name: '补置藤箱的绑带与锁扣', cost: 8, approved: false },
+        { id: 'packing-coat', name: '备一件挡风的外衣', cost: 10, approved: false });
+      shopPool.push({ id: 'packing-scarf', name: '挡海风的厚头巾', price: 4, selected: false },
+        { id: 'packing-tags', name: '写藤箱名签的硬纸', price: 2, selected: false },
+        { id: 'packing-sand', name: '一小罐防洇墨的细砂', price: 3, selected: false });
+      return { ...cfg, title: '临行家用与盘缠账本', shopTitle: '临行前的北平采买', claimsPool, shopPool };
+    }
+    const title = stage === 5 ? '眼下的日用账' : cfg.title;
+    return { ...cfg, title, claimsPool, shopPool };
+  }
+
+  function ledgerBatch(pool, count, previous) {
+    const previousIds = new Set(previous.map(item => item.id));
+    const fresh = pool.filter(item => !previousIds.has(item.id));
+    const batch = pickRandomN(fresh, count);
+    const retained = pool.filter(item => previousIds.has(item.id));
+    return pickRandomN([...batch, ...pickRandomN(retained, count - batch.length)], count).map(item => ({ ...item }));
   }
 
   function syncEcoForStage() {
@@ -2879,22 +3167,22 @@
 
   function shuffleClaimsOnly() {
     const cfg = getEconomy();
-    activeClaims = pickRandomN(cfg.claimsPool, 4).map(x => ({ ...x }));
+    activeClaims = ledgerBatch(cfg.claimsPool, 4, activeClaims);
     renderClaimsList();
     recalcBudget();
   }
 
   function shuffleShopOnly() {
     const cfg = getEconomy();
-    activeShop = pickRandomN(cfg.shopPool, 6).map(x => ({ ...x }));
+    activeShop = ledgerBatch(cfg.shopPool, 6, activeShop);
     renderShopGrid();
     recalcBudget();
   }
 
   function shuffleEcoBatch() {
     const cfg = getEconomy();
-    activeClaims = pickRandomN(cfg.claimsPool, 4).map(x => ({ ...x }));
-    activeShop = pickRandomN(cfg.shopPool, 6).map(x => ({ ...x }));
+    activeClaims = ledgerBatch(cfg.claimsPool, 4, activeClaims);
+    activeShop = ledgerBatch(cfg.shopPool, 6, activeShop);
     renderClaimsList();
     renderShopGrid();
     recalcBudget();
@@ -2953,7 +3241,8 @@
     document.getElementById('pocket-val').innerText = pocket;
 
     let comment = '';
-    if (pocket === 0) comment = '一文不留！长衫兜里空荡荡，烟丝抽光便只能开口找你讨。';
+    if (isTravellingTogether()) comment = '这笔零钱单列，遇到零碎花销便按实记下。';
+    else if (pocket === 0) comment = '一文不留！长衫兜里空荡荡，烟丝抽光便只能开口找你讨。';
     else if (pocket <= 3) comment = '勉强够买两包普通烟丝与几份报纸，出门连茶钱都得省着花。';
     else if (pocket <= 10) comment = '手头宽裕了些，够他悄悄攒着买点心或挑一块小印石。';
     else comment = '手头阔绰！怕是转头又要拿去买旧书或悄悄挑件礼物了。';
@@ -2993,7 +3282,11 @@
   let confirmedSealText = '平甫';
 
   function syncSealForStage() {
-    const presets = STAGE_META[currentStage].sealPresets;
+    const routePreset = { learner: '习字', talent: '诗稿', merchant: '家用', bold: '直说' }[currentRoute];
+    const presets = STAGE_META[currentStage].sealPresets.filter(item =>
+      !['白首', '言午', '吾妻', '同心', '心肝', '阿树', '共灯'].includes(item.val));
+    if (!presets.some(item => item.val === '平甫')) presets.unshift({ label: '平甫', val: '平甫' });
+    if (routePreset) presets.push({ label: routePreset, val: routePreset });
     document.getElementById('seal-preset-chips').innerHTML = presets.map((p, i) =>
       `<button class="chip ${i === 0 ? 'active' : ''}" onclick="setSealText('${p.val}', this)">${p.label}</button>`
     ).join('');
@@ -3255,27 +3548,45 @@
     const modeLabel = carveMode === 'yang' ? '朱文阳刻' : '白文阴刻';
     document.getElementById('seal-receipt').innerText = stamped
       ? [
-          `【东厢治印 · 朱砂印蜕】`,
-          `选了块${stoneName}（${modeLabel}），刻好了“${txt}”这方私章，蘸着红印泥在宣纸上重重盖下一枚印蜕，拿去书案前递给他瞧。`
+          `【治印工坊 · 朱砂印蜕】`,
+          `选了块${stoneName}（${modeLabel}），刻好了“${txt}”这方私章，蘸着红印泥在宣纸上重重盖下一枚印蜕，等合适的时候，便拿给他瞧。`
         ].join('\n')
       : [
-          `【东厢治印】`,
+          `【治印工坊】`,
           `正握着刻刀打磨一块${stoneName}，准备刻出“${txt}”几个字。`
         ].join('\n');
   }
 
   // ====== 模块四 B：底层铁盒 ======
-  const dials = [0, 1, 4];
+  const boxAgeCodes = ['014', '015', '023'];
+  const boxBirthdayCode = '018';
+  const dials = [0, 0, 0];
   let boxItem = null;
+
+  function boxCodes() {
+    return currentStage === 1 ? boxAgeCodes : [...boxAgeCodes, boxBirthdayCode];
+  }
 
   function syncBoxForStage() {
     boxItem = null;
     closeKeepsakeForm();
-    const meta = STAGE_META[currentStage];
-    document.getElementById('box-hint-text').innerText = meta.boxHint;
-    document.getElementById('box-loot-box').style.display = 'none';
-    document.getElementById('box-receipt').innerText =
-      '趁书房无人，拨动铜字轮，或者干脆拿发钗去试着撬一撬书桌最底层的带锁铁盒。';
+    const archive = isArchiveView();
+    const canOpen = hasDeskAccess() && !archive;
+    byId('box-label').textContent = archive ? '时光留痕 · 旧物回看'
+      : canOpen ? '书桌最底层带锁铁盒' : '随手收存的旧物';
+    byId('box-caption').textContent = canOpen ? '趁书房无人' : '';
+    byId('box-controls').hidden = !canOpen;
+    byId('box-receipt').hidden = !canOpen;
+    byId('box-copy').hidden = !canOpen;
+    const birthdays = currentStage === 1 ? '' : '，也兴许用的是生辰里的十八日（018）';
+    byId('box-hint-text').textContent = `锁扣上刻着三格铜字轮，许是他记得最深的几个岁数（${boxAgeCodes.join(' / ')}）${birthdays}，也可拿发钗试着拨开。`;
+    byId('box-loot-box').style.display = 'none';
+    byId('box-receipt').textContent = '趁书房无人，可以拨动铜字轮，或用发钗轻轻拨开铁盒。';
+    if (!canOpen) byId('keepsake-card').open = true;
+  }
+
+  function boxOptions() {
+    return isArchiveView() || !hasDeskAccess() ? [] : BOX_LOOTS;
   }
 
   function stepDial(idx, delta) {
@@ -3284,44 +3595,52 @@
   }
 
   function unlockBox(byHairpin) {
+    const pool = boxOptions();
+    if (!pool.length) return;
     const code = dials.join('');
-    const meta = STAGE_META[currentStage];
-    if (!byHairpin && !meta.validCodes.includes(code)) {
+    if (!byHairpin && !boxCodes().includes(code)) {
       showToast(`试了【${code}】没拧动，换组数或拿发钗拨开试试！`);
       return;
     }
-    let pool = BOX_LOOTS[currentStage];
-    if (chatEntry?.stage === 2 && chatEntry.situation === 'local') {
-      pool = pool.filter(item => !/跨洋|两地时差/.test(item.title));
-    }
-    if (chatEntry?.situation === 'archive') {
-      pool = [
-        { title: '夹着旧笺的一册笔记', desc: '几页纸在折过的地方发白，日期还辨得清。' },
-        { title: '一方压平的旧布帕', desc: '布面已经褪色，灯下还能看出原先的绣纹。' }
-      ];
-    }
-    const item = pickRandom(pool);
-    boxItem = item;
-    document.getElementById('box-loot-title').innerText = item.title;
-    document.getElementById('box-loot-desc').innerText = item.desc;
-    document.getElementById('box-loot-box').style.display = 'block';
-
-    const method = byHairpin ? '趁书房无人时用发钗轻轻拨开了书桌最底层带锁铁盒' : `拨动铜锁密码【${code}】打开了书桌最底层铁盒`;
-    document.getElementById('box-receipt').innerText = [
-      `【翻开底层铁盒】`,
-      `我${method}，竟在夹层里翻出了【${item.title}】——`,
-      `${item.desc}`
+    boxItem = pickFresh(pool, 'box', item => item.title);
+    closeKeepsakeForm();
+    byId('box-loot-title').textContent = boxItem.title;
+    byId('box-loot-desc').textContent = boxItem.desc;
+    byId('box-loot-box').style.display = 'block';
+    const method = byHairpin ? '用发钗轻轻拨开了铁盒' : `拨动铜锁密码【${code}】打开了铁盒`;
+    byId('box-receipt').textContent = [
+      '【翻开底层铁盒】',
+      `我趁书房无人${method}，在夹层里翻出了【${boxItem.title}】。`,
+      boxItem.desc
     ].join('\n');
     showToast('咔哒一声，铁盒开了！');
   }
 
   // ====== 模块四 C：胡同往来人物 ======
   function getStageNpcs() {
-    return NPC_ATLAS.filter(n => currentStage >= n.minStage && currentStage <= n.maxStage);
+    const situation = chatEntry?.situation;
+    if (isTravellingTogether() || ['archive', 'war', 'short'].includes(situation)) return [];
+    return NPC_ATLAS.filter(npc => {
+      if (currentStage < npc.minStage || currentStage > npc.maxStage) return false;
+      if (situation === 'overseas' && npc.name === '许存礼') return false;
+      return true;
+    });
+  }
+
+  const npcRouteNames = {
+    learner: ['丁素秋', '陈妈'], talent: ['卢子敬', '程少游'],
+    merchant: ['陈妈', '许存礼'], bold: ['程少游', '马文藻']
+  };
+
+  function preferredNpcNames() {
+    const focusPeople = { care: ['陈妈'], press: ['卢子敬'], school: ['丁素秋', '程少游'], craft: ['卢子敬'] };
+    return focusPeople[sceneState.focus] ?? npcRouteNames[currentRoute] ?? [];
   }
 
   function renderNpcAtlas() {
-    const list = getStageNpcs();
+    npcSelected = false;
+    const preferred = preferredNpcNames();
+    const list = getStageNpcs().sort((a, b) => Number(preferred.includes(b.name)) - Number(preferred.includes(a.name)));
     document.getElementById('npc-list').innerHTML = list.map(n => {
       const info = chatEntry?.stage === 2 && chatEntry.situation === 'local'
         ? n.stageInfo[1] ?? Object.values(n.stageInfo)[0]
@@ -3342,6 +3661,7 @@
   function triggerNpcHook(name) {
     const npc = getStageNpcs().find(n => n.name === name);
     if (!npc) return;
+    npcSelected = true;
     document.getElementById('npc-receipt').innerText = [
       `【胡同往来 · ${npc.name}】`,
       npc.hook
@@ -3350,8 +3670,11 @@
   }
 
   function drawRandomNpcEvent() {
-    const npc = pickRandom(getStageNpcs());
-    triggerNpcHook(npc.name);
+    const candidates = getStageNpcs();
+    const favorites = preferredNpcNames();
+    const preferred = candidates.filter(npc => favorites.includes(npc.name));
+    const npc = pickFresh(preferred.length >= 2 ? preferred : candidates, 'npc', item => item.name);
+    if (npc) triggerNpcHook(npc.name);
   }
 
   // 一个键只保存一条记录。不同故事使用独立命名空间。
@@ -3363,6 +3686,11 @@
   const playData = loadPlayData();
   let keepsakeSource = null;
   let pendingArchiveId = null;
+
+  function parsePlayRecord(value) {
+    try { return JSON.parse(value); }
+    catch { return null; }
+  }
 
   function validPlayRecord(entry) {
     return entry && typeof entry.id === 'string' && Number.isInteger(entry.stage)
@@ -3388,7 +3716,7 @@
     if (!playRecordPrefix) return data;
     try {
       if (playScope === 'standalone') {
-        const previous = JSON.parse(localStorage.getItem(legacyPlayStorageKey));
+        const previous = parsePlayRecord(localStorage.getItem(legacyPlayStorageKey));
         for (const collection of playCollections) {
           if (Array.isArray(previous?.[collection])) data[collection] = previous[collection].filter(validPlayRecord);
         }
@@ -3397,7 +3725,7 @@
         const key = localStorage.key(i);
         const collection = recordCollection(key);
         if (!collection) continue;
-        const record = JSON.parse(localStorage.getItem(key));
+        const record = parsePlayRecord(localStorage.getItem(key));
         if (validPlayRecord(record)) mergePlayRecord(data[collection], record);
       }
     } catch {
@@ -3417,7 +3745,7 @@
     }
     try {
       const key = playRecordKey(collection, entry.id);
-      const current = changedFields && JSON.parse(localStorage.getItem(key));
+      const current = changedFields && parsePlayRecord(localStorage.getItem(key));
       let saved = entry;
       if (validPlayRecord(current)) {
         saved = { ...current, ...changedFields };
@@ -3439,7 +3767,7 @@
     if (event.storageArea !== localStorage || !event.newValue) return;
     const collection = recordCollection(event.key);
     if (!collection) return;
-    const entry = JSON.parse(event.newValue);
+    const entry = parsePlayRecord(event.newValue);
     if (!validPlayRecord(entry)) return;
     mergePlayRecord(playData[collection], entry);
     if (collection === 'letters') syncMailTracePanel();
@@ -3479,7 +3807,7 @@
   };
 
   function canSubmitManuscript() {
-    return currentStage <= 3 && !isTravellingTogether();
+    return currentStage <= 3 && !isTravellingTogether() && chatEntry?.situation !== 'short';
   }
 
   function getSubmission() {
@@ -3549,7 +3877,9 @@
 
     const needsRevision = status === 'revision';
     byId('submission-copy').textContent = needsRevision ? '复制退改情节' : '复制投稿情节';
-    const handoff = entry.review
+    const handoff = chatEntry?.situation === 'overseas'
+      ? '我在北平把稿纸另留一份。若想先听许季衡的意见，便另寄一封信请他斟酌。'
+      : entry.review
       ? '我把稿纸推到许季衡案头，请他先说说哪一处最值得留，再由我决定怎么投给卢子敬。'
       : '我把稿件送到卢子敬手里，等他看过头一页，再听他说这篇稿子合不合副刊的脾气。';
     byId('submission-receipt').textContent = [
@@ -3592,14 +3922,16 @@
     byId('submission-receipt').textContent = [
       '【副刊见报】',
       `《北平晨报》的副刊上登了《${entry.title}》${entry.pen ? '，署名“' + entry.pen + '”' : ''}。`,
-      entry.pen && !entry.review
+      chatEntry?.situation === 'overseas'
+        ? '我把见报的这页折好留存，想寄时再附一张剪报给远方的人。'
+        : entry.pen && !entry.review
         ? '许季衡带回折得整整齐齐的样刊，指着那篇稿子说有一句写得极好，问我认不认识这位作者。我先听听他挑的是哪一句。'
         : '许季衡把样刊平铺在灯下，拿指节点了点署名，正经得仿佛要上课：“哪一处是末了才改的？读给我听听。”'
     ].join('\n');
   }
 
   function bookedSubmissionFees() {
-    return playData.submissions.filter(entry => entry.fee > 0 && entry.feeStage === currentStage);
+    return isTravellingTogether() ? [] : playData.submissions.filter(entry => entry.fee > 0 && entry.feeStage === currentStage);
   }
 
   function visibleClaims(fees) {
@@ -3685,10 +4017,15 @@
     renderMailTrace();
   }
 
+  function availableTraceRoutes(entry) {
+    return (mailTraceRoutes[entry.stage] ?? []).filter(route => route.id !== 'school'
+      || currentRoute === 'learner' || entry.trail.some(step => step.id === 'school'));
+  }
+
   function renderMailTrace() {
     const entry = getTraceLetter();
     if (!entry) return;
-    const routes = mailTraceRoutes[entry.stage];
+    const routes = availableTraceRoutes(entry);
     const last = entry.trail.at(-1);
     const availableRoutes = routes.filter(route => !entry.trail.some(step => step.id === route.id));
     fillPlayPicker('mail-trace-route', availableRoutes, route => route.label);
@@ -3717,7 +4054,7 @@
     const entry = getTraceLetter();
     if (!entry || entry.replied) return;
     const id = event.currentTarget.elements.route.value;
-    const route = mailTraceRoutes[entry.stage].find(candidate => candidate.id === id);
+    const route = availableTraceRoutes(entry).find(candidate => candidate.id === id);
     if (!route || entry.trail.some(step => step.id === id)) return;
     const step = { id, clue: route.clues[entry.trail.length ? 1 : 0] };
     entry.trail.push(step);
@@ -3743,7 +4080,7 @@
     let stage = currentStage;
     if (kind === 'clipping') {
       const entry = getSubmission();
-      if (!entry || entry.status !== 'published' || entry.publishedStage > currentStage) return;
+      if (isArchiveView() || !entry || entry.status !== 'published' || entry.publishedStage > currentStage) return;
       item = { key: `clipping-${entry.id}`, title: `《${entry.title}》副刊剪报`, desc: '从当期《北平晨报》剪下留存。' };
       stage = entry.publishedStage ?? currentStage;
     } else {
@@ -3766,7 +4103,7 @@
 
   function storeKeepsake(event) {
     event.preventDefault();
-    if (!keepsakeSource) return;
+    if (!keepsakeSource || isArchiveView()) return;
     const note = event.currentTarget.elements.note.value.trim();
     if (!note) {
       showToast('先写上想记住的那件事。');
@@ -3819,7 +4156,7 @@
   function personalizeKeepsakeFortune(fortune) {
     if (!fortune.revisitKeepsake) return fortune;
     const items = playData.keepsakes.filter(item => item.stage <= currentStage);
-    return items.length ? makeKeepsakeScene(pickRandom(items)) : fortune;
+    return items.length ? makeKeepsakeScene(pickFresh(items, 'saved-keepsakes', item => item.id)) : fortune;
   }
 
   function showKeepsakeScene() {

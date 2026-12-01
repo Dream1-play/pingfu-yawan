@@ -775,6 +775,32 @@
     box-shadow: 0 12px 32px rgba(32, 24, 18, 0.25);
   }
 
+  .modal-help {
+    margin: 0 0 10px;
+    font-size: 13px;
+  }
+
+  .modal-field-label {
+    display: block;
+    margin: 8px 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .sync-fallback {
+    margin-top: 12px;
+    font-size: 13px;
+  }
+
+  .sync-fallback summary {
+    color: var(--jade);
+    cursor: pointer;
+  }
+
+  .sync-fallback p {
+    margin: 6px 0 0;
+  }
+
   .toast {
     position: fixed;
     top: 66px;
@@ -1036,8 +1062,8 @@
   </div>
   <div class="status-pills">
     <span class="st-pill space-badge" id="badgeSpace">📍 北平同城</span>
-    <span class="st-pill" id="badgeDate">📅 1933.05.19</span>
-    <span class="st-pill money-badge" id="badgeCash">💰 结余 380 元</span>
+    <span class="st-pill" id="badgeDate">📅 1933.05.18</span>
+    <span class="st-pill money-badge" id="badgeCash">💰 结余 20 元</span>
     <span class="st-pill save-badge" id="badgeSave" onclick="openModal('saveModal')">🗂️ 档号：未绑定</span>
   </div>
 </div>
@@ -1304,7 +1330,7 @@
         </div>
 
         <div class="ink-banner">
-          <span>小家现银总额：<span id="realCashDisplay">380</span> 元</span>
+          <span>小家现银总额：<span id="realCashDisplay">20</span> 元</span>
           <span>本次批条扣减：<span id="batchSpendDisplay">0</span> 元</span>
         </div>
 
@@ -1469,16 +1495,21 @@
 <div class="modal-mask" id="linkModal" onclick="closeBgModal(event, 'linkModal')">
   <div class="modal-card">
     <div class="sec-head">
-      <div class="sec-title">🔗 同步正文状态栏进度</div>
+      <div class="sec-title">🔗 同步正文进度</div>
       <button class="mini-pill-btn" onclick="closeModal('linkModal')">关闭</button>
     </div>
-    <p style="font-size:12.5px;color:var(--ink-muted);margin:0 0 8px;">
-      粘贴从 RUBII 复制的雅玩集链接，或复制整行 <code>Y:</code> 开头的进度。
+    <p class="modal-help">
+      回到你正在玩的 Rubii 对话，单独发送<strong>「打开平甫雅玩集」</strong>。点开最新回复里的<strong>「🎴 打开平甫雅玩集」</strong>链接，网页就会按这段剧情的日期、地点和档号打开。
     </p>
-    <input class="paper-input" id="syncPasteInput" placeholder="粘贴链接或进度参数">
+    <label class="modal-field-label" for="syncPasteInput">网页已经打开？也可以复制聊天里那条链接，再粘贴到这里。</label>
+    <input class="paper-input" id="syncPasteInput" placeholder="粘贴聊天里的雅玩集链接" autocomplete="off">
     <div style="margin-top:10px;">
-      <button class="btn-cinnabar" onclick="applyPastedSync()">确认同步并更新时局</button>
+      <button class="btn-cinnabar" onclick="applyPastedSync()">同步这段剧情</button>
     </div>
+    <details class="sync-fallback">
+      <summary>聊天只显示一行进度码？</summary>
+      <p>如果最新回复里只看到 <code>Y:</code> 开头的一行，把那一整行复制到上面的输入框，也能同步。</p>
+    </details>
   </div>
 </div>
 
@@ -1508,18 +1539,26 @@
 <div class="modal-mask" id="saveModal" onclick="closeBgModal(event, 'saveModal')">
   <div class="modal-card">
     <div class="sec-head">
-      <div class="sec-title">🗂️ 多对话存档隔离</div>
+      <div class="sec-title">🗂️ 网页存档</div>
       <button class="mini-pill-btn" onclick="closeModal('saveModal')">关闭</button>
     </div>
-    <p style="font-size:12.5px;color:var(--ink-muted);margin:0 0 8px;">
-      在这里切换对话存档，也可以备份或恢复。
+    <p class="modal-help">
+      存档保存在当前浏览器。要接着玩某段 Rubii 剧情，点那段对话里的雅玩集链接，网页会按链接里的档号打开存档。
     </p>
+    <label class="modal-field-label" for="saveSelect">切换网页存档</label>
     <select class="paper-select" id="saveSelect" onchange="changeSaveSlot(this.value)" style="margin-bottom:10px;"></select>
+    <p class="modal-help">
+      <strong>新建网页试玩档</strong>会开一个独立的新档，从开局日期、初始家用和空宝匣开始。想把聊天也从头玩，请在 Rubii 另开一段对话。
+    </p>
     <div class="two-btn-row">
-      <button class="btn-ink" onclick="newLocalSave()">🆕 新建独立档</button>
-      <button class="btn-cinnabar" onclick="copySaveBackup()">📤 复制存档备份</button>
+      <button class="btn-ink" onclick="newLocalSave()">🆕 新建网页试玩档</button>
+      <button class="btn-cinnabar" onclick="copySaveBackup()">📤 复制当前网页档备份</button>
     </div>
-    <textarea class="paper-textarea" id="backupPaste" aria-label="存档备份内容" placeholder="粘贴已复制的存档备份"></textarea>
+    <p class="modal-help" style="margin-top:10px;">
+      备份会复制当前网页档的账房、宝匣、往来尺素和草稿。请把整份备份存到自己的备忘录。Rubii 聊天正文仍可在 Rubii 里查看。
+    </p>
+    <label class="modal-field-label" for="backupPaste">换设备或浏览器后，在这里粘贴整份备份</label>
+    <textarea class="paper-textarea" id="backupPaste" placeholder="粘贴已保存的网页档备份"></textarea>
     <button class="mini-pill-btn" onclick="restoreSaveBackup()">从备份恢复</button>
   </div>
 </div>
@@ -2131,7 +2170,7 @@ const PRESS_SAMPLES = {
 };
 
 // ==================== 5. 全局状态与资金/库存闭环持久化 ====================
-const OPENING_DATE = "19330519";
+const OPENING_DATE = "19330518";
 const OPENING_MONTH = OPENING_DATE.slice(0, 6);
 const PAYDAY = "19";
 const OPENING_RESERVE = 20;
@@ -2310,7 +2349,7 @@ function parseLinkParam(str) {
   const ym = date ? date.slice(0, 6) : d.meta.ym;
   const ymd = date?.length === 8 ? date : (!date || (!isNewSave && ym === d.meta.ym) ? d.meta.ymd : "");
   if (!isNewSave && (ym < d.meta.ym || (ymd && d.meta.ymd && ymd < d.meta.ymd))) {
-    syncError = "这条链接的日期早于存档，请打开 RUBII 的最新回合链接";
+    syncError = "这条链接的日期早于存档，请在 Rubii 重新发送「打开平甫雅玩集」";
     return false;
   }
   d.meta = { space, ym, ymd };
@@ -4123,9 +4162,9 @@ function applyPastedSync() {
     renderFridge();
     renderArchiveList();
     restoreDraftFields();
-    showToast("已同步最新正文时空与账目");
+    showToast("已同步剧情进度并打开对应网页存档");
   } else {
-    showToast(syncError || "未识别到有效进度参数，请检查粘贴内容");
+    showToast(syncError || "没有识别到剧情进度，请复制 Rubii 最新回复里的雅玩集链接");
   }
 }
 
@@ -4167,12 +4206,12 @@ function newLocalSave() {
   storeSave(hex, d);
   changeSaveSlot(hex);
   openModal("saveModal");
-  showToast("已新建独立存档：" + hex.slice(-6));
+  showToast("已新建网页试玩档：" + hex.slice(-6));
 }
 
 async function copySaveBackup() {
   const pack = JSON.stringify({ saveId: state.saveId, data: loadSave(state.saveId) });
-  if (await doCopy(pack)) showToast("已复制当前存档完整备份数据");
+  if (await doCopy(pack)) showToast("已复制网页档备份，可以粘贴到自己的备忘录保存");
 }
 
 let tTimer = null;

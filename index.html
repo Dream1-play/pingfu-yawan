@@ -77,19 +77,12 @@
     padding: 12px 14px 8px;
   }
 
-  .header-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-
   .brand {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0 8px;
+    margin-bottom: 8px;
   }
 
   .brand h1 {
@@ -103,24 +96,6 @@
   .brand span {
     font-size: 12px;
     color: var(--ink-muted);
-  }
-
-  .sync-pill-btn {
-    background: var(--bg-card);
-    border: 1px solid var(--border-strong);
-    color: var(--cinnabar);
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 12.5px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
-    min-height: 36px;
-    white-space: nowrap;
-    box-shadow: 0 2px 6px rgba(44, 35, 30, 0.05);
   }
 
   .status-pills {
@@ -161,6 +136,8 @@
     border-color: rgba(168, 123, 67, 0.38);
     color: #825b2b;
     font-weight: 600;
+    font-family: inherit;
+    line-height: inherit;
     cursor: pointer;
   }
 
@@ -787,20 +764,6 @@
     font-weight: 600;
   }
 
-  .sync-fallback {
-    margin-top: 12px;
-    font-size: 13px;
-  }
-
-  .sync-fallback summary {
-    color: var(--jade);
-    cursor: pointer;
-  }
-
-  .sync-fallback p {
-    margin: 6px 0 0;
-  }
-
   .toast {
     position: fixed;
     top: 66px;
@@ -1051,20 +1014,17 @@
 
 <div class="toast" id="toast">已复制到剪贴板</div>
 
-<!-- 顶部档案与正文同步状态栏（严格随正文推进，不提供手动改时空） -->
+<!-- 顶部显示当前网页存档的剧情时间和地点 -->
 <div class="top-bar">
-  <div class="header-row">
-    <div class="brand">
-      <h1 class="serif">平甫雅玩集</h1>
-      <span>民国随身风物匣</span>
-    </div>
-    <button class="sync-pill-btn" onclick="openModal('linkModal')">🔗 同步正文进度</button>
+  <div class="brand">
+    <h1 class="serif">平甫雅玩集</h1>
+    <span>民国随身风物匣</span>
   </div>
   <div class="status-pills">
     <span class="st-pill space-badge" id="badgeSpace">📍 北平同城</span>
     <span class="st-pill" id="badgeDate">📅 1933.05.18</span>
     <span class="st-pill money-badge" id="badgeCash">💰 结余 20 元</span>
-    <span class="st-pill save-badge" id="badgeSave" onclick="openModal('saveModal')">🗂️ 档号：未绑定</span>
+    <button type="button" class="st-pill save-badge" id="badgeSave" onclick="openModal('saveModal')">🗂️ 档号：未绑定</button>
   </div>
 </div>
 
@@ -1491,29 +1451,7 @@
   </div>
 </div>
 
-<!-- 弹窗 1：粘贴同步链接/口令 -->
-<div class="modal-mask" id="linkModal" onclick="closeBgModal(event, 'linkModal')">
-  <div class="modal-card">
-    <div class="sec-head">
-      <div class="sec-title">🔗 同步正文进度</div>
-      <button class="mini-pill-btn" onclick="closeModal('linkModal')">关闭</button>
-    </div>
-    <p class="modal-help">
-      回到你正在玩的 Rubii 对话，单独发送<strong>「打开平甫雅玩集」</strong>。点开最新回复里的<strong>「🎴 打开平甫雅玩集」</strong>链接，网页就会按这段剧情的日期、地点和档号打开。
-    </p>
-    <label class="modal-field-label" for="syncPasteInput">网页已经打开？也可以复制聊天里那条链接，再粘贴到这里。</label>
-    <input class="paper-input" id="syncPasteInput" placeholder="粘贴聊天里的雅玩集链接" autocomplete="off">
-    <div style="margin-top:10px;">
-      <button class="btn-cinnabar" onclick="applyPastedSync()">同步这段剧情</button>
-    </div>
-    <details class="sync-fallback">
-      <summary>聊天只显示一行进度码？</summary>
-      <p>如果最新回复里只看到 <code>Y:</code> 开头的一行，把那一整行复制到上面的输入框，也能同步。</p>
-    </details>
-  </div>
-</div>
-
-<!-- 弹窗 2：手动记一笔收支 -->
+<!-- 手动记一笔收支 -->
 <div class="modal-mask" id="cashLogModal" onclick="closeBgModal(event, 'cashLogModal')">
   <div class="modal-card">
     <div class="sec-head">
@@ -1535,7 +1473,7 @@
   </div>
 </div>
 
-<!-- 弹窗 3：多对话独立存档切换 -->
+<!-- 网页存档管理 -->
 <div class="modal-mask" id="saveModal" onclick="closeBgModal(event, 'saveModal')">
   <div class="modal-card">
     <div class="sec-head">
@@ -1543,7 +1481,7 @@
       <button class="mini-pill-btn" onclick="closeModal('saveModal')">关闭</button>
     </div>
     <p class="modal-help">
-      存档保存在当前浏览器。要接着玩某段 Rubii 剧情，点那段对话里的雅玩集链接，网页会按链接里的档号打开存档。
+      存档保存在当前浏览器。要接着玩某段剧情，回 Rubii 点那段聊天里最新的<strong>「🎴 打开平甫雅玩集」</strong>，网页就会读取日期、地点和档号。最近的回复里没有链接时，可以单独发送<strong>「打开平甫雅玩集」</strong>。
     </p>
     <label class="modal-field-label" for="saveSelect">切换网页存档</label>
     <select class="paper-select" id="saveSelect" onchange="changeSaveSlot(this.value)" style="margin-bottom:10px;"></select>
@@ -2332,11 +2270,8 @@ function getRecordMonth(record) {
   return dateMonth(record.ym || record.date);
 }
 
-// 解析同步参数（支持自动检测跨月发薪！）
-let syncError = "";
-
+// 根据 Rubii 入口链接打开对应网页存档。
 function parseLinkParam(str) {
-  syncError = "";
   if (!str) return false;
   const m = str.match(/(?:^|[^\w-])(local|abroad|domestic|overseas|wartime)-(\d{6}(?:\d{2})?)-([0-9a-fA-F]{12})(?![\w-])/)
     || str.match(/(?:^|[^\w-])(local|abroad|domestic|overseas|wartime)-\d+-\d+-[a-zA-Z]+(?:-(\d{6}(?:\d{2})?))?(?:-([0-9a-fA-F]{12}))?(?![\w-])/);
@@ -2349,8 +2284,8 @@ function parseLinkParam(str) {
   const ym = date ? date.slice(0, 6) : d.meta.ym;
   const ymd = date?.length === 8 ? date : (!date || (!isNewSave && ym === d.meta.ym) ? d.meta.ymd : "");
   if (!isNewSave && (ym < d.meta.ym || (ymd && d.meta.ymd && ymd < d.meta.ymd))) {
-    syncError = "这条链接的日期早于存档，请在 Rubii 重新发送「打开平甫雅玩集」";
-    return false;
+    readSaveContext(saveId);
+    return true;
   }
   d.meta = { space, ym, ymd };
   if (isNewSave) {
@@ -4152,21 +4087,6 @@ function openModal(id) {
 
 function closeModal(id) { document.getElementById(id).classList.remove("show"); }
 function closeBgModal(e, id) { if (e.target.id === id) closeModal(id); }
-
-function applyPastedSync() {
-  const val = document.getElementById("syncPasteInput").value.trim();
-  if (parseLinkParam(val)) {
-    closeModal("linkModal");
-    document.getElementById("syncPasteInput").value = "";
-    refreshSpaceContext();
-    renderFridge();
-    renderArchiveList();
-    restoreDraftFields();
-    showToast("已同步剧情进度并打开对应网页存档");
-  } else {
-    showToast(syncError || "没有识别到剧情进度，请复制 Rubii 最新回复里的雅玩集链接");
-  }
-}
 
 function readSaveContext(hex) {
   if (state.saveId !== hex) {

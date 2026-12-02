@@ -1442,6 +1442,20 @@
           <span>本次批条扣减：<span id="batchSpendDisplay">0</span> 元</span>
         </div>
 
+        <div id="householdSummary" class="life-panel">
+          <strong id="householdTitle">本月家用</strong>
+          <p id="householdNote"></p>
+          <details id="householdAdjustment" hidden>
+            <summary>本月实领有变</summary>
+            <form onsubmit="saveHouseholdActual(event)">
+              <label for="householdActual">本月许季衡实际领到的薪俸或津贴（<span id="householdCurrency">元</span>）</label>
+              <input class="paper-select" id="householdActual" type="number" min="0" max="10000000" step="0.01" required>
+              <p class="sec-meta">缺发可以填 0。账房会按新金额补差或冲减。</p>
+              <button class="mini-pill-btn" type="submit">按实领金额更正</button>
+            </form>
+          </details>
+        </div>
+
         <div class="slider-wrap">
           <div class="slider-head">
             <span>1. 本次给许季衡留的零用（可选）：</span>
@@ -2276,7 +2290,6 @@ const OPENING_DATE = "19330518";
 const OPENING_MONTH = OPENING_DATE.slice(0, 6);
 const PAYDAY = "19";
 const OPENING_RESERVE = 20;
-const SCENE_MONTHLY_PAY = { local: 360, overseas: 180, abroad: 300, domestic: 270, wartime: 267 };
 const SAVE_CATEGORIES = ["wardrobe", "token", "letter", "ledger", "press", "event"];
 const PANTRY = ["常备：上好大米与白面", "常备：葱姜蒜与陈年老醋"];
 
@@ -2380,6 +2393,7 @@ function normalizeSave(save) {
   save.drafts = save.drafts && typeof save.drafts === "object" ? save.drafts : {};
   save.parcels = Array.isArray(save.parcels) ? save.parcels.filter(validParcelRecord) : [];
   normalizeLife(save);
+  normalizeHousehold(save);
   return save;
 }
 
@@ -2430,10 +2444,6 @@ function isApart() {
   return state.space === "overseas" || state.space === "domestic";
 }
 
-function monthlyPay(space) {
-  return SCENE_MONTHLY_PAY[space];
-}
-
 function dateMonth(label) {
   if (label === "开局") return OPENING_MONTH;
   const match = String(label || "").match(/(?:^|[^\d])(\d{4})(?:(\d{2})(?:\d{2})?(?!\d)|[.\-/年]\s*(\d{1,2})(?!\d))/);
@@ -2447,7 +2457,7 @@ function getRecordMonth(record) {
 }
 
 // 根据 Rubii 入口链接打开对应网页存档。
-function parseLinkParam(str, fromGift = false) {
+function parseLinkParam(str, fromGift = false, book = "") {
   if (!str) return false;
   const m = str.match(/(?:^|[^\w-])(local|abroad|domestic|overseas|wartime)-(\d{6}(?:\d{2})?)-([0-9a-fA-F]{12})(?![\w-])/)
     || str.match(/(?:^|[^\w-])(local|abroad|domestic|overseas|wartime)-\d+-\d+-[a-zA-Z]+(?:-(\d{6}(?:\d{2})?))?(?:-([0-9a-fA-F]{12}))?(?![\w-])/);
@@ -2463,40 +2473,20 @@ function parseLinkParam(str, fromGift = false) {
     readSaveContext(saveId);
     return true;
   }
+  captureHouseholdContext(d, { space, ym, ymd }, isNewSave, date?.length === 8, hex ? book : "");
   d.meta = { space, ym, ymd };
   if (isNewSave) {
-    d.salaryStartYM = ym < OPENING_MONTH ? OPENING_MONTH : ym;
     d.cashLogs[0] = { id: newRecordId(), ym, date: formatStoryDate(d.meta), note: "开局家用现银", delta: OPENING_RESERVE };
   }
   return finishSync(saveId, d);
 }
 
 function finishSync(saveId, d) {
-  postDueSalary(d);
+  postDueHousehold(d);
   state.lifeNewEditions = settleLifePress(d);
   storeSave(saveId, d);
   readSaveContext(saveId);
   return true;
-}
-
-function postDueSalary(save) {
-  const { space, ym, ymd } = save.meta;
-  const current = ymToMonths(ym);
-  const due = current - (ymd && ymd.slice(6) >= PAYDAY ? 0 : 1);
-  const first = Math.max(ymToMonths(OPENING_MONTH), ymToMonths(save.salaryStartYM || OPENING_MONTH), (ymToMonths(save.lastSalaryYM) || 0) + 1);
-  const amount = monthlyPay(space);
-  const logs = [];
-  for (let month = first; month <= due; month++) {
-    const dueMonth = monthFromIndex(month);
-    logs.push({ id: newRecordId(), ym: dueMonth, date: formatYM(dueMonth) + "." + PAYDAY, note: `【每月家用】${SPACE_INFO[space].name}${space === "overseas" ? "汇款" : "薪俸"}`, delta: amount });
-    save.lastSalaryYM = dueMonth;
-  }
-  const total = amount * logs.length;
-  if (total) {
-    save.cash = roundMoney(save.cash + total);
-    save.cashLogs = logs.reverse().concat(save.cashLogs);
-  }
-  return total;
 }
 
 function applyCashChange(d, delta, note, date) {
@@ -2524,6 +2514,7 @@ function updateCashDisplays() {
     ledger.value = ledger.value.replace(/批后现银结余：-?[\d.]+ 元/, `批后现银结余：${roundMoney(d.cash - cost)} 元`);
   }
   renderCashFlows();
+  renderHousehold(d);
 }
 
 function initAll() {
@@ -2531,13 +2522,13 @@ function initAll() {
   const sparam = params.get("s");
   const giftCode = params.get("gift");
   let ok = false;
-  if (sparam) ok = parseLinkParam(sparam, Boolean(giftCode));
+  if (sparam) ok = parseLinkParam(sparam, Boolean(giftCode), params.get("book"));
   if (!ok) {
     const list = getSaveList();
     const active = localStorage.getItem(ACTIVE_SAVE_KEY);
     const id = active === "" || list.includes(active) ? active : (list[0] || "");
     const d = loadSave(id);
-    postDueSalary(d);
+    postDueHousehold(d);
     state.lifeNewEditions = settleLifePress(d);
     storeSave(id, d);
     readSaveContext(id);
@@ -3958,7 +3949,7 @@ function runImportSync() {
   const keys = importedCashKeys(d);
   const removed = new Set(d.removedRecordKeys || []);
   const retry = [];
-  let added = 0, duplicatePayments = 0, skippedRemoved = 0;
+  let added = 0, duplicatePayments = 0, skippedRemoved = 0, fixedHousehold = 0;
   const startingCash = d.cash;
   for (const line of raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean)) {
     if (line.startsWith("【雅玩同步档案")) continue;
@@ -3972,6 +3963,7 @@ function runImportSync() {
     const desc = parts.length >= 3 ? parts.slice(2).join("｜") : (parts[1] || body);
     const explicitCategory = Object.prototype.hasOwnProperty.call(ARCHIVE_TAGS, tag) ? ARCHIVE_TAGS[tag] : "";
     const cat = explicitCategory || inferArchiveCategory(tag, title + desc);
+    if (explicitCategory === "ledger" && isFixedHouseholdRecord(title)) { fixedHousehold++; continue; }
     if (removed.has(archiveFingerprint(cat, date, title, desc))) { skippedRemoved++; continue; }
 
     const moneyPattern = explicitCategory ? (explicitCategory === "ledger" ? IMPORTED_MONEY : null) : LEGACY_IMPORTED_MONEY;
@@ -4015,7 +4007,8 @@ function runImportSync() {
   const duplicateTip = duplicatePayments ? `，已跳过 ${duplicatePayments} 条重复账目` : "";
   const pending = retry.length ? `，${retry.length} 笔金额无效或余额不足，留在输入框待处理` : "";
   const deleted = skippedRemoved ? `，跳过 ${skippedRemoved} 条已删除记录` : "";
-  showToast(`已收录 ${added} 项记录${moneyTip}${duplicateTip}${deleted}${pending}`, added > 0 ? "archive" : null);
+  const householdTip = fixedHousehold ? `，已略过 ${fixedHousehold} 笔由网页自动结算的家用或汇款` : "";
+  showToast(`已收录 ${added} 项记录${moneyTip}${duplicateTip}${deleted}${householdTip}${pending}`, added > 0 ? "archive" : null);
   renderArchiveList();
 }
 
@@ -4484,7 +4477,9 @@ function readSaveContext(hex) {
 
 function changeSaveSlot(hex) {
   const target = loadSave(hex);
-  if (settleLifePress(target)) storeSave(hex, target);
+  postDueHousehold(target);
+  settleLifePress(target);
+  storeSave(hex, target);
   readSaveContext(hex);
   refreshSpaceContext();
   renderFridge();
@@ -4499,7 +4494,6 @@ function newLocalSave() {
     hex = Array.from(crypto.getRandomValues(new Uint8Array(6)), byte => byte.toString(16).padStart(2, "0")).join("");
   } while (localStorage.getItem(SAVE_PREFIX + hex) !== null);
   const d = loadSave(hex);
-  postDueSalary(d);
   storeSave(hex, d);
   changeSaveSlot(hex);
   openModal("saveModal");
@@ -5496,6 +5490,190 @@ function renderLife(save) {
   renderLifePress(save);
   renderLifePawn(save);
   renderLifeTreasure(save);
+}
+
+const HOUSEHOLD_BY_SPACE = {
+  local: { ordinary: 60, delay: 0, currency: "元" },
+  overseas: { ordinary: 15, delay: 21, currency: "美元" },
+  abroad: { ordinary: 20, delay: 0, currency: "美元" },
+  domestic: { ordinary: 35, delay: 7, currency: "元法币" },
+  wartime: { ordinary: 50, delay: 0, currency: "元法币" }
+};
+
+function isHouseholdDay(value) {
+  return typeof value === "string" && /^\d{8}$/.test(value) && value >= OPENING_DATE && validStoryDate(value);
+}
+
+function normalizeHousehold(save) {
+  const data = save.household || {};
+  const validRoutes = Array.isArray(data.routes) ? data.routes.filter(item => item && isHouseholdDay(item.day) && Object.hasOwn(HOUSEHOLD_BY_SPACE, item.space)) : [];
+  const rawCycles = data.cycles && typeof data.cycles === "object" && !Array.isArray(data.cycles) ? data.cycles : {};
+  const cycles = Object.fromEntries(Object.entries(rawCycles).filter(([month, cycle]) =>
+    ymToMonths(month) !== null && cycle && Object.hasOwn(HOUSEHOLD_BY_SPACE, cycle.space) && Number.isFinite(cycle.credited) && cycle.credited >= 0
+  ));
+  save.household = {
+    start: ymToMonths(data.start) !== null ? data.start : "",
+    book: isHouseholdDay(data.book) ? data.book : "",
+    legacyThrough: ymToMonths(data.legacyThrough) !== null ? data.legacyThrough : (ymToMonths(save.lastSalaryYM) !== null ? save.lastSalaryYM : ""),
+    routes: validRoutes.sort((a, b) => a.day.localeCompare(b.day)),
+    cycles
+  };
+}
+
+function householdDateAt(meta) {
+  return meta.ymd || lifeAddDays(meta.ym + "01", -1);
+}
+
+function startHousehold(save, meta) {
+  const firstMonth = meta.ym >= OPENING_MONTH ? meta.ym : OPENING_MONTH;
+  const data = save.household;
+  data.start = firstMonth;
+  data.routes = [{ day: firstMonth === OPENING_MONTH ? OPENING_DATE : firstMonth + "01", space: meta.space }];
+}
+
+function captureHouseholdContext(save, next, isNew, hasDay, book) {
+  const data = save.household;
+  if (!data.start) startHousehold(save, isNew ? next : save.meta);
+  const latest = data.routes.at(-1);
+  if (hasDay && isHouseholdDay(next.ymd) && latest?.space !== next.space && (!latest || next.ymd >= latest.day)) {
+    if (latest?.day === next.ymd) data.routes.pop();
+    data.routes.push({ day: next.ymd, space: next.space });
+  }
+  const knownBy = hasDay ? next.ymd : householdDateAt({ ...next, ymd: "" });
+  if (data.book || !isHouseholdDay(book) || book > knownBy) return;
+  data.book = book;
+  for (const [month, cycle] of Object.entries(data.cycles)) {
+    if (month === next.ym || !cycle.credited) cycle.book = book;
+  }
+}
+
+function householdCycle(save, month) {
+  const data = save.household;
+  const previous = data.cycles[month];
+  if (previous?.scheduled) return previous;
+  const day = month + PAYDAY;
+  const space = data.routes.findLast(item => item.day <= day)?.space;
+  if (!space) return null;
+  if (previous?.space === space) return previous;
+  return { space, book: data.book, credited: 0 };
+}
+
+function householdIncome(space, month) {
+  if (HOUSEHOLD_BY_SPACE[space].currency === "美元") return 100;
+  if (space === "domestic" || space === "wartime") return month < "194001" ? 267 : 360;
+  return 360;
+}
+
+function householdYuan(value, space, month) {
+  if (HOUSEHOLD_BY_SPACE[space].currency !== "美元") return roundMoney(value);
+  const year = Math.max(1933, Math.min(1940, Number(month.slice(0, 4))));
+  return roundMoney(value * 100 / USD_CENTS_PER_YUAN[year]);
+}
+
+function householdSchedule(month, cycle) {
+  const { space, book } = cycle;
+  const rule = HOUSEHOLD_BY_SPACE[space];
+  const payday = month + PAYDAY;
+  const received = cycle.received ?? householdIncome(space, month);
+  const available = rule.currency === "美元" ? Math.min(30, Math.max(0, received - 70)) : received;
+  const ordinary = householdYuan(Math.min(rule.ordinary, available), space, month);
+  const combined = householdYuan(space === "domestic" ? available * 2 / 3 : available, space, month);
+  const shared = Boolean(book && book <= payday);
+  const homeLabel = rule.delay ? "家用汇款" : "本月家用";
+  const sharedLabel = rule.delay ? "交账汇款" : "本月交账";
+  const payments = [{ day: lifeAddDays(payday, rule.delay), total: shared ? combined : ordinary, label: shared ? sharedLabel : homeLabel }];
+  if (!shared && book?.startsWith(month) && combined > ordinary) {
+    payments.push({ day: lifeAddDays(book, rule.delay), total: combined, label: rule.delay ? "交账汇款补差" : "交账补差" });
+  }
+  return payments;
+}
+
+function postHouseholdDelta(save, cycle, month, amount, day, label) {
+  applyCashChange(save, amount, `【${label}】${formatYM(month)} · ${SPACE_INFO[cycle.space].name}`, lifeDate(day));
+  save.cashLogs[0].householdMonth = month;
+  cycle.credited = roundMoney(cycle.credited + amount);
+}
+
+function postDueHousehold(save, correctionMonth = "") {
+  if (!save.household.start) startHousehold(save, save.meta);
+  const data = save.household;
+  const through = householdDateAt(save.meta);
+  const first = Math.max(ymToMonths(data.start), (ymToMonths(data.legacyThrough) || 0) + 1);
+  const last = ymToMonths(through.slice(0, 6));
+  for (let index = first; index <= last; index++) {
+    const month = monthFromIndex(index);
+    if (month + PAYDAY > through) break;
+    const cycle = householdCycle(save, month);
+    if (!cycle) continue;
+    cycle.scheduled = true;
+    data.cycles[month] = cycle;
+    const due = householdSchedule(month, cycle).filter(payment => payment.day <= through);
+    if (!due.length) continue;
+    for (const transfer of due) {
+      const delta = roundMoney(transfer.total - cycle.credited);
+      if (delta > 0) {
+        const label = month === correctionMonth && cycle.credited ? "实领补差" : transfer.label;
+        postHouseholdDelta(save, cycle, month, delta, month === correctionMonth ? through : transfer.day, label);
+      }
+    }
+    const reduction = roundMoney(due.at(-1).total - cycle.credited);
+    if (month === correctionMonth && reduction < 0) postHouseholdDelta(save, cycle, month, reduction, through, "实领冲减");
+  }
+}
+
+function isFixedHouseholdRecord(title) {
+  return /^(?:(?:本月|每月|固定|月度|(?:\d{1,2}|[一二三四五六七八九十]{1,3})月)(?:家用|汇款|薪俸|交账)|家用汇款|薪俸交账|交账汇款|交账补差|交账汇款补差)$/.test(title.replace(/[【】]/g, "").replace(/\s/g, ""));
+}
+
+function renderHousehold(save) {
+  const data = save.household;
+  const { ym, ymd } = save.meta;
+  const through = householdDateAt(save.meta);
+  const note = document.getElementById("householdNote");
+  const editor = document.getElementById("householdAdjustment");
+  const title = document.getElementById("householdTitle");
+  title.textContent = data.book ? `账本由你管 · ${lifeDate(data.book)} 起` : "各自管账";
+  const cycle = householdCycle(save, ym);
+  const legacy = data.legacyThrough && ym <= data.legacyThrough;
+  editor.hidden = legacy || !ymd || !cycle;
+  if (legacy || !cycle) {
+    note.textContent = legacy ? "本月沿用原账。下一期按最新剧情结算。" : "打开 Rubii 最新的雅玩集链接，账房会按剧情日期结算。";
+    return;
+  }
+  const payments = householdSchedule(ym, cycle);
+  const pending = payments.find(entry => entry.day > through);
+  const pastPending = Object.entries(data.cycles).filter(([month]) => month < ym).flatMap(([month, previous]) => householdSchedule(month, previous))
+    .filter(entry => entry.day > through).sort((a, b) => a.day.localeCompare(b.day))[0];
+  const next = [pending, pastPending].filter(Boolean).sort((a, b) => a.day.localeCompare(b.day))[0];
+  note.textContent = `本月已入账 ${cycle.credited} 元。${next ? `下一笔${next.label}预计 ${lifeDate(next.day)} 入账。` : "已按本月的安排结算。"}`;
+  document.getElementById("householdCurrency").textContent = HOUSEHOLD_BY_SPACE[cycle.space].currency;
+  const input = document.getElementById("householdActual");
+  const editKey = `${state.saveId}:${ym}:${cycle.space}:${cycle.received ?? "default"}`;
+  if (input.dataset.editKey !== editKey) {
+    input.dataset.editKey = editKey;
+    input.value = cycle.received ?? householdIncome(cycle.space, ym);
+  }
+}
+
+function saveHouseholdActual(event) {
+  event.preventDefault();
+  const save = loadSave(state.saveId);
+  const month = save.meta.ym;
+  const cycle = householdCycle(save, month);
+  if (!save.meta.ymd || !cycle || (save.household.legacyThrough && month <= save.household.legacyThrough)) return;
+  const input = document.getElementById("householdActual");
+  if (!input.reportValidity()) return;
+  const received = input.valueAsNumber;
+  if (!Number.isFinite(received) || received < 0 || received > 10000000) return;
+  cycle.received = roundMoney(received);
+  save.household.cycles[month] = cycle;
+  postDueHousehold(save, month);
+  if (save.cash < 0) { showToast("现银不足以冲减这笔差额，本月实领未更改"); return; }
+  storeSave(state.saveId, save);
+  document.getElementById("householdAdjustment").open = false;
+  updateCashDisplays();
+  renderArchiveList();
+  showToast("已按本月实领更新账房", "ledger");
 }
 
 window.addEventListener("DOMContentLoaded", () => {

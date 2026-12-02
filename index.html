@@ -1497,7 +1497,6 @@
 
         <div id="householdSummary" class="life-panel">
           <strong id="householdTitle">本月家用</strong>
-          <p id="householdNote"></p>
           <details id="householdAdjustment" hidden>
             <summary>本月实领有变</summary>
             <form onsubmit="saveHouseholdActual(event)">
@@ -3599,6 +3598,7 @@ function recordsForView(save, view) {
 }
 
 function deleteRecordButton(kind, id) {
+  if (kind === "press") return "";
   return `<button type="button" class="mini-pill-btn record-remove" data-delete-kind="${kind}" data-delete-id="${escapeHTML(id)}" onclick="deleteStoredRecords(this)">删除</button>`;
 }
 
@@ -3655,6 +3655,7 @@ function renderRecordCollection(wrap, save, view, allowInteraction = false) {
   wrap.dataset.archiveContext = context;
   wrap.dataset.recordView = view;
   const records = recordsForView(save, view);
+  const canDelete = view !== "press";
   if (!records.length) {
     wrap.innerHTML = '<p class="sec-meta">暂无已保存的记录</p>';
     return;
@@ -3685,7 +3686,7 @@ function renderRecordCollection(wrap, save, view, allowInteraction = false) {
         <summary>${label}<span class="month-meta">${current ? "本月 · " : ""}${rows.length} 条</span></summary>
         ${rows.map(row => renderRecordRow(row, allowInteraction)).join("")}
       </details>
-      ${renderArchivePeriodMenu(periodLabel, "month", month, month ? "删除整月" : "删除这组未标注记录")}
+      ${canDelete ? renderArchivePeriodMenu(periodLabel, "month", month, month ? "删除整月" : "删除这组未标注记录") : ""}
     </div>`;
   };
 
@@ -3698,7 +3699,7 @@ function renderRecordCollection(wrap, save, view, allowInteraction = false) {
         <summary>${year} 年<span class="month-meta">${year === currentYear ? "本年 · " : ""}${yearMonths.length} 个月 · ${count} 条</span></summary>
         ${yearMonths.map(month => renderMonth(month, month === defaultMonth)).join("")}
       </details>
-      ${renderArchivePeriodMenu(` ${year} 年`, "year", year, "删除整年")}
+      ${canDelete ? renderArchivePeriodMenu(` ${year} 年`, "year", year, "删除整年") : ""}
     </div>`;
   }).join("");
   wrap.innerHTML = dated + (months.has("") ? renderMonth("", years.size === 0) : "");
@@ -3711,6 +3712,7 @@ function deleteStoredRecords(button) {
   const { deleteYear: year, deleteMonth: month, deleteKind: kind, deleteId: id } = button.dataset;
   const saveId = state.saveId;
   const rows = recordsForView(loadSave(saveId), view).filter(row => {
+    if (row.kind === "press") return false;
     if (year !== undefined) return row.month.slice(0, 4) === year;
     if (month !== undefined) return row.month === month;
     return row.kind === kind && row.record.id === id;
@@ -5439,7 +5441,7 @@ function claimLifeGift(id) {
   storeSave(state.saveId, save);
   renderArchiveList();
   showToast(gift.apart ? "托寄消息已存入尺素匣" : "小物件已收入宝匣", "archive");
-  void copyStoryReceipt(`【${gift.name}小发现】\n${text}`, "已收下并复制回执");
+  void copyStoryReceipt(`【节礼留底｜${gift.id}｜${date}】\n${gift.name}小发现\n${text}`, "已收下并复制回执");
 }
 function openLifeSection(name) {
   if (name === "press") {
@@ -5802,24 +5804,13 @@ function isFixedHouseholdRecord(title) {
 function renderHousehold(save) {
   const data = save.household;
   const { ym, ymd } = save.meta;
-  const through = householdDateAt(save.meta);
-  const note = document.getElementById("householdNote");
   const editor = document.getElementById("householdAdjustment");
   const title = document.getElementById("householdTitle");
   title.textContent = data.book ? `账本由你管 · ${lifeDate(data.book)} 起` : "各自管账";
   const cycle = householdCycle(save, ym);
   const legacy = data.legacyThrough && ym <= data.legacyThrough;
   editor.hidden = legacy || !ymd || !cycle;
-  if (legacy || !cycle) {
-    note.textContent = legacy ? "本月沿用原账。下一期按最新剧情结算。" : "打开 Rubii 最新的雅玩集链接，账房会按剧情日期结算。";
-    return;
-  }
-  const payments = householdSchedule(ym, cycle);
-  const pending = payments.find(entry => entry.day > through);
-  const pastPending = Object.entries(data.cycles).filter(([month]) => month < ym).flatMap(([month, previous]) => householdSchedule(month, previous))
-    .filter(entry => entry.day > through).sort((a, b) => a.day.localeCompare(b.day))[0];
-  const next = [pending, pastPending].filter(Boolean).sort((a, b) => a.day.localeCompare(b.day))[0];
-  note.textContent = `本月已入账 ${cycle.credited} 元。${next ? `下一笔${next.label}预计 ${lifeDate(next.day)} 入账。` : "已按本月的安排结算。"}`;
+  if (editor.hidden) return;
   document.getElementById("householdCurrency").textContent = HOUSEHOLD_BY_SPACE[cycle.space].currency;
   const input = document.getElementById("householdActual");
   const editKey = `${state.saveId}:${ym}:${cycle.space}:${cycle.received ?? "default"}`;

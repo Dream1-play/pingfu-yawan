@@ -934,6 +934,18 @@
     touch-action: manipulation;
   }
 
+  .life-panel { margin: 12px 0; padding: 10px 12px; background: var(--bg-subcard); border: 1px solid var(--border-line); border-radius: var(--radius-md); }
+  .life-panel > summary { color: var(--ink-dark); cursor: pointer; font-weight: 700; padding: 7px 0; }
+  .life-panel p { margin: 6px 0; }
+  .life-tools { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:7px 0; }
+  .life-tools > button { min-height:38px; }
+  .life-state { margin: 8px auto 0; max-width:640px; color:var(--ink-muted); font-size:12px; overflow-wrap:anywhere; }
+  .life-paper { padding:12px; margin:8px 0; border:1px solid var(--border-line); background:var(--bg-card); overflow-wrap:anywhere; }
+  .life-paper > div { white-space:pre-wrap; }
+  .life-label { color:var(--jade); font-size:11px; margin-left:4px; }
+  .life-scratch { position:relative; height:94px; border:1px solid var(--border-line); border-radius:7px; overflow:hidden; margin-top:8px; display:grid; place-items:center; }
+  .life-scratch canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; }
+
   .inline-field {
     display: flex;
     flex-wrap: wrap;
@@ -975,7 +987,7 @@
     height: var(--xu-height);
     pointer-events: none;
   }
-  
+
   .xu-companion[hidden], .xu-menu[hidden], .xu-bubble[hidden], .xu-show[hidden] { display: none; }
 
   .xu-avatar {
@@ -1128,6 +1140,8 @@
     <span class="st-pill money-badge" id="badgeCash">💰 结余 20 元</span>
     <button type="button" class="st-pill save-badge" id="badgeSave" onclick="openModal('saveModal')">🗂️ 档号：未绑定</button>
   </div>
+  <p class="life-state" id="lifeStatus" hidden></p>
+  <section id="lifeGiftArrival" class="life-panel" aria-label="今日惊喜" aria-live="polite" hidden></section>
 </div>
 
 <div class="main-wrap">
@@ -1141,6 +1155,7 @@
 
   <!-- ==================== 1. 书斋摇签（双层词根动作引擎 + 红烛微醺亲密起手） ==================== -->
   <div id="tab-yaqian" class="tab-panel active">
+    <div id="lifeDeskGift" class="life-panel" hidden></div>
     <div class="paper-card">
       <div class="sec-head">
         <div class="sec-title">红烛书斋 · 摇签与拾景</div>
@@ -1194,6 +1209,10 @@
         选一处去处。带 💰 的是商铺，买下的物品会收入宝匣。
       </div>
       <div class="chip-row" id="placeSelectorRow"></div>
+      <div id="lifeLowCash" class="life-panel" hidden>
+        <p>现银不够这笔开销。可以先去交稿，也可以从手头的东西里挑。</p>
+        <div class="life-tools"><button type="button" class="mini-pill-btn" onclick="openLifeSection('press')">去写稿</button><button type="button" class="mini-pill-btn" onclick="openLifeSection('cook')">看看手头食材</button></div>
+      </div>
 
       <!-- 散心类地点：4槽位动态行程 -->
       <div id="tripExploreBox">
@@ -1243,6 +1262,17 @@
       </div>
     </div>
 
+    <div id="lifeLocalExtras">
+      <details class="life-panel" id="lifePawn"><summary id="lifePawnTitle">典当周转</summary><div id="lifePawnBody"></div></details>
+      <details class="life-panel" id="lifeTreasure" hidden><summary>琉璃厂 · 淘书与印石</summary>
+        <p class="sec-meta">挑一件 1.50 元，或是一册带批注的旧书，或是一方可拿去治印的毛料。</p>
+        <button type="button" class="mini-pill-btn" id="lifeTreasureBuy" onclick="buyLifeTreasure()">确认挑一件 · 1.50 元</button>
+        <div id="lifeTreasureReveal" hidden>
+          <div class="life-scratch"><span id="lifeTreasureUnder"></span><canvas id="lifeTreasureCanvas" width="320" height="94" aria-label="擦开旧纸封面"></canvas></div>
+          <button type="button" class="mini-pill-btn" onclick="claimLifeTreasure()">揭开封面，收入宝匣</button>
+        </div>
+      </details>
+    </div>
     <!-- 古刹求签 -->
     <div id="manyou-oracle" class="paper-card" style="display:none;">
       <div class="sec-head">
@@ -1261,6 +1291,7 @@
       </div>
 
       <div class="oracle-card" id="oracleDisplayCard"></div>
+      <div class="life-tools" id="lifeOracleActions" hidden></div>
 
       <div class="dashed-box" id="oracleBox">
         <div class="dashed-hint">
@@ -1298,6 +1329,7 @@
       <div class="slot-list" id="mailSlotList"></div>
 
       <textarea class="paper-textarea" id="mailInput" placeholder="在此输入你想写进信里的正文（留空可用上方选好的句子）……" oninput="updateMailPreview()"></textarea>
+      <label id="lifeMailSealLabel" hidden>钤印落款<select class="paper-select" id="lifeMailSeal" onchange="changeLifeSeal('mail')"></select></label>
       <label>实付邮电费（元）<input class="paper-input" type="number" id="mailFeeAmt" min="0" step="0.01" placeholder="亲递、未支付或已记账时留空"></label>
 
       <div class="ink-banner">
@@ -1341,6 +1373,7 @@
       </div>
 
       <div class="shop-grid" id="fridgeGrid"></div>
+      <div id="lifeFreshTable" class="life-panel" hidden></div>
 
       <div class="dashed-box" id="cookBox">
         <div class="dashed-hint">
@@ -1403,6 +1436,7 @@
           </div>
         </div>
 
+        <div id="lifeLedgerGift" class="life-panel" hidden></div>
         <div class="ink-banner">
           <span>小家现银总额：<span id="realCashDisplay">20</span> 元</span>
           <span>本次批条扣减：<span id="batchSpendDisplay">0</span> 元</span>
@@ -1516,6 +1550,7 @@
         <button class="mini-pill-btn" onclick="rollPressSnippet()">✨ 替我拟一段稿子</button>
       </div>
       <textarea class="paper-textarea" id="pressBody" placeholder="写下你想投稿的段落或诗句……" oninput="updatePressPreview()"></textarea>
+      <label id="lifePressSealLabel" hidden>钤印落款<select class="paper-select" id="lifePressSeal" onchange="changeLifeSeal('press')"></select></label>
       <div class="dashed-box" id="pressBox">
         <div class="dashed-hint">
           <span>✍️ 稿件定稿区（可直接改字）：</span>
@@ -1525,8 +1560,9 @@
       </div>
       <div class="two-btn-row">
         <button class="btn-ink" onclick="confirmAndSavePress()">✅ 确定并存档</button>
-        <button class="btn-cinnabar" onclick="copyReceiptFrom('pressPreview', 'press')">📮 复制投稿回执</button>
+        <button class="btn-cinnabar" onclick="copyReceiptFrom('pressPreview', 'press')">📮 复制稿件回执</button>
       </div>
+      <details class="life-panel" id="lifePressEdition"><summary id="lifePressTitle">《北平晨报》副刊 · 交稿与见报</summary><div id="lifePressBoard"></div></details>
     </div>
 
     <!-- 子面板 D：随身宝匣（衣饰首饰 / 珍馐点心 / 信物雅玩 / 往来尺素 / 晨报稿件，支持拿出来互动回执） -->
@@ -2343,6 +2379,7 @@ function normalizeSave(save) {
   save.items = Object.fromEntries(SAVE_CATEGORIES.map(category => [category, Array.isArray(save.items?.[category]) ? save.items[category] : []]));
   save.drafts = save.drafts && typeof save.drafts === "object" ? save.drafts : {};
   save.parcels = Array.isArray(save.parcels) ? save.parcels.filter(validParcelRecord) : [];
+  normalizeLife(save);
   return save;
 }
 
@@ -2410,7 +2447,7 @@ function getRecordMonth(record) {
 }
 
 // 根据 Rubii 入口链接打开对应网页存档。
-function parseLinkParam(str) {
+function parseLinkParam(str, fromGift = false) {
   if (!str) return false;
   const m = str.match(/(?:^|[^\w-])(local|abroad|domestic|overseas|wartime)-(\d{6}(?:\d{2})?)-([0-9a-fA-F]{12})(?![\w-])/)
     || str.match(/(?:^|[^\w-])(local|abroad|domestic|overseas|wartime)-\d+-\d+-[a-zA-Z]+(?:-(\d{6}(?:\d{2})?))?(?:-([0-9a-fA-F]{12}))?(?![\w-])/);
@@ -2422,7 +2459,7 @@ function parseLinkParam(str) {
   const d = loadSave(saveId);
   const ym = date ? date.slice(0, 6) : d.meta.ym;
   const ymd = date?.length === 8 ? date : (!date || (!isNewSave && ym === d.meta.ym) ? d.meta.ymd : "");
-  if (!isNewSave && (ym < d.meta.ym || (ymd && d.meta.ymd && ymd < d.meta.ymd))) {
+  if (!isNewSave && (ym < d.meta.ym || (ymd && d.meta.ymd && ymd < d.meta.ymd) || (fromGift && ymd && ymd === d.meta.ymd && space !== d.meta.space))) {
     readSaveContext(saveId);
     return true;
   }
@@ -2436,6 +2473,7 @@ function parseLinkParam(str) {
 
 function finishSync(saveId, d) {
   postDueSalary(d);
+  state.lifeNewEditions = settleLifePress(d);
   storeSave(saveId, d);
   readSaveContext(saveId);
   return true;
@@ -2489,18 +2527,22 @@ function updateCashDisplays() {
 }
 
 function initAll() {
-  const sparam = new URLSearchParams(window.location.search).get("s");
+  const params = new URLSearchParams(window.location.search);
+  const sparam = params.get("s");
+  const giftCode = params.get("gift");
   let ok = false;
-  if (sparam) ok = parseLinkParam(sparam);
+  if (sparam) ok = parseLinkParam(sparam, Boolean(giftCode));
   if (!ok) {
     const list = getSaveList();
     const active = localStorage.getItem(ACTIVE_SAVE_KEY);
     const id = active === "" || list.includes(active) ? active : (list[0] || "");
     const d = loadSave(id);
     postDueSalary(d);
+    state.lifeNewEditions = settleLifePress(d);
     storeSave(id, d);
     readSaveContext(id);
   }
+  if (ok && giftCode) matchLifeGiftLink(sparam, giftCode, params.get("tone"));
   refreshSpaceContext();
   renderFridge();
   renderArchiveList();
@@ -2655,11 +2697,13 @@ function genSlotValue(idx) {
 }
 
 function rerollSingleSlot(idx) {
+  rollLifeReminiscence();
   state.slots[idx].val = genSlotValue(idx);
   renderYaqianSlots();
 }
 
 function rerollUnlockedSlots() {
+  rollLifeReminiscence();
   for (let i = 0; i < state.slots.length; i++) {
     if (!state.slots[i].locked) state.slots[i].val = genSlotValue(i);
   }
@@ -2694,7 +2738,8 @@ function renderYaqianSlots(keepPreview = false) {
   } else {
     composed = `${s[0].val}，在${s[1].val}，手边正搁着${s[2].val}。\n${s[3].val}`;
   }
-  document.getElementById("yaqianPreview").value = composed;
+  const life = lifeSceneDetails(/书房|书斋|书桌|案几|案头|寓所/.test(s[1].val));
+  document.getElementById("yaqianPreview").value = [composed, life, lifeSceneReminiscence].filter(Boolean).join("\n");
   markDraftDirty("yaqian");
   document.getElementById("yaqianStatus").textContent = "草稿中";
 }
@@ -2714,6 +2759,7 @@ function switchManyouSub(sub) {
   document.getElementById("subOracleBtn").classList.toggle("active", sub === "oracle");
   document.getElementById("manyou-trip").style.display = sub === "trip" ? "block" : "none";
   document.getElementById("manyou-oracle").style.display = sub === "oracle" ? "block" : "none";
+  document.getElementById("lifeLocalExtras").hidden = sub !== "trip";
 }
 
 function renderPlaceSelector() {
@@ -2747,6 +2793,8 @@ function availablePlaces() {
 }
 
 function applySelectedPlace() {
+  document.getElementById("lifeLowCash").hidden = true;
+  renderLifeTreasure(loadSave(state.saveId));
   const p = state.currentPlace;
   if (!p) return;
   if (p.type === "shop") {
@@ -2816,7 +2864,7 @@ function renderTripSlots(keepPreview = false) {
   const pName = state.currentPlace ? state.currentPlace.name : "街市";
   const t = state.tripSlots;
   const depart = isApart() ? `你${t[0].val}，去往${pName}` : `你提议${t[0].val}，一同去${pName}`;
-  document.getElementById("tripPreview").value = `【民国漫游 · 前往${pName}】\n${depart}，打算${t[1].val}。\n${t[2].val}。${t[3].val}。`;
+  document.getElementById("tripPreview").value = [`【民国漫游 · 前往${pName}】\n${depart}，打算${t[1].val}。\n${t[2].val}。${t[3].val}。`, lifeSceneDetails(false)].filter(Boolean).join("\n");
   markDraftDirty("trip");
   document.getElementById("tripStatus").textContent = "草稿中";
 }
@@ -2834,7 +2882,7 @@ function confirmAndSaveTrip() {
   const pName = state.currentPlace ? state.currentPlace.name : "漫游";
   const d = loadSave(state.saveId);
   const fee = document.getElementById("tripFeeCheck").checked ? tripFee() : 0;
-  if (fee && fee > d.cash) { showToast("现银不足以购买门票"); return; }
+  if (fee && fee > d.cash) { offerLifeLowCash("现银不足以购买门票"); return; }
   const text = fee ? `${finalTxt}\n已付门票 ${fee} 元。` : finalTxt;
   if (appendArchiveRecord(d, "event", `漫游 · ${formatStoryDate(state)}`, pName, text)) {
     if (fee) applyCashChange(d, -fee, `${pName}门票`, formatStoryDate(state));
@@ -2885,7 +2933,7 @@ function renderPlaceGoodsGrid() {
   const wrap = document.getElementById("placeGoodsGrid");
   wrap.innerHTML = state.currentShelf.map((g, i) => `
     <div class="shop-item ${g.checked ? 'checked' : ''}" onclick="togglePlaceGood(${i})">
-      <div class="shop-name">${g.checked ? '☑' : '☐'} ${g.name}</div>
+      <div class="shop-name">${g.checked ? '☑' : '☐'} ${g.name}${lifeSeasonMarkup(g.name)}</div>
       <div class="shop-price">
         <span style="color:var(--cinnabar);font-weight:700;">${itemPriceText(g)}</span>
         <span>${g.note.slice(0, 8)}…</span>
@@ -2923,11 +2971,12 @@ function checkoutPlaceGoods() {
   const cost = roundMoney(picked.reduce((sum, g) => sum + g.price, 0));
   const d = loadSave(state.saveId);
   if (d.cash < cost) {
-    showToast(`现银不足（当前仅剩 ${d.cash} 元）`);
+    offerLifeLowCash(`现银不足（当前仅剩 ${d.cash} 元）`);
     return;
   }
 
   const p = state.currentPlace;
+  document.getElementById("lifeLowCash").hidden = true;
   const dateLbl = formatStoryDate(state);
   applyCashChange(d, -cost, `在${p.name}采买：${picked.map(x => x.name).join("、")}`, dateLbl);
 
@@ -2947,6 +2996,8 @@ function checkoutPlaceGoods() {
         date: `购于 ${dateLbl}`,
         title: item.name,
         material: item.material,
+        purchasePrice: item.price,
+        tableFood: targetCat === "event",
         desc: `在${p.name}花费 ${item.price} 元购得。${item.note}。`
       });
     }
@@ -2979,6 +3030,7 @@ function pickOracleAsk(el, ask) {
 function rollOracleSign() {
   const saved = loadSave(state.saveId).oracleDays?.[state.ymd];
   if (saved?.deleted) {
+    renderLifeOracle(null);
     document.getElementById("oracleDisplayCard").textContent = "今日的签文已删除，下一剧情日可再占。";
     const preview = document.getElementById("oraclePreview");
     preview.value = "";
@@ -2990,6 +3042,7 @@ function rollOracleSign() {
   const pool = isApart() ? ORACLE_SIGNS.filter((_, index) => [1, 3, 4].includes(index)) : ORACLE_SIGNS;
   state.currentOracle = saved?.sign || drawUnique("oracle_" + state.space, pool);
   const o = state.currentOracle;
+  renderLifeOracle(o);
   document.getElementById("oracleDisplayCard").innerHTML = `
     <div class="oracle-rank">${o.rank}</div>
     <div style="font-weight:700;color:var(--cinnabar);font-size:14px;">${o.name}</div>
@@ -3089,6 +3142,7 @@ function updateMailPreview() {
   const deliv = state.mailSlots[0].val;
   const mark = state.mailSlots[1].val;
   const isTele = deliv.includes("电报");
+  renderLifeSeals(loadSave(state.saveId));
 
   document.getElementById("mailTypeLabel").textContent = isTele ? "⚡ 加急电报" : "🪶 信笺";
   document.getElementById("mailCharCount").textContent = isTele
@@ -3096,13 +3150,13 @@ function updateMailPreview() {
     : `字数：${bodyTxt.length} 字`;
 
   const headerTag = isTele ? "【加急电报】" : "【案头便笺】";
-  document.getElementById("mailPreview").value = `${headerTag}\n我将字条/信件${deliv}（还顺手${mark}），上头写着：\n“${bodyTxt}”`;
+  document.getElementById("mailPreview").value = `${headerTag}\n我将字条/信件${deliv}（还顺手${mark}），上头写着：\n“${bodyTxt}”` + lifeSealLine("mail");
   markDraftDirty("mail");
 }
 
 function confirmAndSaveMail() {
   if (receiptReady("mail")) return;
-  const finalTxt = document.getElementById("mailPreview").value.trim();
+  const finalTxt = withLifeSeal(document.getElementById("mailPreview").value.trim(), "mail");
   if (!finalTxt) { showToast("内容不能为空"); return; }
   const feeField = document.getElementById("mailFeeAmt");
   const fee = Number(feeField.value || 0);
@@ -3214,7 +3268,7 @@ function renderFoodSlots(keepPreview = false) {
     <div class="slot-row ${s.locked ? 'locked' : ''}">
       <div class="slot-left">
         <div class="slot-tag">${s.icon} ${s.label}</div>
-        <div class="slot-text">${s.val}</div>
+        <div class="slot-text">${s.val}${lifeSeasonMarkup(s.val)}</div>
       </div>
       <div class="slot-actions">
         <button class="slot-mini-btn lock-b" onclick="toggleFoodLock(${idx})">${s.locked ? '🔒 已留' : '🔒 留着'}</button>
@@ -3421,6 +3475,7 @@ const RECORD_VIEWS = {
   trip: { title: "漫游游记", kinds: ["event"], includes: item => /^漫游 · /.test(item.date) },
   oracle: { title: "已存签文", kinds: ["event"], includes: item => /^求签 · /.test(item.date) },
   cook: { title: "已存私房菜", kinds: ["event"], includes: item => /^下厨 · /.test(item.date) },
+  pawn: { title: "典当留底", kinds: ["event"], includes: item => /^(典当|赎回) · /.test(item.date) },
   food: { title: "已存食单", kinds: ["event"], includes: item => /^点膳 · /.test(item.date) },
   seal: {
     title: "印石与印蜕",
@@ -3743,17 +3798,9 @@ function buySealMaterial() {
 function scratchDust(e) {
   if (!isCarving) return;
   const dust = document.getElementById("sealDustCanvas");
-  const rect = dust.getBoundingClientRect();
   const clientX = e.touches ? e.touches[0].clientX : e.clientX;
   const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-  const x = (clientX - rect.left) * (148 / rect.width);
-  const y = (clientY - rect.top) * (148 / rect.height);
-
-  const dctx = dust.getContext("2d");
-  dctx.globalCompositeOperation = "destination-out";
-  dctx.beginPath();
-  dctx.arc(x, y, 16, 0, Math.PI * 2);
-  dctx.fill();
+  scratchLifeCanvas(dust, clientX, clientY);
 }
 
 (function bindDustEvents() {
@@ -3791,6 +3838,7 @@ function confirmAndSaveSeal() {
   if (index < 0) { showToast("宝匣里没有这款印石。可先试盖，再采买所需石料"); return; }
   d.items.token.splice(index, 1);
   appendArchiveRecord(d, "token", `治印 · ${formatStoryDate(state)}`, `${stone}私章「${txt}」`, finalTxt, false);
+  d.items.token[0].seal = { text: txt, style: state.sealStyle === "yin" ? "白文" : "朱文" };
   storeSave(state.saveId, d);
   renderArchiveList();
   state.sealStamped = false;
@@ -3819,16 +3867,27 @@ const PRESS_BODY_PLACEHOLDER = "（写好稿件后点确定）";
 function updatePressPreview() {
   const pen = document.getElementById("pressPenName").value.trim() || "匿名";
   const body = document.getElementById("pressBody").value.trim() || PRESS_BODY_PLACEHOLDER;
-  document.getElementById("pressPreview").value = `【《北平晨报》投稿 · ${state.pressCol}】\n你整理好一篇署名「${pen}」的稿子投往报馆副刊，文中写道：\n“${body}”`;
+  document.getElementById("pressPreview").value = `【《北平晨报》备稿 · ${state.pressCol}】\n你备妥一篇署名「${pen}」的稿子，准备投往报馆副刊。文中写道：\n“${body}”` + lifeSealLine("press");
   markDraftDirty("press");
 }
 
 function confirmAndSavePress() {
   if (receiptReady("press")) return;
-  const finalTxt = document.getElementById("pressPreview").value.trim();
+  const finalTxt = withLifeSeal(document.getElementById("pressPreview").value.trim(), "press");
   if (!finalTxt || finalTxt.includes(PRESS_BODY_PLACEHOLDER)) { showToast("请先填写投稿正文"); return; }
   const pen = document.getElementById("pressPenName").value.trim() || "匿名";
-  addArchiveRecord("press", `投稿 · ${formatStoryDate(state)}`, `《${state.pressCol}》（署名：${pen}）`, finalTxt);
+  const save = loadSave(state.saveId);
+  const date = `投稿 · ${formatStoryDate(state)}`;
+  const title = `《${state.pressCol}》（署名：${pen}）`;
+  if (appendArchiveRecord(save, "press", date, title, finalTxt)) {
+    save.items.press[0].manuscript = finalTxt.match(/\n“([\s\S]*)”(?=\n稿末|$)/)?.[1] || finalTxt;
+    save.items.press[0].stampLine = lifeSealLine("press").trim();
+    save.items.press[0].penMark = Boolean(lifeSealLine("press").includes(`「${pen}」`));
+    storeSave(state.saveId, save);
+  }
+  state.lifePressDraft = save.items.press.find(item => item.date === date && item.title === title && item.desc === finalTxt)?.id;
+  document.getElementById("pressPreview").value = finalTxt;
+  renderArchiveList();
   markDraftConfirmed("press", "✓ 已定稿并存入晨报匣");
   showToast("稿件已收入晨报匣", "press");
 }
@@ -3918,6 +3977,8 @@ function runImportSync() {
     const moneyPattern = explicitCategory ? (explicitCategory === "ledger" ? IMPORTED_MONEY : null) : LEGACY_IMPORTED_MONEY;
     const moneyMatch = moneyPattern && (title + desc).match(moneyPattern);
     if (moneyMatch) {
+      const paidCode = (title + desc).match(/稿号\s*[：:]?\s*([a-f0-9]{24})\b/i)?.[1]?.toLowerCase();
+      if (paidCode && d.life.pressPayments[paidCode]) { duplicatePayments++; continue; }
       const val = parseFloat(moneyMatch[1].replace(/\s+/g, ""));
       if (Number.isFinite(val) && val !== 0) {
         const note = `【对话同步】${title}：${desc}`;
@@ -4175,6 +4236,7 @@ function switchArchCat(el) {
 
 function renderArchiveList() {
   const d = loadSave(state.saveId);
+  state.lifePins = lifeCurrentItems(d);
   renderParcelRecords(d);
   ["wardrobe", "event", "token", "letter", "press"].forEach(c => {
     const el = document.getElementById("c-" + c);
@@ -4191,6 +4253,7 @@ function renderArchiveList() {
     const view = history.dataset.recordView;
     if (Object.hasOwn(RECORD_VIEWS, view)) renderRecordCollection(history, d, view);
   }
+  renderLife(d);
 }
 
 function renderArchiveCard(cat, item, allowInteraction) {
@@ -4211,6 +4274,7 @@ function renderArchiveCard(cat, item, allowInteraction) {
       <div style="font-size:13px;color:var(--ink-body);white-space:pre-line;">${escapeHTML(item.desc)}</div>
       <div class="arch-card-foot">
         ${interact}
+        ${lifeArchiveControls(cat, item, allowInteraction)}
         <button class="mini-pill-btn" data-id="${id}" onclick="copyStoredText('${cat}', this.dataset.id)">📋 复制原文</button>
       </div>
     </div>
@@ -4395,6 +4459,10 @@ function closeModal(id) { document.getElementById(id).classList.remove("show"); 
 function closeBgModal(e, id) { if (e.target.id === id) closeModal(id); }
 
 function readSaveContext(hex) {
+  lifeSelection = "";
+  lifeSceneReminiscence = "";
+  state.lifePressDraft = "";
+  for (const id of ["lifeMailSeal", "lifePressSeal"]) document.getElementById(id).value = "";
   if (state.saveId !== hex) {
     if (pendingRecordDeletion) dismissRecordDeletion();
     closeModal("parcelModal");
@@ -4415,6 +4483,8 @@ function readSaveContext(hex) {
 }
 
 function changeSaveSlot(hex) {
+  const target = loadSave(hex);
+  if (settleLifePress(target)) storeSave(hex, target);
   readSaveContext(hex);
   refreshSpaceContext();
   renderFridge();
@@ -4491,23 +4561,26 @@ function initXuCompanion() {
     parcelSent: ["托付妥了，留底收好。", "物件已经上路，且耐心等等。", "这一次真交出去了，回头记得问一声。"],
     parcelReceived: ["知道送到了，心里也踏实些。", "既已签收，便把这日记下。", "到了就好，我这便放心。"],
     parcelReply: ["既有回音，留着慢慢读。", "信回来了，细读一遍罢。", "有回信就是好消息。先收着。"],
-    archive: ["这些旧事有了归处，日后再翻。", "记下便罢，忙你的去。", "这一匣收齐了，留着慢慢瞧。"]
+    archive: ["这些旧事有了归处，日后再翻。", "记下便罢，忙你的去。", "这一匣收齐了，留着慢慢瞧。"],
+    lowCash: ["且收好钱袋。写一纸文章，或看灶上还剩什么，都可以。"],
+    published: ["报上印着你的字呢。搁近一点，我再读一遍。"]
   };
   const distant = {
     pet: ["隔着这一纸，也叫你把头发揉乱了。", "若真在你跟前，只怕早躲开了。"],
-    call: ["你的话送到了。我听着。", "读到这一句，倒像你就在案前。"],
+    call: ["灯还亮着，等你有空回两个字便好。", "隔着这一纸，倒像你就在案前。"],
     tea: ["等再见时，给我补上这杯茶。", "我把这杯远茶先记下。"],
     hold_hand: ["等重见时，借你暖一暖。", "先把窗关上。手要紧，纸笔慢慢写。"],
     shoulder: ["话带到了，隔着这纸也听得清。", "写下要紧的事罢，我看着。"],
     cook: ["这一味我先记着，重逢再尝。", "灶火好，你趁热吃。"],
     receipt: ["把这纸收下，远些也能把话接上。", "留着这几句，改日写信再说。"],
-    parcelSent: ["物件已经上路，且等过海。", "由这条邮路寄去，回头再问消息。"]
+    parcelSent: ["物件已经上路，且耐心等着。", "由这条邮路寄去，回头再问消息。"],
+    published: ["听见见报的消息了。若方便，把那一页留给我。"]
   };
   const moves = {
     pet:"pet", call:"call", tea:"tea", book:"book", sleeve:"sleeve", wave:"wave",
     menu:"idle", shop:"bow", trip:"call", scene:"call", oracle:"call", mail:"bow", cook:"tea", food:"call",
     ledger:"bow", seal:"sleeve", press:"book", receipt:"bow", parcelSent:"wave", parcelReceived:"call",
-    parcelReply:"book", archive:"book", setDown:"idle", sit:"idle", shoulder:"shoulder", hold_hand:"hold_hand"
+    parcelReply:"book", archive:"book", lowCash:"sleeve", published:"book", setDown:"idle", sit:"idle", shoulder:"shoulder", hold_hand:"hold_hand"
   };
   const lastLine = new Map();
   const position = { x:0, y:0 };
@@ -4584,8 +4657,10 @@ function initXuCompanion() {
   function say(cue, space) {
     const pool = ((space === "overseas" || space === "domestic") && distant[cue]) || cues[cue];
     if (!pool?.length || hidden) return;
-    const options = pool.filter(line => line !== lastLine.get(cue));
-    const line = options[Math.floor(Math.random()*options.length)] || pool[0];
+    const contextualPool = cue === "call" && space === "overseas" ? [...pool, "隔了大洋，你那边也该见天光了么？"] : pool;
+    const options = contextualPool.filter(line => line !== lastLine.get(cue));
+    const memory = (cue === "pet" || cue === "call") && Math.random() < .25 ? lifeReminiscence(space) : null;
+    const line = memory?.cue || options[Math.floor(Math.random()*options.length)] || pool[0];
     lastLine.set(cue,line);
     bubble.hidden = false;
     root.dataset.bubbleSide = "above";
@@ -4863,9 +4938,571 @@ function initXuCompanion() {
   return {react};
 }
 
+const LIFE_GIFT_DATES = {"19330528":"dragon","19330603":"desk","19330827":"qixi","19331004":"moon","19331027":"double","19340213":"eve","19340228":"lantern","19340616":"dragon","19340816":"qixi","19340923":"moon","19341016":"double","19350203":"eve","19350218":"lantern","19350605":"dragon","19350805":"qixi","19350912":"moon","19351006":"double","19360123":"eve","19360207":"lantern","19360623":"dragon","19360823":"qixi","19360930":"moon","19361023":"double","19370210":"eve","19370225":"lantern","19370613":"dragon","19370812":"qixi","19370919":"moon","19371012":"double","19380130":"eve","19380214":"lantern","19380602":"dragon","19380802":"qixi","19381008":"moon","19381031":"double","19390218":"eve","19390305":"lantern","19390621":"dragon","19390821":"qixi","19390927":"moon","19391021":"double","19400207":"eve","19400222":"lantern","19400610":"dragon","19400810":"qixi","19400916":"moon","19401009":"double","19410126":"eve","19410210":"lantern","19410530":"dragon","19410829":"qixi","19411005":"moon","19411028":"double","19420214":"eve","19420301":"lantern","19420618":"dragon","19420818":"qixi","19420924":"moon","19421018":"double","19430204":"eve","19430219":"lantern","19430607":"dragon","19430807":"qixi","19430914":"moon","19431007":"double","19440124":"eve","19440208":"lantern","19440625":"dragon","19440825":"qixi","19441001":"moon","19441025":"double","19450212":"eve","19450227":"lantern","19450614":"dragon","19450814":"qixi","19450920":"moon","19451014":"double","19460201":"eve","19460216":"lantern","19460604":"dragon","19460803":"qixi","19460910":"moon","19461003":"double","19470121":"eve","19470205":"lantern","19470623":"dragon","19470822":"qixi","19470929":"moon","19471022":"double","19480209":"eve","19480224":"lantern","19480611":"dragon","19480811":"qixi","19480917":"moon","19481011":"double","19490128":"eve","19490212":"lantern","19490601":"dragon","19490801":"qixi","19491006":"moon","19491030":"double","19500216":"eve","19500303":"lantern","19500619":"dragon","19500820":"qixi","19500926":"moon","19501019":"double","19510205":"eve","19510220":"lantern","19510609":"dragon","19510809":"qixi","19510915":"moon","19511009":"double","19520126":"eve","19520210":"lantern","19520528":"dragon","19520826":"qixi","19521003":"moon","19521027":"double","19530213":"eve","19530228":"lantern","19530615":"dragon","19530816":"qixi","19530922":"moon","19531016":"double","19540202":"eve","19540217":"lantern","19540605":"dragon","19540805":"qixi","19540911":"moon","19541005":"double","19550123":"eve","19550207":"lantern","19550624":"dragon","19550824":"qixi","19550930":"moon","19551024":"double","19560211":"eve","19560226":"lantern","19560613":"dragon","19560812":"qixi","19560919":"moon","19561012":"double","19570130":"eve","19570214":"lantern","19570602":"dragon","19570802":"qixi","19570908":"moon","19571031":"double","19580217":"eve","19580304":"lantern","19580621":"dragon","19580821":"qixi","19580927":"moon","19581021":"double","19590207":"eve","19590222":"lantern","19590610":"dragon","19590810":"qixi","19590917":"moon","19591010":"double","19600127":"eve","19600211":"lantern","19600529":"dragon","19600828":"qixi","19601005":"moon","19601028":"double","19610214":"eve","19610301":"lantern","19610617":"dragon","19610817":"qixi","19610924":"moon","19611018":"double","19620204":"eve","19620219":"lantern","19620606":"dragon","19620806":"qixi","19620913":"moon","19621007":"double","19630124":"eve","19630208":"lantern","19630625":"dragon","19630825":"qixi","19631002":"moon","19631025":"double","19640212":"eve","19640227":"lantern","19640614":"dragon","19640814":"qixi","19640920":"moon","19641014":"double","19650201":"eve","19650216":"lantern","19650604":"dragon","19650803":"qixi","19650910":"moon","19651003":"double","19660120":"eve","19660204":"lantern","19660623":"dragon","19660822":"qixi","19660929":"moon","19661022":"double","19670208":"eve","19670223":"lantern","19670612":"dragon","19670812":"qixi","19670918":"moon","19671012":"double","19680129":"eve","19680213":"lantern","19680531":"dragon","19680731":"qixi","19681006":"moon","19681030":"double","19690216":"eve","19690303":"lantern","19690619":"dragon","19690819":"qixi","19690926":"moon","19691019":"double","19700205":"eve","19700220":"lantern","19700608":"dragon","19700808":"qixi","19700915":"moon","19701008":"double","19710126":"eve","19710210":"lantern","19710528":"dragon","19710827":"qixi","19711003":"moon","19711027":"double","19720214":"eve","19720229":"lantern","19720615":"dragon","19720815":"qixi","19720922":"moon","19721015":"double","19730202":"eve","19730217":"lantern","19730605":"dragon","19730805":"qixi","19730911":"moon","19731004":"double","19740122":"eve","19740206":"lantern","19740624":"dragon","19740824":"qixi","19740930":"moon","19741023":"double","19750210":"eve","19750225":"lantern","19750614":"dragon","19750813":"qixi","19750920":"moon","19751013":"double","19760130":"eve","19760214":"lantern","19760602":"dragon","19760802":"qixi","19760908":"moon","19761031":"double","19770217":"eve","19770304":"lantern","19770621":"dragon","19770821":"qixi","19770927":"moon","19771021":"double","19780206":"eve","19780221":"lantern","19780610":"dragon","19780810":"qixi","19780917":"moon","19781010":"double","19790127":"eve","19790211":"lantern","19790530":"dragon","19790829":"qixi","19791005":"moon","19791029":"double","19800215":"eve","19800301":"lantern","19800617":"dragon","19800817":"qixi","19800923":"moon","19801017":"double","19810204":"eve","19810219":"lantern","19810606":"dragon","19810806":"qixi","19810912":"moon","19811006":"double","19820124":"eve","19820208":"lantern","19820625":"dragon","19820825":"qixi","19821001":"moon","19821025":"double","19830212":"eve","19830227":"lantern","19830615":"dragon","19830815":"qixi","19830921":"moon","19831014":"double","19840201":"eve","19840216":"lantern","19840604":"dragon","19840803":"qixi","19840910":"moon","19841003":"double","19850219":"eve","19850306":"lantern","19850622":"dragon","19850822":"qixi","19850929":"moon","19851022":"double","19860208":"eve","19860223":"lantern","19860611":"dragon","19860812":"qixi","19860918":"moon","19861012":"double","19870128":"eve","19870212":"lantern","19870531":"dragon","19870830":"qixi","19871007":"moon","19871031":"double","19880216":"eve","19880302":"lantern","19880618":"dragon","19880818":"qixi","19880925":"moon","19881019":"double","19890205":"eve","19890220":"lantern","19890608":"dragon","19890808":"qixi","19890914":"moon","19891008":"double","19900126":"eve","19900210":"lantern","19900528":"dragon","19900826":"qixi","19901003":"moon","19901026":"double","19910214":"eve","19910301":"lantern","19910616":"dragon","19910816":"qixi","19910922":"moon","19911016":"double","19920203":"eve","19920218":"lantern","19920605":"dragon","19920805":"qixi","19920911":"moon","19921004":"double","19930122":"eve","19930206":"lantern","19930624":"dragon","19930824":"qixi","19930930":"moon","19931023":"double","19940209":"eve","19940224":"lantern","19940613":"dragon","19940813":"qixi","19940920":"moon","19941013":"double","19950130":"eve","19950214":"lantern","19950602":"dragon","19950802":"qixi","19950909":"moon","19951101":"double","19960218":"eve","19960304":"lantern","19960620":"dragon","19960820":"qixi","19960927":"moon","19961020":"double","19970206":"eve","19970221":"lantern","19970609":"dragon","19970809":"qixi","19970916":"moon","19971010":"double","19980127":"eve","19980211":"lantern","19980530":"dragon","19980828":"qixi","19981005":"moon","19981028":"double","19990215":"eve","19990302":"lantern","19990618":"dragon","19990817":"qixi","19990924":"moon","19991017":"double","20000204":"eve","20000219":"lantern","20000606":"dragon","20000806":"qixi","20000912":"moon","20001006":"double","20010123":"eve","20010207":"lantern","20010625":"dragon","20010825":"qixi","20011001":"moon","20011025":"double","20020211":"eve","20020226":"lantern","20020615":"dragon","20020815":"qixi","20020921":"moon","20021014":"double","20030131":"eve","20030215":"lantern","20030604":"dragon","20030804":"qixi","20030911":"moon","20031004":"double","20040121":"eve","20040205":"lantern","20040622":"dragon","20040822":"qixi","20040928":"moon","20041022":"double","20050208":"eve","20050223":"lantern","20050611":"dragon","20050811":"qixi","20050918":"moon","20051011":"double","20060128":"eve","20060212":"lantern","20060531":"dragon","20060731":"qixi","20061006":"moon","20061030":"double","20070217":"eve","20070304":"lantern","20070619":"dragon","20070819":"qixi","20070925":"moon","20071019":"double","20080206":"eve","20080221":"lantern","20080608":"dragon","20080807":"qixi","20080914":"moon","20081007":"double","20090125":"eve","20090209":"lantern","20090528":"dragon","20090826":"qixi","20091003":"moon","20091026":"double","20100213":"eve","20100228":"lantern","20100616":"dragon","20100816":"qixi","20100922":"moon","20101016":"double","20110202":"eve","20110217":"lantern","20110606":"dragon","20110806":"qixi","20110912":"moon","20111005":"double","20120122":"eve","20120206":"lantern","20120623":"dragon","20120823":"qixi","20120930":"moon","20121023":"double"};
+// Cross-module state belongs to the current save and advances on its story date.
+const LIFE_DAY_MS = 86400000;
+const LIFE_TREASURE_PRICE = 1.5;
+const LIFE_TREASURES = [
+  { title: "夹有朱笔批注的旧诗选", desc: "书页里还夹着前任书主的朱笔批注。" },
+  { title: "缺了一页的旧抄本", desc: "缺页处留着半张借书记，或许还能认出旧主。" },
+  { title: "一册旧版《楚辞》残卷", desc: "封皮补过，页边字迹依然清楚。" },
+  { title: "寿山芙蓉石印章料", desc: "石皮下面透着一点温润的白，可带去治印。", material: "寿山芙蓉石" }
+];
+let lifeSceneReminiscence = "";
+let lifeSelection = "";
+
+function normalizeLife(save) {
+  const value = save.life && typeof save.life === "object" ? save.life : {};
+  const map = name => value[name] && typeof value[name] === "object" && !Array.isArray(value[name]) ? value[name] : {};
+  save.life = {
+    wear: value.wear && typeof value.wear.id === "string" ? value.wear : null,
+    displays: map("displays"),
+    gifts: map("gifts"),
+    giftTones: map("giftTones"),
+    pressPayments: map("pressPayments"),
+    pawns: Array.isArray(value.pawns) ? value.pawns.filter(pawn => pawn && typeof pawn.id === "string" && pawn.item && typeof pawn.item.title === "string" && Number.isFinite(pawn.redeem) && pawn.redeem > 0) : [],
+    treasure: Number.isInteger(value.treasure?.choice) && LIFE_TREASURES[value.treasure.choice] ? value.treasure : null
+  };
+}
+
+function lifeDayNumber(day) {
+  if (typeof day !== "string" || day.length !== 8 || !validStoryDate(day)) return null;
+  return Date.parse(`${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6)}`) / LIFE_DAY_MS;
+}
+
+function lifeAddDays(day, count) {
+  const from = lifeDayNumber(day);
+  return from === null ? "" : new Date((from + count) * LIFE_DAY_MS).toISOString().slice(0, 10).replaceAll("-", "");
+}
+
+function lifeDate(day) {
+  return formatStoryDate({ ym: day.slice(0, 6), ymd: day });
+}
+
+function lifeItem(save, cat, id) {
+  return save.items[cat].find(item => item?.id === id);
+}
+
+function lifeCurrentItems(save) {
+  return {
+    wear: save.life.wear?.on === state.ymd && state.ymd ? lifeItem(save, "wardrobe", save.life.wear.id) : null,
+    display: lifeItem(save, "token", save.life.displays[state.space])
+  };
+}
+
+function setLifeItem(kind, button) {
+  const save = loadSave(state.saveId);
+  const id = button.dataset.id;
+  if (kind === "wear") {
+    if (!state.ymd) { showToast("用带具体日期的剧情链接打开后即可设置今日穿戴"); return; }
+    if (!lifeItem(save, "wardrobe", id)) return;
+    save.life.wear = lifeCurrentItems(save).wear?.id === id ? null : { id, on: state.ymd };
+  } else {
+    if (!lifeItem(save, "token", id)) return;
+    if (save.life.displays[state.space] === id) delete save.life.displays[state.space];
+    else save.life.displays[state.space] = id;
+  }
+  storeSave(state.saveId, save);
+  renderArchiveList();
+  showToast(kind === "wear" ? (save.life.wear ? "已设为今日穿戴" : "已换下今日穿戴") : (save.life.displays[state.space] ? "已摆上此处的书案" : "已从书案收起"));
+}
+
+function lifeArchiveControls(cat, item, allowInteraction) {
+  const id = escapeHTML(item.id);
+  if (cat === "press") {
+    if (item.edition?.paidOn) return `<button type="button" class="mini-pill-btn" data-id="${id}" onclick="copyLifePublication(this.dataset.id)">复制见报回执</button>`;
+    if (!item.edition) return `<button type="button" class="mini-pill-btn" data-id="${id}" onclick="submitLifePress(this.dataset.id)">正式交稿</button>`;
+    return '<span class="sec-meta">已交稿 · 等见报</span>';
+  }
+  if (!allowInteraction || (cat !== "wardrobe" && cat !== "token")) return "";
+  const current = state.lifePins || {};
+  const wear = cat === "wardrobe";
+  const active = (wear ? current.wear : current.display)?.id === item.id;
+  const label = wear ? (active ? "换下" : "设为今日穿戴") : (active ? "收下书案" : "摆上书案");
+  return `<button type="button" class="mini-pill-btn" aria-pressed="${active}" data-id="${id}" onclick="setLifeItem('${wear ? "wear" : "display"}',this)">${label}</button>`;
+}
+
+function lifeSceneDetails(wantDesk) {
+  const { wear, display } = lifeCurrentItems(loadSave(state.saveId));
+  return [wear ? `你今日穿戴着「${wear.title}」。` : "", wantDesk && display ? `你案头还摆着「${display.title}」。` : ""].filter(Boolean).join(" ");
+}
+
+function lifeReminiscence(space = state.space) {
+  const save = loadSave(state.saveId);
+  const apart = space === "overseas" || space === "domestic";
+  const entries = [];
+  for (const cat of ["wardrobe", "token"]) {
+    for (const item of save.items[cat].slice(0, 16)) {
+      const month = getRecordMonth(item);
+      const date = item.date?.match(/\d{4}\.\d{2}\.\d{2}/)?.[0]?.replaceAll(".", "");
+      if (!month || month > state.ym || (date && state.ymd && date > state.ymd)) continue;
+      entries.push({ desk: `你瞧见匣里从前收下的「${item.title}」，想起它的来处。`, cue: `若想接着聊，旧匣里的「${item.title}」倒还可以翻出来看看。` });
+    }
+  }
+  if (apart) for (const parcel of save.parcels.slice(0, 10)) {
+    const phase = [parcel.reply, parcel.received, parcel.sent].find(entry => entry && parseParcelDate(entry.date) && compareParcelDates(parseParcelDate(entry.date), state.ymd || state.ym) <= 0);
+    if (!phase) continue;
+    const title = parcel.title;
+    if (phase !== parcel.sent && phase.note) {
+      const detail = phase.note.replace(/\s+/g, " ").slice(0, 38);
+      entries.push({ desk: `你翻到「${title}」的${phase === parcel.reply ? "回信" : "收件"}留底，记着一句：「${detail}」。`, cue: `留底里「${title}」的那句「${detail}」，可以慢慢再读。` });
+    } else {
+      entries.push({ desk: `你翻到「${title}」的寄件留底，想起还可以问一声。`, cue: `寄出的「${title}」，闲时可看看留底有没有回音。` });
+    }
+  }
+  return entries.length ? entries[Math.floor(Math.random() * entries.length)] : null;
+}
+
+function rollLifeReminiscence() {
+  lifeSceneReminiscence = Math.random() < .28 ? lifeReminiscence()?.desk || "" : "";
+}
+
+function lifeSeal(item) {
+  if (item.seal && typeof item.seal.text === "string" && ["朱文", "白文"].includes(item.seal.style)) return item.seal;
+  if (!/^治印 · /.test(item.date || "")) return null;
+  const name = (item.title || "").match(/私章「([^」]+)」/);
+  const style = (item.desc || "").match(/(朱文|白文)私章/);
+  return name && style ? { text: name[1], style: style[1] } : null;
+}
+
+function renderLifeSeals(save) {
+  const seals = save.items.token.map(item => ({ id: item.id, seal: lifeSeal(item) })).filter(item => item.seal);
+  for (const form of ["Mail", "Press"]) {
+    const field = document.getElementById(`life${form}Seal`);
+    const previous = field.value;
+    field.innerHTML = '<option value="">不钤印</option>' + seals.map(({ id, seal }) => `<option value="${escapeHTML(id)}">${seal.style}「${escapeHTML(seal.text)}」</option>`).join("");
+    field.value = seals.some(item => item.id === previous) ? previous : "";
+    const isTelegram = form === "Mail" && (state.mailSlots[0]?.val || "").includes("电报");
+    document.getElementById(`life${form}SealLabel`).hidden = !seals.length || isTelegram;
+  }
+}
+
+function lifeSealLine(key) {
+  const form = key === "press" ? "Press" : "Mail";
+  if (document.getElementById(`life${form}SealLabel`).hidden) return "";
+  const id = document.getElementById(`life${form}Seal`).value;
+  const item = lifeItem(loadSave(state.saveId), "token", id);
+  const seal = item && lifeSeal(item);
+  return seal ? `\n${key === "press" ? "稿末" : "信末"}钤有${seal.style}小印「${seal.text}」。` : "";
+}
+
+function withLifeSeal(text, key) {
+  return text.replace(/\n(?:信末|稿末)钤有(?:朱文|白文)小印「[^」\r\n]+」。(?=\n|$)/g, "") + lifeSealLine(key);
+}
+
+function changeLifeSeal(key) {
+  const field = document.getElementById(`${key}Preview`);
+  field.value = withLifeSeal(field.value, key);
+  markDraftDirty(key);
+}
+
+function submitLifePress(id) {
+  if (!state.ymd) { showToast("请从 Rubii 的具体日期链接进入，再给稿件排期"); return; }
+  const save = loadSave(state.saveId);
+  const item = lifeItem(save, "press", id);
+  if (!item || item.edition) return;
+  item.edition = { submittedOn: state.ymd, dueOn: lifeAddDays(state.ymd, 3 + Math.floor(Math.random() * 5)), fee: 2 + Math.floor(Math.random() * 5) };
+  storeSave(state.saveId, save);
+  closeModal("historyViewModal");
+  renderArchiveList();
+  document.getElementById("lifePressEdition").open = true;
+  showToast(`已交稿，预排 ${lifeDate(item.edition.dueOn)} 的副刊`, "press");
+}
+
+function settleLifePress(save) {
+  const day = lifeDayNumber(save.meta.ymd);
+  if (day === null) return 0;
+  let count = 0;
+  for (const item of save.items.press) {
+    const edition = item.edition;
+    if (!edition || edition.paidOn || !item.id || save.life.pressPayments[item.id]) continue;
+    const due = lifeDayNumber(edition.dueOn);
+    if (due === null || day < due || !Number.isInteger(edition.fee) || edition.fee < 2 || edition.fee > 6) continue;
+    edition.paidOn = edition.dueOn;
+    save.life.pressPayments[item.id] = edition.fee;
+    applyCashChange(save, edition.fee, `《北平晨报》副刊稿费〔稿号 ${item.id}〕`, lifeDate(edition.paidOn));
+    count++;
+  }
+  return count;
+}
+
+function renderLifePress(save) {
+  const online = save.items.press.filter(item => item.edition?.paidOn).sort((a, b) => b.edition.paidOn.localeCompare(a.edition.paidOn));
+  const newDraft = lifeItem(save, "press", state.lifePressDraft);
+  const pending = save.items.press.filter(item => item.edition?.dueOn && !item.edition.paidOn);
+  const result = online[0];
+  document.getElementById("lifePressTitle").textContent = `《北平晨报》副刊 · ${result ? `已见报 ${online.length} 篇` : pending.length ? `排期中 ${pending.length} 篇` : "交稿与见报"}`;
+  const draftAction = newDraft && !newDraft.edition ? `<button type="button" class="mini-pill-btn" data-id="${escapeHTML(newDraft.id)}" onclick="submitLifePress(this.dataset.id)">正式交稿</button>` : "";
+  document.getElementById("lifePressBoard").innerHTML = draftAction + (pending.length ? `<p class="sec-meta">排期中 ${pending.length} 篇 · 最近 ${escapeHTML(lifeDate(pending.map(item => item.edition.dueOn).sort()[0]))}</p>` : "") + (result ?
+    `<article class="life-paper"><strong>《北平晨报》副刊 · ${escapeHTML(lifeDate(result.edition.paidOn))}</strong><h3>${escapeHTML(result.title)}</h3><div>${escapeHTML(result.manuscript || result.desc)}${result.stampLine ? "\n" + escapeHTML(result.stampLine) : ""}</div>${result.penMark ? '<p class="sec-meta">编者留字：这一方小印落得妥帖，看得出写稿人的用心。</p>' : ""}<p>稿费 ${result.edition.fee} 元 · 已入账</p><button type="button" class="mini-pill-btn" data-id="${escapeHTML(result.id)}" onclick="copyLifePublication(this.dataset.id)">复制见报回执</button></article>` : '<p class="sec-meta">已存稿件可在这里正式交稿，或在「已存稿件」里选一篇。</p>');
+}
+
+function copyLifePublication(id) {
+  const item = lifeItem(loadSave(state.saveId), "press", id);
+  if (!item?.edition?.paidOn) return;
+  return copyStoryReceipt(`【副刊见报｜${lifeDate(item.edition.paidOn)}｜稿号 ${id}】\n「${item.title}」已登上《北平晨报》副刊。\n${item.manuscript || item.desc}${item.stampLine ? "\n" + item.stampLine : ""}\n稿费 ${item.edition.fee} 元已在网页入账，无需重复登记。\n${isApart() ? "你想着把剪报寄给许季衡，先跟他说一声。" : "你把这一期报纸摊开，请许季衡看看。"}`, "已复制见报回执");
+}
+
+const LIFE_GIFT_NAMES = { eve: "除夕", lantern: "元宵", dragon: "端午", qixi: "七夕", moon: "中秋", double: "重阳", desk: "案头发现", pay: "发薪日" };
+const LIFE_GIFT_STYLES = {
+  eve: {
+    home: ["红纸福字", "红纸上墨色未干，纸角压着一小块镇纸。", "门上若还空着，便贴这张罢。", "今年这一张，等你回来一同贴。"],
+    apart: ["折在信里的福字", "他托寄了一张折成四折的手写福字。"],
+    wartime: ["窄红纸上的福字", "纸裁得窄，福字却一个笔画也没有少。"]
+  },
+  lantern: {
+    home: ["一张走马灯画样", "纸上画着一盏走马灯，灯底藏了一道谜。", "谜底先欠着，猜不着再来问。", "你若猜不着，晚些我便来揭谜底。"],
+    apart: ["细笔画就的灯谜页", "他托寄一张灯谜页，还留了一处空白给你写谜底。"],
+    wartime: ["纸边画的小灯", "一截旧纸裁成了灯样，灯下还有个小小的谜。"]
+  },
+  dragon: {
+    home: ["粽子和两枚杏子", "一包粽子和两枚杏子用棉线扎在一处。", "粽子还有微温，搁凉了便不好吃。", "杏子替你挑过了，这两枚甜些。"],
+    apart: ["夹着艾叶的书签", "他托寄一枚夹了干艾叶的纸书签。"],
+    wartime: ["一束扎好的艾叶", "艾叶用旧棉线扎齐了，旁边留着半张字条。"]
+  },
+  qixi: {
+    home: ["刻了小星的木书签", "木片打磨得很薄，顶端刻着两三颗小星。", "纸容易卷边，这枚拿去夹书。", "背面留了两个小字，待无人时再翻来看。"],
+    apart: ["拓下星纹的纸书签", "他托寄了一枚手拓的书签，边角印着疏疏几颗星。"],
+    wartime: ["刻着一颗星的旧木片", "废木片磨平了，边上只刻一颗小星。"]
+  },
+  moon: {
+    home: ["一盒月饼", "盒里几块月饼排得齐整，另搁一页淡墨月景。", "铺里只余这几样，挑你爱吃的。", "月饼先切半块，另一半留到咱们赏月时。"],
+    apart: ["一页淡墨月夜小景", "他托寄一页手绘月景，上头是月和一枝窗边的树。"],
+    wartime: ["一页月下窗影", "只有一页素纸，屋檐与月影却画得很细。"]
+  },
+  double: {
+    home: ["一张墨菊小画", "纸上数枝墨菊，花梗留着几分秋风的斜意。", "这张试墨的，留给你罢。", "怕花折在路上，索性画一枝留给你。"],
+    apart: ["托寄的墨菊折页", "他托寄一纸墨菊，叠得正好能夹进信封。"],
+    wartime: ["旧信背面的秋菊", "他借了旧纸的背面，三两笔画成一枝秋菊。"]
+  },
+  desk: {
+    home: ["书里夹着的小画稿", "翻到书的夹页，里头有一张没画完的铅笔小景。", "前两日夹进去的，原来还在。", "我便想着，你迟早会翻到这一页。"],
+    apart: ["托寄的书页小稿", "他托人捎信，说从旧书里翻到一页小画，想着给你留着。"],
+    wartime: ["夹在旧书里的小画", "半张旧纸上留着两笔未落完的画。"]
+  }
+};
+let lifeGiftLink = null;
+
+function lifeFestival(day) {
+  const code = LIFE_GIFT_DATES[day];
+  return code && code !== "desk" ? LIFE_GIFT_NAMES[code] : "";
+}
+
+function lifeGiftKinds(day) {
+  if (!day || day < OPENING_DATE || lifeDayNumber(day) === null) return [];
+  return [LIFE_GIFT_DATES[day], day.endsWith(PAYDAY) ? "pay" : ""].filter(Boolean);
+}
+
+function lifeGiftId(code, day) {
+  return code === "pay" ? "pay-" + day.slice(0, 6) : (code === "desk" ? "desk-" : "holiday-") + day;
+}
+
+function matchLifeGiftLink(route, code, tone) {
+  const match = route.match(/^(local|overseas|abroad|domestic|wartime)-(\d{8})-([a-f0-9]{12})$/i);
+  if (!match) return;
+  const [, space, day, id] = match;
+  if (space !== state.space || day !== state.ymd || id.toLowerCase() !== state.saveId || !lifeGiftKinds(day).includes(code)) return;
+  lifeGiftLink = { id: state.saveId, space, day, code };
+  const save = loadSave(state.saveId);
+  const key = lifeGiftId(code, day);
+  if (tone === "1" && !save.life.gifts[key] && !save.life.giftTones[key]) {
+    save.life.giftTones[key] = true;
+    storeSave(state.saveId, save);
+  }
+}
+
+function lifeGiftDetails(save, code) {
+  const day = state.ymd;
+  const id = lifeGiftId(code, day);
+  const name = LIFE_GIFT_NAMES[code];
+  const apart = isApart();
+  const warm = Boolean(save.life.giftTones[id]);
+  let style = LIFE_GIFT_STYLES[code];
+  if (code === "pay") {
+    const titles = ["夹在账本里的书签", "账页边的一小张诗笺", "折成方胜的便条", "压在书底的一枚旧书签"];
+    const title = titles[Number(state.ym) % titles.length];
+    style = {
+      home: [title, "翻到账本最后一页，才发现里头另外夹了一样小东西。", "账目都在前头，这一页只你收着。", "今日忙着算账，竟忘了亲手拿给你。"],
+      apart: [title, "他留话说另托了一件小物，和这月的家用分开算。"]
+    };
+  }
+  const [baseTitle, baseScene, formal, close] = style.home;
+  const [title, scene] = apart ? style.apart : state.space === "wartime" && style.wartime ? style.wartime : [baseTitle, baseScene];
+  const line = apart ? "" : (warm ? close : formal);
+  return { id, code, name, title, scene, line, apart, claimed: Boolean(save.life.gifts[id]) };
+}
+
+function availableLifeGifts(save) {
+  return lifeGiftKinds(state.ymd).map(code => lifeGiftDetails(save, code)).filter(gift => !gift.claimed);
+}
+
+function renderLifeGifts(save) {
+  const gifts = availableLifeGifts(save);
+  const linked = lifeGiftLink && lifeGiftLink.id === state.saveId && lifeGiftLink.space === state.space && lifeGiftLink.day === state.ymd
+    ? lifeGiftDetails(save, lifeGiftLink.code) : null;
+  const arrival = document.getElementById("lifeGiftArrival");
+  const featured = linked ? [linked, ...gifts.filter(gift => gift.id !== linked.id)] : gifts;
+  const render = gift => {
+    const note = gift.apart ? "这里只记托寄消息，包裹还在等回音。" : gift.line;
+    const action = gift.claimed ? "这份已经记下了" : gift.apart ? "记下托寄消息" : "收入宝匣";
+    const heading = `<strong>${gift.name} · ${gift.title}</strong>`;
+    return `<p>${heading}</p><p>${gift.scene} ${note}</p>${gift.claimed ? `<p class="sec-meta">${action}</p>` : `<button type="button" class="mini-pill-btn" data-id="${gift.id}" onclick="claimLifeGift(this.dataset.id)">${action}</button>`}`;
+  };
+  arrival.hidden = !featured.length;
+  arrival.innerHTML = featured.length ? '<strong>今日惊喜</strong>' + featured.map(render).join("") : "";
+  for (const panelId of ["lifeDeskGift", "lifeLedgerGift"]) {
+    const panel = document.getElementById(panelId);
+    panel.hidden = !gifts.length;
+    panel.innerHTML = gifts.length ? "<strong>案头意外发现</strong>" + gifts.map(render).join("") : "";
+  }
+}
+
+function claimLifeGift(id) {
+  const save = loadSave(state.saveId);
+  const gift = availableLifeGifts(save).find(card => card.id === id);
+  if (!gift) return;
+  const date = lifeDate(state.ymd);
+  const title = gift.apart ? `${gift.name}托寄消息 · ${gift.title}` : gift.title;
+  const text = gift.apart
+    ? `你记下许季衡托寄「${gift.title}」的消息。\n${gift.scene}包裹收件情况仍等正式回音。`
+    : `${gift.scene}\n你收下「${gift.title}」。他留话说：「${gift.line}」`;
+  save.life.gifts[id] = true;
+  appendArchiveRecord(save, gift.apart ? "letter" : "token", date, title, text, false);
+  storeSave(state.saveId, save);
+  renderArchiveList();
+  showToast(gift.apart ? "托寄消息已存入尺素匣" : "小物件已收入宝匣", "archive");
+  void copyStoryReceipt(`【${gift.name}小发现】\n${text}`, "已收下并复制回执");
+}
+function openLifeSection(name) {
+  if (name === "press") {
+    switchTab(document.querySelector('[data-tab="tab-yawan"]'));
+    switchYawanSub("press");
+  } else {
+    switchTab(document.querySelector('[data-tab="tab-chuanshu"]'));
+    switchMailSub(name);
+  }
+}
+
+function offerLifeLowCash(message) {
+  const hint = document.getElementById("lifeLowCash");
+  hint.hidden = false;
+  hint.scrollIntoView?.({ block: "nearest" });
+  showToast(message, "lowCash");
+}
+
+function renderLifeOracle(sign) {
+  const target = document.getElementById("lifeOracleActions");
+  const available = sign && /^(中平|下签|下下)/.test(sign.rank);
+  target.hidden = !available;
+  target.innerHTML = !available ? "" : isApart() ? '<button type="button" class="mini-pill-btn" onclick="openLifeSection(\'mail\')">去写封短笺</button>' : '<button type="button" class="mini-pill-btn" onclick="openLifeSection(\'food\')">去备一盏茶</button>';
+}
+
+function lifeSeason(name) {
+  const month = Number(state.ym.slice(4));
+  const north = state.space === "local" || state.space === "overseas";
+  if (/龙井|春笋/.test(name) && month >= 3 && month <= 5) return "春时鲜";
+  if (/酸梅|凉糕|冷饮/.test(name) && month >= 6 && month <= 8) return "消暑";
+  if (/栗|桂花|月饼/.test(name) && month >= 9 && month <= 11) return "秋时鲜";
+  if (/羊肉|腊味|腊肉|火锅/.test(name) && (month <= 2 || month === 12)) return north ? "北平冬味" : "冬日暖食";
+  return "";
+}
+
+function lifeSeasonMarkup(name) {
+  const mark = lifeSeason(name);
+  return mark ? `<small class="life-label">${mark}</small>` : "";
+}
+
+function lifeFoodEntries(save) {
+  const entries = save.fridge.filter(item => item.id && item.quantity > 0).map(item => ({ id: item.id, title: item.name, date: item.date, fridge: true }));
+  const bought = save.items.event.filter(item => item.tableFood === true || (/^购于 /.test(item.date || "") && /茶|糕|酥|面包|点心|饼|糖|果脯|芝士|巧克力|咖啡|杏脯|萨其马|果冻/.test(item.title)));
+  return entries.concat(bought).filter(item => {
+    const date = String(item.date || "").match(/\b(\d{4})\.(\d{2})\.(\d{2})\b/);
+    if (date && state.ymd) return date.slice(1).join("") <= state.ymd;
+    return !getRecordMonth(item) || getRecordMonth(item) <= state.ym;
+  })
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+}
+
+function lifeTableText(item) {
+  const action = item.fridge ? "做了一道热食" : "摆上桌佐茶";
+  const ending = isApart() ? "你独自用了一回，想着日后可以写进家书。" : "你备好碗碟，问他要不要一同尝尝。";
+  return `【采买接灶台】\n你取出此前采买的「${item.title}」${action}。${ending}`;
+}
+
+function renderLifeFood(save) {
+  const entries = lifeFoodEntries(save);
+  const panel = document.getElementById("lifeFreshTable");
+  panel.hidden = !entries.length;
+  const current = entries.find(item => item.id === lifeSelection);
+  if (!current) lifeSelection = "";
+  panel.innerHTML = !entries.length ? "" : `<label>用先前买回的东西备一桌<select class="paper-select" onchange="selectLifeFood(this.value)"><option value="">挑一件</option>${entries.map(item => `<option value="${escapeHTML(item.id)}" ${item.id === lifeSelection ? "selected" : ""}>${escapeHTML(item.title)}${lifeSeason(item.title) ? " · " + lifeSeason(item.title) : ""}</option>`).join("")}</select></label>${current ? `<p class="sec-meta">${escapeHTML(lifeTableText(current))}</p><button type="button" class="mini-pill-btn" onclick="serveLifeFood()">确认端上桌并复制回执</button>` : ""}`;
+}
+
+function selectLifeFood(id) {
+  lifeSelection = id;
+  renderLifeFood(loadSave(state.saveId));
+}
+
+function serveLifeFood() {
+  const save = loadSave(state.saveId);
+  const item = lifeFoodEntries(save).find(entry => entry.id === lifeSelection);
+  if (!item) { renderLifeFood(save); return; }
+  if (item.fridge) {
+    const stock = save.fridge.find(entry => entry.id === item.id);
+    if (--stock.quantity <= 0) save.fridge = save.fridge.filter(entry => entry.id !== item.id);
+  } else {
+    rememberRemovedRecords(save, "event", save.items.event.filter(entry => entry.id === item.id));
+    save.items.event = save.items.event.filter(entry => entry.id !== item.id);
+  }
+  const text = lifeTableText(item);
+  appendArchiveRecord(save, "event", `下厨 · ${formatStoryDate(state)}`, `上桌 · ${item.title}`, text, false);
+  storeSave(state.saveId, save);
+  lifeSelection = "";
+  renderFridge();
+  renderArchiveList();
+  showToast("已端上桌并记入食单", "cook");
+  void copyStoryReceipt(text, "已复制端菜回执");
+}
+
+function lifePawnQuote(item) {
+  const original = item.purchasePrice ?? Number(item.desc?.match(/花费\s*([\d.]+)\s*元购得/)?.[1]);
+  const amount = Number.isFinite(original) && original > 0 ? Math.max(.5, roundMoney(original * .45)) : 1;
+  return { amount, redeem: roundMoney(amount + Math.max(.1, amount * .1)) };
+}
+
+function renderLifePawn(save) {
+  const names = { local: "北平 · 裕泰当铺", overseas: "北平 · 裕泰当铺", abroad: "芝加哥 · 街角典当铺", domestic: "所在城镇 · 当铺", wartime: "南下老街 · 当铺" };
+  document.getElementById("lifePawnTitle").textContent = names[state.space];
+  const target = document.getElementById("lifePawnBody");
+  const selected = target.querySelector("select")?.value;
+  const ward = save.items.wardrobe;
+  const chosen = lifeItem(save, "wardrobe", selected);
+  const quote = chosen && lifePawnQuote(chosen);
+  const local = save.life.pawns.filter(pawn => pawn.space === state.space || (["local", "overseas"].includes(pawn.space) && ["local", "overseas"].includes(state.space)));
+  target.innerHTML = `${ward.length ? `<label>用哪件衣饰周转<select class="paper-select" id="lifePawnItem" onchange="renderLifePawn(loadSave(state.saveId))"><option value="">挑一件再看价</option>${ward.map(item => `<option value="${escapeHTML(item.id)}" ${item.id === selected ? "selected" : ""}>${escapeHTML(item.title)}</option>`).join("")}</select></label>` : '<p class="sec-meta">当前宝匣里没有可典当的衣饰。</p>'}${quote ? `<p>当得 ${quote.amount} 元，赎回需 ${quote.redeem} 元。</p><button type="button" class="mini-pill-btn" onclick="pawnLifeItem()">确认活当</button>` : ""}${local.map(pawn => `<p>${escapeHTML(pawn.item.title)} · 赎价 ${pawn.redeem} 元 <button type="button" class="mini-pill-btn" data-id="${escapeHTML(pawn.id)}" onclick="redeemLifePawn(this.dataset.id)">确认赎回</button></p>`).join("")}<div class="life-tools"><button type="button" class="mini-pill-btn" onclick="openSavedSubModal('pawn')">典当留底</button></div>`;
+}
+
+function pawnLifeItem() {
+  const save = loadSave(state.saveId);
+  const id = document.getElementById("lifePawnItem")?.value;
+  const item = lifeItem(save, "wardrobe", id);
+  if (!item) return;
+  const { amount, redeem } = lifePawnQuote(item);
+  const date = formatStoryDate(state);
+  save.life.pawns.unshift({ id: newRecordId(), item, space: state.space, redeem });
+  save.items.wardrobe = save.items.wardrobe.filter(entry => entry.id !== id);
+  if (save.life.wear?.id === id) save.life.wear = null;
+  applyCashChange(save, amount, `典当：${item.title}`, date);
+  appendArchiveRecord(save, "event", `典当 · ${date}`, item.title, `已活当，当得 ${amount} 元，赎价 ${redeem} 元。`, false);
+  storeSave(state.saveId, save);
+  updateCashDisplays();
+  renderArchiveList();
+  showToast(`已活当并记入 ${amount} 元`, "ledger");
+}
+
+function redeemLifePawn(id) {
+  const save = loadSave(state.saveId);
+  const pawn = save.life.pawns.find(entry => entry.id === id);
+  if (!pawn || !(pawn.space === state.space || (["local", "overseas"].includes(pawn.space) && ["local", "overseas"].includes(state.space)))) return;
+  if (save.cash < pawn.redeem) { offerLifeLowCash("现银不足以赎回这件旧物"); return; }
+  const date = formatStoryDate(state);
+  save.life.pawns = save.life.pawns.filter(entry => entry.id !== id);
+  if (!lifeItem(save, "wardrobe", pawn.item.id)) save.items.wardrobe.unshift(pawn.item);
+  applyCashChange(save, -pawn.redeem, `赎回：${pawn.item.title}`, date);
+  appendArchiveRecord(save, "event", `赎回 · ${date}`, pawn.item.title, `已支付 ${pawn.redeem} 元并取回原物。`, false);
+  storeSave(state.saveId, save);
+  updateCashDisplays();
+  renderArchiveList();
+  showToast("旧物已赎回宝匣", "archive");
+}
+
+function atLifeTreasureMarket() {
+  return (state.space === "local" || state.space === "overseas") && state.currentPlace?.id === "liulichang";
+}
+
+function buyLifeTreasure() {
+  if (!atLifeTreasureMarket()) return;
+  const save = loadSave(state.saveId);
+  if (save.life.treasure) return;
+  if (save.cash < LIFE_TREASURE_PRICE) { offerLifeLowCash("现银不足以淘一件旧物"); return; }
+  const draw = Math.random();
+  const choice = draw < .40 ? 0 : draw < .75 ? 1 : draw < .85 ? 2 : 3;
+  applyCashChange(save, -LIFE_TREASURE_PRICE, "琉璃厂淘旧物", formatStoryDate(state));
+  save.life.treasure = { choice, on: formatStoryDate(state) };
+  storeSave(state.saveId, save);
+  updateCashDisplays();
+  renderLifeTreasure(save);
+}
+
+function claimLifeTreasure() {
+  if (!atLifeTreasureMarket()) return;
+  const save = loadSave(state.saveId);
+  const pending = save.life.treasure;
+  if (!pending) return;
+  const loot = LIFE_TREASURES[pending.choice];
+  appendArchiveRecord(save, "token", `购于 ${pending.on}`, loot.title, loot.desc, false);
+  if (loot.material) save.items.token[0].material = loot.material;
+  save.life.treasure = null;
+  storeSave(state.saveId, save);
+  renderArchiveList();
+  showToast(`淘到「${loot.title}」，已收入宝匣`, "shop");
+}
+
+function renderLifeTreasure(save) {
+  document.getElementById("lifeTreasure").hidden = !atLifeTreasureMarket();
+  document.getElementById("lifeTreasureBuy").hidden = Boolean(save.life.treasure);
+  document.getElementById("lifeTreasureReveal").hidden = !save.life.treasure;
+  document.getElementById("lifeTreasureUnder").textContent = save.life.treasure ? LIFE_TREASURES[save.life.treasure.choice].title : "";
+  const canvas = document.getElementById("lifeTreasureCanvas");
+  const key = save.life.treasure ? `${state.saveId}/${save.life.treasure.on}/${save.life.treasure.choice}` : "";
+  if (key && canvas.dataset.key !== key) {
+    const ctx = canvas.getContext("2d");
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "#b5a28a";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  canvas.dataset.key = key;
+}
+
+function scratchLifeCanvas(canvas, clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const ctx = canvas.getContext("2d");
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.beginPath();
+  ctx.arc((clientX - rect.left) * canvas.width / rect.width, (clientY - rect.top) * canvas.height / rect.height, 16, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function bindLifeTreasureCanvas() {
+  const canvas = document.getElementById("lifeTreasureCanvas");
+  canvas.addEventListener("pointerdown", event => {
+    canvas.setPointerCapture(event.pointerId);
+    scratchLifeCanvas(canvas, event.clientX, event.clientY);
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (canvas.hasPointerCapture(event.pointerId)) scratchLifeCanvas(canvas, event.clientX, event.clientY);
+  });
+}
+
+function renderLife(save) {
+  const active = lifeCurrentItems(save);
+  const status = document.getElementById("lifeStatus");
+  status.textContent = [active.wear && `今日穿戴 · ${active.wear.title}`, active.display && `案头 · ${active.display.title}`].filter(Boolean).join("　");
+  status.hidden = !status.textContent;
+  renderLifeSeals(save);
+  renderLifeFood(save);
+  renderLifeGifts(save);
+  renderLifePress(save);
+  renderLifePawn(save);
+  renderLifeTreasure(save);
+}
+
 window.addEventListener("DOMContentLoaded", () => {
+  bindLifeTreasureCanvas();
   initAll();
   window.yawanCompanion = initXuCompanion();
+  if (state.lifeNewEditions) showToast(`本期副刊已有 ${state.lifeNewEditions} 篇新稿见报`, "published");
 });
 </script>
 </body>

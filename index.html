@@ -505,6 +505,16 @@
     padding: 0;
   }
 
+  textarea.receipt-supplement {
+    margin-top: 8px;
+    min-height: 54px;
+  }
+
+  .receipt-supplement::placeholder {
+    color: var(--ink-muted);
+    opacity: 1;
+  }
+
   .paper-input, .paper-textarea, .paper-select {
     width: 100%;
     background: #fffdf9;
@@ -775,6 +785,24 @@
     overflow-y: auto;
     padding: 16px;
     box-shadow: 0 12px 32px rgba(32, 24, 18, 0.25);
+  }
+
+  #quickReceipt {
+    width: calc(100% - 32px);
+    color: var(--ink-dark);
+  }
+
+  #quickReceipt::backdrop {
+    background: rgba(32, 24, 18, 0.55);
+  }
+
+  #quickReceiptPreview {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 32vh;
+    max-height: 32dvh;
+    overflow: auto;
+    margin: 12px 0 0;
   }
 
   .modal-help {
@@ -1207,6 +1235,7 @@
     <button type="button" class="st-pill save-badge" id="badgeSave" onclick="openModal('saveModal')">🗂️ 档号：未绑定</button>
   </div>
   <button type="button" id="outfitTopSummary" class="mini-pill-btn" onclick="openOutfit()" hidden></button>
+  <button type="button" id="latestQuickReceipt" class="mini-pill-btn" onclick="reopenQuickReceipt()" hidden>最近回执</button>
   <p class="life-state" id="lifeStatus" hidden></p>
   <section id="lifeGiftArrival" class="life-panel" aria-label="今日惊喜" aria-live="polite" hidden></section>
 </div>
@@ -1243,15 +1272,16 @@
 
       <div class="dashed-box" id="yaqianBox">
         <div class="dashed-hint">
-          <span>✍️ 这一幕（可直接改字）：</span>
+          <span>✍️ 拾景（可直接改字）：</span>
           <span class="status-dot" id="yaqianStatus">草稿中</span>
         </div>
         <textarea class="dashed-textarea" id="yaqianPreview" oninput="markDraftDirty('yaqian')"></textarea>
+        <textarea class="paper-textarea receipt-supplement" rows="2" data-receipt-supplement id="yaqianReceiptNote" aria-label="回执补写（可留空）" placeholder="可补一句动作或台词，例如：我把书往他手边推了推。"></textarea>
       </div>
 
       <div class="two-btn-row">
         <button class="btn-ink" onclick="confirmYaqianDraft()">✅ 确定这一幕</button>
-        <button class="btn-cinnabar" onclick="copyReceiptFrom('yaqianPreview', 'yaqian')">📋 复制这一幕</button>
+        <button class="btn-cinnabar" onclick="copyReceiptFrom('yaqianPreview', 'yaqian')">📋 复制拾景回执</button>
       </div>
     </div>
   </div>
@@ -1293,11 +1323,12 @@
             <span class="status-dot" id="tripStatus">草稿中</span>
           </div>
           <textarea class="dashed-textarea" id="tripPreview" oninput="markDraftDirty('trip')"></textarea>
+          <textarea class="paper-textarea receipt-supplement" rows="2" data-receipt-supplement id="tripReceiptNote" aria-label="回执补写（可留空）" placeholder="可写何时动身、是否邀他同去，或你想说的话。"></textarea>
         </div>
 
         <div class="two-btn-row">
           <button class="btn-ink" onclick="confirmAndSaveTrip()">✅ 确定并存档</button>
-          <button class="btn-cinnabar" onclick="copyReceiptFrom('tripPreview', 'trip')">📋 复制出发路线</button>
+          <button class="btn-cinnabar" onclick="copyReceiptFrom('tripPreview', 'trip')">📋 复制出行计划</button>
         </div>
       </div>
 
@@ -1323,6 +1354,7 @@
             <span class="status-dot" id="buyStatus">待结账</span>
           </div>
           <textarea class="dashed-textarea" id="buyPreview" oninput="markDraftDirty('buy')"></textarea>
+          <textarea class="paper-textarea receipt-supplement" rows="2" data-receipt-supplement id="buyReceiptNote" aria-label="回执补写（可留空）" placeholder="可写你怎么收好这件物品，或想把它送给谁。"></textarea>
         </div>
 
         <div class="two-btn-row">
@@ -1369,6 +1401,7 @@
           <span class="status-dot" id="oracleStatus">草稿中</span>
         </div>
         <textarea class="dashed-textarea" id="oraclePreview" oninput="markDraftDirty('oracle')"></textarea>
+        <textarea class="paper-textarea receipt-supplement" rows="2" data-receipt-supplement id="oracleReceiptNote" aria-label="回执补写（可留空）" placeholder="可写你收起签纸，或打算把它递给谁看。"></textarea>
       </div>
 
       <div class="two-btn-row">
@@ -1410,15 +1443,16 @@
 
       <div class="dashed-box" id="mailBox">
         <div class="dashed-hint">
-          <span>✍️ 传书预览（可直接在框内润色）：</span>
+          <span>✍️ 信稿预览（可直接润色）：</span>
           <span class="status-dot" id="mailStatus">草稿中</span>
         </div>
         <textarea class="dashed-textarea" id="mailPreview" oninput="markDraftDirty('mail')"></textarea>
+        <textarea class="paper-textarea receipt-supplement" rows="2" data-receipt-supplement id="mailReceiptNote" aria-label="回执补写（可留空）" placeholder="可写递给他或寄出信的动作，例如：我把信交给了邮差。"></textarea>
       </div>
 
       <div class="two-btn-row">
-        <button class="btn-ink" onclick="confirmAndSaveMail()">✅ 确定并存档</button>
-        <button class="btn-cinnabar" onclick="copyReceiptFrom('mailPreview', 'mail')">📋 复制这封字条/信件</button>
+        <button class="btn-ink" onclick="confirmAndSaveMail()">✅ 确定信稿</button>
+        <button class="btn-cinnabar" onclick="copyReceiptFrom('mailPreview', 'mail')">📋 复制信稿</button>
       </div>
       <div id="parcelDesk" class="dashed-box">
         <div class="sec-head">
@@ -1452,6 +1486,7 @@
           <span class="status-dot" id="cookStatus">待下厨</span>
         </div>
         <textarea class="dashed-textarea" id="cookPreview" oninput="markDraftDirty('cook')"></textarea>
+        <textarea class="paper-textarea receipt-supplement" rows="2" data-receipt-supplement id="cookReceiptNote" aria-label="回执补写（可留空）" placeholder="可写菜端到哪里、递给谁，或端菜时说的话。"></textarea>
       </div>
 
       <div class="two-btn-row">
@@ -1478,6 +1513,7 @@
           <span class="status-dot" id="foodStatus">草稿中</span>
         </div>
         <textarea class="dashed-textarea" id="foodPreview" oninput="markDraftDirty('food')"></textarea>
+        <textarea class="paper-textarea receipt-supplement" rows="2" data-receipt-supplement id="foodReceiptNote" aria-label="回执补写（可留空）" placeholder="可写你何时开饭，或要邀谁同桌。"></textarea>
       </div>
 
       <div class="two-btn-row">
@@ -1546,6 +1582,7 @@
             <span class="status-dot" id="ledgerStatus">待扣款</span>
           </div>
           <textarea class="dashed-textarea" id="ledgerPreview" style="min-height:105px;" oninput="markDraftDirty('ledger')"></textarea>
+          <textarea class="paper-textarea receipt-supplement" rows="2" data-receipt-supplement id="ledgerReceiptNote" aria-label="回执补写（可留空）" placeholder="可写交账时说的话，或你想问的一笔开支。"></textarea>
         </div>
 
         <div class="two-btn-row">
@@ -1606,6 +1643,7 @@
           <span class="status-dot" id="sealStatus">待盖印</span>
         </div>
         <textarea class="dashed-textarea" id="sealPreview" style="min-height:58px;" oninput="markDraftDirty('seal')"></textarea>
+        <textarea class="paper-textarea receipt-supplement" rows="2" data-receipt-supplement id="sealReceiptNote" aria-label="回执补写（可留空）" placeholder="可写你怎么用这方印，或打算拿给谁看。"></textarea>
       </div>
 
       <div class="two-btn-row">
@@ -1641,6 +1679,7 @@
           <span class="status-dot" id="pressStatus">待确定</span>
         </div>
         <textarea class="dashed-textarea" id="pressPreview" style="min-height:66px;" oninput="markDraftDirty('press')"></textarea>
+        <textarea class="paper-textarea receipt-supplement" rows="2" data-receipt-supplement id="pressReceiptNote" aria-label="回执补写（可留空）" placeholder="可写你想给谁看这篇稿，或何时准备交稿。"></textarea>
       </div>
       <div class="two-btn-row">
         <button class="btn-ink" onclick="confirmAndSavePress()">✅ 确定并存档</button>
@@ -1676,6 +1715,7 @@
             <p class="sec-meta" id="outfitDateHint" hidden>可以先试搭。打开带具体剧情日期的入口后，即可保存。</p>
             <div class="chip-row" id="outfitSelection" aria-label="已选衣饰"></div>
             <textarea class="dashed-textarea" id="outfitText" maxlength="240" aria-label="穿搭描述" oninput="if(outfitDraft) outfitDraft.text=this.value"></textarea>
+            <textarea class="paper-textarea receipt-supplement" rows="2" data-receipt-supplement id="outfitReceiptNote" aria-label="回执补写（可留空）" placeholder="可写换好衣裳后要去哪里，或想同谁说句话。"></textarea>
             <div class="two-btn-row"><button type="button" id="outfitSave" class="btn-ink" onclick="saveTodayOutfit()">保存今日穿搭</button><button type="button" id="outfitReceipt" class="btn-cinnabar" onclick="copyTodayOutfit()">复制穿搭回执</button></div>
           </section>
         </div>
@@ -1824,6 +1864,18 @@
   </div>
 </div>
 
+<dialog class="modal-card" id="quickReceipt" aria-labelledby="quickReceiptTitle">
+  <div class="sec-head">
+    <h2 class="sec-title" id="quickReceiptTitle">雅玩回执</h2>
+    <button class="mini-pill-btn" type="button" onclick="this.closest('dialog').close()" autofocus>关闭</button>
+  </div>
+  <p class="dashed-box" id="quickReceiptPreview"></p>
+  <textarea class="paper-textarea receipt-supplement" id="quickReceiptNote" rows="2"
+    aria-label="回执补写（可留空）" oninput="quickReceiptDraft.note = this.value"></textarea>
+  <p id="quickReceiptError" class="sec-meta" role="status" hidden></p>
+  <button class="btn-cinnabar" type="button" id="quickReceiptCopy" onclick="copyQuickReceipt()">复制回执</button>
+</dialog>
+
 <div class="xu-companion" id="xuCompanion" data-render="image" data-pose="idle" aria-label="许季衡">
   <div class="xu-bubble" id="xuBubble" role="status" aria-live="polite" hidden></div>
   <span class="xu-emblem" aria-hidden="true">平甫</span>
@@ -1930,46 +1982,36 @@ const SCENE_GRAMMAR = {
     ],
     place: [
       "槐树胡同正房临窗的罗汉床边", "东厢书房金兰红漆书案旁",
-      "北平大学红楼静悄悄的廊檐下", "琉璃厂海王村公园的旧书摊前",
+      "北京大学红楼静悄悄的廊檐下", "琉璃厂海王村公园的旧书摊前",
       "东安市场玻璃柜台明亮的走廊旁", "中山公园来今雨轩临水竹椅边",
-      "什刹海傍晚微风拂面的堤岸柳树下", "前门外老字号绸缎庄与南纸店门口"
+      "什刹海堤岸的柳树下", "前门外老字号绸缎庄与南纸店门口"
     ],
-    action_tpl: ["手边正放着{item}，{hand_act}"],
     item: [
       "一包刚出炉还烫手的玫瑰枣泥酥", "一只走时清脆的黄铜老怀表",
-      "半盏泡开茉莉花瓣的白瓷盖碗茶", "两张刚买好的真光电影院楼座票",
+      "半盏泡开茉莉花瓣的白瓷盖碗茶", "一张真光电影院节目单",
       "一盒新研开的朱砂印泥与半方青田石", "一本夹着干银杏叶的旧线装诗集",
       "一把画着水墨兰草的苏绣团扇", "几颗刚剥好壳的饱满核桃仁"
     ],
-    hand_act: [
-      "你抬手替他拂去长衫肩头落下的微尘，指尖顺势在领口停了半瞬",
-      "你故意把一颗极酸的话梅混进甜点心里推到他手边，偏头看他接不接",
-      "你趁他低头翻书时，伸手按住他正准备翻页的手腕把一张字条压了上去",
-      "你端起温好的桂花酿凑近他手边，指背不经意擦过他微凉的手指",
-      "你抬手轻轻扯了扯他的长衫袖角，指着前头新奇玩意示意他停步",
-      "你举起刚挑好的一样小物在他眼前晃了晃，笑盈盈地问他眼光如何",
-      "你见他揉着眉心有些疲惫，顺手绕到身后替他轻轻按了按太阳穴"
-    ],
     encounter_tpl: {
       "日常温情": [
-        "四下里安安静静，只有风吹树叶的沙沙声，正是二人独处的好光景。",
-        "院里的{servant_or_pet}刚巧走开，廊下只余你们二人并肩而立。",
-        "街市喧嚣隔在半条巷子外，眼下这方寸之地格外清净。"
+        "四下里安安静静，只有风吹树叶的沙沙声。",
+        "廊下暂时无人经过。",
+        "街市喧嚣隔在半条巷子外。"
       ],
       "俏皮试探": [
-        "你故意凑近了半步，借着递东西的姿势把距离拉得极近。",
-        "你眼尾微挑盯着他的神色，存心想看这位端方君子今日会如何接招。",
-        "你把嗓音压得又轻又软，只在他耳畔留下半句没说完的话。"
+        "桌边搁着一件小物。",
+        "书下露出半截字条。",
+        "信笺边留着半行空白。"
       ],
       "故人偶遇": [
-        "恰在此时，撞见同院的{scholar_npc}正{npc_state}，似乎{npc_hook}。",
-        "不远处，{press_npc}端着茶杯朝这边点头示意，手里拿着{npc_obj}，似乎{npc_hook}。",
-        "巷口处，{servant_npc}正{npc_state}，一转眼看见你们便凑了过来。"
+        "{scholar_npc}在不远处停步。",
+        "{press_npc}手里拿着{npc_obj}。",
+        "{servant_npc}在巷口停步。"
       ],
       "1933北平暗流": [
-        "路过{secret_spot}时，撞见{spy_npc}正盯着文学院的师生名录低声交谈，察觉有人靠近便立刻合上了记事本。",
-        "在旧书摊翻书时，意外从一册线装书夹层里抖落半张{secret_obj}，墨迹竟还是新的。",
-        "街口突然响起一阵急促的哨声，几个抱着书箱的青年学生正被巡警拦在巷口盘查。"
+        "墙上新贴了晨报号外。",
+        "旧书摊摆着线装书。",
+        "街口有青年学生抱着书箱走过。"
       ]
     },
     servant_or_pet: ["陈妈", "檐下的画眉鸟", "院里的狸花猫"],
@@ -1981,36 +2023,22 @@ const SCENE_GRAMMAR = {
     npc_hook: ["正要找许季衡商议系里的新变动", "神色间似乎有桩难言之隐要托付", "顺道带来了一则北平城里的新鲜消息"],
     secret_spot: ["东交民巷使馆界外围", "前门大街电报局门口", "琉璃厂后巷"],
     spy_npc: ["两个穿便衣、操着生硬汉语的陌生人", "一名戴礼帽的神秘男子"],
-    secret_obj: ["印着加密电码的油印传单", "标着城防路线的旧地图残片"],
-    tail: [
-      "只开了个头，看他会如何接你这句话。",
-      "不急不缓地试探他的反应。",
-      "留几分余地，看他今日是端着架子还是先软下来。",
-      "把话头顺势递到他手边。"
-    ]
+    secret_obj: ["印着加密电码的油印传单", "标着城防路线的旧地图残片"]
   },
 
   overseas: {
     filters: ["北平独居日常", "越洋思念起手", "故人往来", "1933时局风声"],
     time_tpl: ["{day_part}，{light_detail}"],
-    day_part: ["跨洋平信寄出后的某个傍晚", "北平微风拂过天井的午后", "深夜煤油灯火微黄、四周万籁俱寂时", "清晨邮差刚敲响胡同院门那会儿"],
+    day_part: ["傍晚案头摊着信笺时", "北平微风拂过天井的午后", "深夜煤油灯火微黄、四周万籁俱寂时", "清晨胡同院门外有脚步声时"],
     light_detail: ["案头摊开着刚铺好的红格信笺", "茶壶里还温着一壶茉莉香片", "窗外远远传来有轨电车铛铛声", "月光正静静照在空了一半的书案上"],
     place: ["槐树胡同正房安静的书桌前", "北平邮政总局营业厅的木柜台外", "琉璃厂南纸店挑选信笺的货架旁", "东安市场挑拣干桂花与点心的摊子前"],
-    action_tpl: ["手边正放着{item}，{hand_act}"],
-    item: ["他临行前留下的黄铜旧怀表", "一盒刚晒干准备寄往大洋彼岸的北平桂花", "厚厚一沓写满近况的航空信纸", "一叠刚领到的稿费银元与小账本"],
-    hand_act: [
-      "你指尖摩挲着怀表盖子上的刻痕，提笔在信笺上落下第一行字",
-      "你把晒干的桂花仔细包进油纸袋，打算连同家书一道寄往芝加哥",
-      "你清点着小院的账目与进项，嘴角带着几分独当一面的从容笑意",
-      "你嫌他上一封信写得太短，决定写几句嘴硬心软的近况逗逗他"
-    ],
+    item: ["他临行前留下的黄铜旧怀表", "一盒刚晒干准备寄往大洋彼岸的北平桂花", "厚厚一沓写满近况的航空信纸", "一本小账本"],
     encounter_tpl: {
       "北平独居日常": ["陈妈刚端来一碗热腾腾的莲子羹，把四合院打理得井井有条。"],
-      "越洋思念起手": ["夜色渐深，你把信纸折好封入信封，在邮票旁画了个只有你们俩懂的小记号。"],
-      "故人往来": ["恰逢卢子敬主编或女学堂好友托人捎信，邀你周末去中山公园茶叙。"],
-      "1933时局风声": ["今日《北平晨报》头版登出了华北局势的新消息，你特意剪下那块报角夹进了信封里。"]
-    },
-    tail: ["让这封越洋家书替你去见他。", "看看隔着大洋，他拆信时会作何感想。"]
+      "越洋思念起手": ["夜色渐深，信纸已折好封入信封，尚未寄出。"],
+      "故人往来": ["卢子敬主编或女学堂好友托人捎来一张便条。"],
+      "1933时局风声": ["今日《北平晨报》头版登出了华北局势的新消息。"]
+    }
   },
 
   abroad: {
@@ -2019,65 +2047,41 @@ const SCENE_GRAMMAR = {
     day_part: ["异国暮色渐浓的傍晚", "密歇根湖畔微风拂面的午后", "异国寓所壁炉烧得暖融融的深夜", "周末教堂钟声敲响的晴朗清晨"],
     light_detail: ["街灯在薄雾里晕开暖黄光圈", "玻璃窗上蒙着一层细密的白雾", "留声机里正放着舒缓的西洋小调", "阳光穿过梧桐叶洒在红砖人行道上"],
     place: ["租住公寓暖气炉边的绒面沙发旁", "大学图书馆古籍与东方学阅览室门口", "街角挂着铜铃的西洋点心铺橱窗外", "芝加哥百年进步世界博览会中国展馆前", "唐人街老字号茶庄与南北货铺子里"],
-    action_tpl: ["手边正拿着{item}，{hand_act}"],
     item: ["两杯刚煮好还冒着热气的肉桂可可", "一本写满英文批注与速写的笔记本", "一罐刚从唐人街淘来的西湖龙井茶叶", "两条刚挑好的羊绒围巾"],
-    hand_act: [
-      "你伸手替他理了理微乱的毛呢大衣衣领，顺势替他系好围巾",
-      "你笑他分不清异国厨房的调料罐，挽起袖子接过他手里的木勺",
-      "你挽住他的胳膊凑近橱窗，指着里头新奇的西洋玩意儿小声打趣",
-      "你把刚买的热咖啡塞进他微凉的掌心，抬头直勾勾望着他笑"
-    ],
     encounter_tpl: {
       "异国同住日常": ["街上的喧嚣隔着门板静了下来，屋里有一会儿说话的工夫。"],
-      "街头与画廊": ["在画廊展厅里，一位金发洋人教授正礼貌却带着几分傲慢打量着你们，似乎想上来搭话。"],
-      "唐人街烟火": ["茶庄的老华侨掌柜听出你们的北平口音，热情地拉着你们打听故乡近况。"],
-      "1933芝加哥世博": ["世博会展厅外，几位同样留美的中国青年学者正聚在一起激烈讨论国内局势。"]
-    },
-    tail: ["在异国他乡把日子过出热气。", "看他眼底露出几分温柔笑意。"]
+      "街头与画廊": ["画廊展厅里，一位洋人教授站在展品前。"],
+      "唐人街烟火": ["茶庄掌柜在柜台后招呼客人。"],
+      "1933芝加哥世博": ["世博会展厅外有几位中国青年学者走过。"]
+    }
   },
 
   domestic: {
     filters: ["两地家书牵挂", "异地生计打理", "远方消息钩子"],
     time_tpl: ["{day_part}，{light_detail}"],
-    day_part: ["城里早已安静下来的深夜", "南方细雨淅沥滴水的黄昏", "巷口第一家铺子刚开张的清晨", "收到报平安电报的午后"],
+    day_part: ["城里早已安静下来的深夜", "南方细雨淅沥滴水的黄昏", "巷口第一家铺子刚开张的清晨", "午后电报局柜台前排队时"],
     light_detail: ["一豆油灯在书案上轻轻摇晃", "窗外青石板巷子里静悄悄的", "收音机里正播报着低沉的时局新闻"],
     place: ["临时寓所的窄小书桌前", "邮政与电报局柜台外", "贴着一盏小灯的窗台边", "青石板老街的茶铺廊檐下"],
-    action_tpl: ["手边正放着{item}，{hand_act}"],
-    item: ["一封盖着异地邮戳的厚家书", "一方叠得整整齐齐的素白棉帕", "几张家用账单", "一包晒干的家乡茶叶与干桂花"],
-    hand_act: [
-      "你拆开信封逐字读完，立刻提笔在信纸背面写下你的回应",
-      "你把家乡茶叶与棉帕仔细缝进布包，准备托可靠同乡捎过去",
-      "你留意到他寄来的家用数目有异，蹙眉决定暗中打听他的近况",
-      "你亲手在信末画了个只有你们俩才懂的小记号，折好封口"
-    ],
+    item: ["一沓空白信纸", "一方叠得整整齐齐的素白棉帕", "几张家用账单", "一包晒干的家乡茶叶与干桂花"],
     encounter_tpl: {
-      "两地家书牵挂": ["山河阻隔，唯有一纸家书能稍慰两地相思。"],
-      "异地生计打理": ["林致远赶来捎信，带来一封托他转交的信。"],
-      "远方消息钩子": ["在电报局门口遇见一位过路熟人，听说他刚从对方所在的城里回来。"]
-    },
-    tail: ["盼着早日收到他的平安回音。", "把眼下的日子稳稳撑住。"]
+      "两地家书牵挂": ["案头放着一封未寄出的家书。"],
+      "异地生计打理": ["邮差送来一封转交的信。"],
+      "远方消息钩子": ["电报局柜台外排着几个人。"]
+    }
   },
 
   wartime: {
     filters: ["患难相依日常", "南下老街烟火", "战时暗流秘密"],
     time_tpl: ["{day_part}，{light_detail}"],
-    day_part: ["南方细雨淅沥下个不停的傍晚", "警报解除后晚霞漫天的黄昏", "深夜灯火管制、屋里只点一盏小油灯时", "清晨山雾还未散尽的廊檐下"],
+    day_part: ["南方细雨淅沥下个不停的傍晚", "晚霞漫天的黄昏", "深夜屋里只点一盏小油灯时", "清晨山雾还未散尽的廊檐下"],
     light_detail: ["炭火盆里偶尔爆出一点火星", "屋檐下的雨水顺着瓦当滴成水帘", "远处传来几声清脆的竹梆子声"],
     place: ["南下临时租住的木楼书桌旁", "青石板老街尽头的茶铺廊檐下", "迁校临时搭起的竹棚讲堂外", "老街转角弥漫着草药香的药铺门口"],
-    action_tpl: ["手边正备着{item}，{hand_act}"],
     item: ["一碗刚熬好还冒着热气的红糖姜汤", "半盏从北平一路护着带出来的旧端砚", "两块刚烤得焦香的红薯", "一盏罩着黑布罩的旧煤油灯"],
-    hand_act: [
-      "你把热腾腾的姜汤端到他手边，伸手替他揉开紧锁的眉头",
-      "雨势突然变大，你顺势挽住他的胳膊往廊檐深处靠了半步",
-      "你趁他整理书稿时，悄悄把一颗攒下来的水果糖塞进他掌心",
-      "你替他披上外衣，指尖轻轻扣好领口最上面那颗纽扣"
-    ],
     encounter_tpl: {
       "患难相依日常": ["外头兵荒马乱，眼下总算有个能坐下说话的地方。"],
-      "南下老街烟火": ["在茶铺避雨时，竟撞见昔日北平文学院的故人风尘仆仆赶来，衣衫上还沾着尘土。"],
-      "战时暗流秘密": ["在药铺抓药时，无意间听见隔壁隔间有人用暗号低声接头，似乎在秘密转移一批高校古籍文物；深夜门缝下又悄悄塞进一张无署名纸条。"]
-    },
-    tail: ["外头的路还长，今夜先把这盏灯护住。", "看他眼底的疲惫一点点化开。"]
+      "南下老街烟火": ["茶铺里有人避雨，桌上放着行囊。"],
+      "战时暗流秘密": ["药铺门口挂着新写的药材牌，街上行人匆匆。"]
+    }
   }
 };
 
@@ -2085,18 +2089,18 @@ const SCENE_GRAMMAR = {
 const MICRO_GRAMMAR = {
   filters: ["衣襟纠缠", "案头失控", "屏风暗涌", "酒意撩拨"],
   mood: [
-    "红烛将残、帐影摇晃的深夜",
-    "沐浴后水汽与皂角清香未散的夜里",
-    "微醺醉意刚漫上眼尾、呼吸微热的深夜",
-    "房门反锁后屋内静得只剩彼此心跳的夜里",
-    "细雨敲打窗棂、屋内暖意融融的夜半"
+    "红烛将残的深夜",
+    "夜里水汽未散时",
+    "微醺后呼吸微热的深夜",
+    "夜深人静时",
+    "细雨敲窗的夜半"
   ],
   prop: [
     "半盏温热微甜的陈年桂花酿",
     "案头那支笔尖柔软的细狼毫",
     "一只刚从长衫兜里取出来的黄铜怀表",
     "一方沾着淡淡香粉气息的素白棉帕",
-    "他身上那件扣得严严实实的深色长衫"
+    "案边叠着一件深色长衫"
   ],
 };
 
@@ -2114,11 +2118,11 @@ const PLACES_BY_SPACE = {
     { id: "zhaoxiang", name: "前门外同生照相馆", type: "trip", icon: "📸" }
   ],
   overseas: [
-    { id: "daoxiangcun", name: "稻香村点心铺（寄洋）", type: "shop", cat: "event", icon: "🥮" },
+    { id: "daoxiangcun", name: "稻香村点心铺", type: "shop", cat: "event", icon: "🥮" },
     { id: "liulichang", name: "琉璃厂南纸店", type: "shop", cat: "token", icon: "🖌️" },
     { id: "ruifuxiang", name: "东安市场成衣铺", type: "shop", cat: "wardrobe", icon: "👗" },
     { id: "laijinyuxuan", name: "中山公园来今雨轩", type: "trip", icon: "🍵" },
-    { id: "youzheng", name: "北平邮政总局寄航空信", type: "trip", icon: "📮" }
+    { id: "youzheng", name: "北平邮政总局", type: "trip", icon: "📮" }
   ],
   abroad: [
     { id: "us_dress", name: "芝加哥百货公司时装部", type: "shop", cat: "wardrobe", icon: "🧥" },
@@ -2146,7 +2150,7 @@ const PLACES_BY_SPACE = {
 const SHOP_SHELVES = {
   ruifuxiang: [
     { name: "水月蓝阴丹士林旗袍料", price: 4.8, note: "阴丹士林蓝染在细棉上，布面平整，摸着比真丝硬挺。" },
-    { name: "替许季衡定制的藏青长衫料", price: 8.5, note: "藏青杭纺纹路细密，边角折起来也有软垂的分量。" },
+    { name: "藏青长衫料", price: 8.5, note: "藏青杭纺纹路细密，边角折起来也有软垂的分量。" },
     { name: "苏绣并蒂莲素白真丝手帕", price: 0.85, note: "素白绢面贴手柔滑，并蒂莲的轮廓全用细针线勾出。" },
     { name: "过冬加厚兔毛领夹袄料子", price: 10, note: "领口衬短软兔毛，表布扎实，夹层比普通袄料厚。" },
     { name: "暗纹月白真丝立领旗袍成衣", price: 14.5, note: "月白真丝透出隐约暗花，立领合拢处是一排细盘扣。" },
@@ -2233,49 +2237,49 @@ const KUNMING_WHOLESALE_INDEX = { 1938: 174.4, 1939: 386.7, 1940: 921.3, 1941: 1
 // 散心类地点的二级行程词根
 const TRIP_EXPLORE_GRAMMAR = {
   act: [
-    "你抬手轻轻扯了扯他的长衫袖角，指着前头热闹处示意他看",
-    "人潮微涌时，你顺势挽住他的胳膊往他身侧靠了半步",
-    "你把刚买的一颗糖果/点心递到他唇边，偏头看他吃不吃",
-    "昏暗光影里，你的指尖不经意搭上他放在扶手上的手背"
+    "街口人声渐密",
+    "行人从门前穿过",
+    "点心铺外有新出炉的香气",
+    "铜扶手边映着窗光"
   ],
   hook: [
     "迎面恰巧撞见熟识的同僚或友人点头寒暄",
     "路边报童摇着铃铛喊着最新号外跑过",
-    "四下热闹却没人打扰你们，正是偷得浮生半日闲"
+    "四下热闹，行人各自往来"
   ]
 };
 
 const ORACLE_SIGNS = [
-  { rank: "上上签 · 第一签", name: "【槐荫合欢签】", poem: "春风吹绿槐花枝，双燕归来正此时。莫道书生多拘谨，心头早有百年期。", note: "宜：同饮桂花酿、逛旧书市；忌：口是心非、独自熬夜。" },
-  { rank: "大吉 · 第七签", name: "【金兰同心签】", poem: "兰生幽谷自清芳，一纸素笺寄情长。纵有千般端方意，遇君先软三分肠。", note: "宜：写字条传情、挑一件贴身小信物；忌：把话闷在心里。" },
-  { rank: "桃花签 · 第十四签", name: "【红烛微醺签】", poem: "夜深灯影摇红帐，半盏残茶带暗香。只消指尖轻轻点，冷面郎君也破防。", note: "宜：深夜书房夜话、凑近半步试探；忌：太早回房歇息。" },
+  { rank: "上上签 · 第一签", name: "【槐荫合欢签】", poem: "春风吹绿槐花枝，双燕归来正此时。莫道书生多拘谨，心头早有百年期。", note: "宜：逛旧书市、备一壶茶；忌：独自熬夜。" },
+  { rank: "大吉 · 第七签", name: "【金兰同心签】", poem: "兰生幽谷自清芳，一纸素笺寄情长。纵有千般端方意，遇君先软三分肠。", note: "宜：写字条、整理旧物；忌：久拖不寄。" },
+  { rank: "桃花签 · 第十四签", name: "【红烛微醺签】", poem: "夜深灯影摇红帐，半盏残茶带暗香。只消指尖轻轻点，冷面郎君亦回首。", note: "宜：点灯夜话、整理书案；忌：太早回房歇息。" },
   { rank: "中吉 · 第十九签", name: "【鸿雁传书签】", poem: "云山万里隔不断，一纸平安胜万金。今日案头添喜气，门前将有故人音。", note: "宜：寄信拍电报、整理旧物；忌：胡思乱想。" },
   { rank: "上吉 · 第二十三签", name: "【市井烟火签】", poem: "稻香酥饼桂花甜，人间至味在炊烟。不必远求神仙境，眼前便是好流年。", note: "宜：市场采买、亲自下厨加一道菜；忌：省吃俭用委屈自己。" },
-  { rank: "中平 · 第二十八签", name: "【小波折后见晴签】", poem: "微雨湿衣不足虑，云开自有日头红。若逢书呆子犯倔，一颗糖果便建功。", note: "宜：用甜食点心哄人、出门散步；忌：硬碰硬冷战。" }
+  { rank: "中平 · 第二十八签", name: "【小波折后见晴签】", poem: "微雨湿衣不足虑，云开自有日头红。若逢书呆子犯倔，一颗糖果便建功。", note: "宜：备甜食点心、出门散步；忌：硬碰硬冷战。" }
 ];
 
 // ==================== 4. 案头传书（3槽位） & 灶台食单素材库 ====================
 const DELIVERY_BY_SPACE = {
   local: [
-    "压在他晨起看报的茶碟下", "夹在他明日要讲的《诗经》讲义第14页里",
-    "塞进他长衫内袋的怀表链旁", "写在包桂花糕的油纸背面递过去",
-    "躲门后等他散课亲手递上", "托陈妈端点心时顺带捎进书房"
+    "茶碟下留字", "讲义夹页",
+    "书案边留笺", "油纸背面留字",
+    "当面递交", "托陈妈转交"
   ],
   overseas: [
-    "托卢主编夹在副刊样刊里寄往美国", "借女子学堂海外邮路转递",
-    "用《楚辞》诗句写一封双簧暗语家书", "按大北电报局格式拍发越洋加急电报"
+    "副刊样刊随寄", "海外邮路",
+    "家书平邮", "越洋电报"
   ],
   abroad: [
-    "压在异国公寓咖啡杯碟下", "夹进他随身带的西洋速写本",
-    "塞进他毛呢大衣口袋里", "留在暖气炉旁的书桌上"
+    "压在咖啡杯碟下", "夹进速写本",
+    "放在大衣口袋旁", "留在书桌上"
   ],
   domestic: [
-    "到本地邮局挂号寄出", "拍发加急电报",
-    "托可靠同乡友人顺路捎带过去", "压在准备寄出的棉衣包裹上"
+    "邮局挂号", "加急电报",
+    "托同乡捎带", "随棉衣包裹附寄"
   ],
   wartime: [
-    "压在木楼油灯底座下", "夹在他随身携带的旧书页里",
-    "悄悄塞进他外衣口袋中", "趁递姜汤时压在粗瓷碗底"
+    "压在油灯底座下", "夹在旧书页里",
+    "放在外衣口袋旁", "压在粗瓷碗底"
   ]
 };
 
@@ -2293,43 +2297,43 @@ const FOOD_DATA = {
     main: ["砂锅居白肉配酸菜粉丝", "致美斋四做活鱼", "东兴楼葱烧海参", "老字号清炖狮子头", "炙子烤羊肉配芝麻烧饼", "桂花糖醋排骨与清炒豌豆苗", "全聚德现烤鸭子配荷叶饼", "老北京爆肚与芝麻酱烧饼"],
     snack: ["稻香村现烤玫瑰枣泥酥", "护国寺现切豌豆黄与芸豆卷", "来今雨轩热腾腾的冬菜包子", "前门外老字号糖火烧", "奶油炸糕与杏仁豆腐"],
     drink: ["温热的陈年桂花酿", "刚泡开的西湖茉莉香片", "冰镇酸梅汤", "红枣莲子百合甜汤"],
-    act: ["特意嘱咐陈妈把鱼刺挑干净了才端上桌", "温了半壶桂花酿，亲自斟满一杯推到他手边", "故意把最辣的那碟酱料往他面前推了推，看他敢不敢蘸", "趁热夹了一块最嫩的肉放进他碗里"]
+    act: ["陈妈已把鱼刺挑净", "桂花酿已温好", "辣酱碟摆在桌中", "热菜已夹到碟中"]
   },
   overseas: {
     main: ["北平家常清炖鸡汤", "糖醋里脊与清炒时蔬", "酱牛肉配热烧饼", "虾仁滑蛋与紫菜汤"],
     snack: ["稻香村玫瑰饼", "红豆沙小汤圆", "桂花糯米藕"],
     drink: ["茉莉花茶", "安神红枣茶", "微甜米酒"],
-    act: ["对着空了一半的餐桌轻叹一口气，把菜单记进下一封越洋信里逗他馋虫", "留出一份爱吃的点心晒干打包，打算寄去芝加哥"]
+    act: ["菜单已记在纸边", "点心已晒干打包"]
   },
   abroad: {
     main: ["唐人街老字号清蒸鲈鱼", "现煎黄油牛排配烤土豆", "家常红烧肉与青菜", "西洋奶油蘑菇浓汤与烤面包"],
     snack: ["刚出炉的肉桂苹果派", "唐人街广式叉烧酥", "黄油曲奇饼干"],
     drink: ["现磨蓝山热咖啡", "西湖明前龙井茶", "微醺红葡萄酒"],
-    act: ["笑他分不清西餐刀叉顺序，顺手替他切好了一小块牛排", "把从唐人街淘来的龙井泡好递到他手边"]
+    act: ["牛排已切成小块", "龙井已泡好"]
   },
   domestic: {
     main: ["腊肉焖春笋干", "热腾腾的鸡丝阳春面", "清炒青菜与煎鸡蛋", "土豆炖牛肉"],
     snack: ["烤得焦香的红薯", "红糖发糕", "炒葵花籽与花生"],
     drink: ["驱寒红糖姜汤", "粗瓷碗热绿茶", "温开水"],
-    act: ["一边吃着家常便饭，一边想起该给他寄一封平安信", "把爱吃的腊肉留出来烘得干干的，准备托人捎去"]
+    act: ["家常饭菜已摆好", "腊肉已烘干收起"]
   },
   wartime: {
     main: ["热气腾腾的砂锅鸡丝面", "腊肉炒笋干与清炒野菜", "老母鸡煨山药汤", "家常葱花煎蛋与热米饭"],
     snack: ["街角刚买的烤红薯", "红糖糍粑", "热腾腾的素菜包子"],
     drink: ["刚熬好的浓红糖姜汤", "老茶馆的粗叶茉莉茶", "温热米酒"],
-    act: ["把最暖和的那碗姜汤塞进他手里，盯着他全喝完才罢休", "借着油灯微光替他把碗里的热面拌开"]
+    act: ["姜汤已盛在碗里", "热面已拌开"]
   }
 };
 
 const BILL_POOL = [
-  { title: "瞒着你偷偷挑的珍珠发簪/耳坠", cost: 19, approved: true },
-  { title: "买块极品昌化鸡血石刻“同心”印", cost: 20, approved: true },
-  { title: "治胃痛的养胃丸与西洋健胃散", cost: 3.2, approved: true },
+  { title: "珍珠发簪/耳坠一副", cost: 19, approved: true },
+  { title: "昌化鸡血石一方", cost: 20, approved: true },
+  { title: "常用药两盒", cost: 3.2, approved: true },
   { title: "陈妈采购冬储大白菜三十斤与鲜羊肉五斤", cost: 3.6, approved: true },
   { title: "托人从上海捎来的西洋留声机唱片", cost: 6, approved: false },
-  { title: "接济寒门学生抄讲义的额外润笔", cost: 4, approved: true },
+  { title: "抄讲义润笔", cost: 4, approved: true },
   { title: "订购一整年《北平画报》与《良友》", cost: 4.8, approved: true },
-  { title: "替你添置过冬的狐皮领子小袄料", cost: 24, approved: true },
+  { title: "过冬狐皮领子小袄料", cost: 24, approved: true },
   { title: "琉璃厂淘来的明版古籍残卷修补费", cost: 8, approved: true },
   { title: "给正房书案新配的一盏西洋铜台灯", cost: 12, approved: true }
 ];
@@ -2363,21 +2367,21 @@ const SCENE_BILLS = {
 
 const PRESS_SAMPLES = {
   "白话新诗": [
-    "风吹过槐树梢头，纸窗上筛下几寸碎日影，原以为读书只为明理，却不知心事早随着墨痕漫了出去。",
-    "夜深时胡同里的更声很轻，灯芯爆开一朵小小的红花，有人低头翻书，有人在灯影里数着归期。",
-    "北平的春雨总落得克制，只打湿半阶青石，像极了某些人嘴硬心软时说不出口的那半句关切。"
+    "风吹过槐树梢头，纸窗上筛下几寸碎日影，书案边的茶盏还温着。",
+    "夜深时胡同里的更声很轻，灯芯爆开一朵小小的红花，街口的更鼓远远传来。",
+    "北平的春雨总落得克制，只打湿半阶青石，檐下水珠一滴一滴落进陶盆。"
   ],
   "北平烟火随笔": [
     "北平的春末总带着几分干爽的风沙，琉璃厂的旧书摊与东安市场的桂花糕，最能抚平书斋里的紧绷。",
-    "清晨胡同口挑担子卖豆腐脑的吆喝声一响，四合院里的烟火气便活了过来，再清高的学问人也得先喝一碗热汤。"
+    "清晨胡同口挑担子卖豆腐脑的吆喝声一响，四合院里的烟火气便活了过来，热汤的白气漫过门槛。"
   ],
   "市井掌故杂谈": [
-    "胡同深处的四合院里，总有些嘴上端着架子、实则连盐罐与糖罐都分不清的书呆子趣事。",
+    "胡同深处的四合院里，晨起总有人提着水壶去井边，日子便从一壶热水开始。",
     "听老辈人讲，琉璃厂淘印石最讲究眼缘，有时候花大价钱买的不如街角老摊上随手捡的一块芙蓉石温润。"
   ],
   "新诗犀利评点": [
     "窃以为新诗固然讲究音律与含蓄，但若一味堆砌辞藻、反倒失了真切，不如大白话来得直击人心。",
-    "好诗不在字句生僻，而在情真意切；哪怕只写一盏灯、半封信，若能让人心头一颤，便是佳作。"
+    "好诗不在字句生僻，而在景物写得清楚；哪怕只写一盏灯、半封信，字句落到实处，便是佳作。"
   ]
 };
 
@@ -2399,9 +2403,8 @@ let state = {
   slots: [
     { label: "通用时段与光影", icon: "⏰", val: "", locked: false },
     { label: "所在去处", icon: "📍", val: "", locked: false },
-    { label: "物件与抬手动作", icon: "🪶", val: "", locked: false },
-    { label: "偶遇与时代暗流", icon: "🎭", val: "", locked: false },
-    { label: "开放式余话", icon: "🎯", val: "", locked: false }
+    { label: "可用物件", icon: "🪶", val: "", locked: false },
+    { label: "偶遇与时代暗流", icon: "🎭", val: "", locked: false }
   ],
   currentPlace: null,
   currentShelf: [],
@@ -2611,7 +2614,7 @@ function updateCashDisplays() {
   const ledger = document.getElementById("ledgerPreview");
   const cost = Number(document.getElementById("batchSpendDisplay").textContent);
   if (!document.getElementById("ledgerPayBtn").disabled) {
-    ledger.value = ledger.value.replace(/批后现银结余：-?[\d.]+ 元/, `批后现银结余：${roundMoney(d.cash - cost)} 元`);
+    ledger.value = ledger.value.replace(/扣款后现银结余：-?[\d.]+ 元/, `扣款后现银结余：${roundMoney(d.cash - cost)} 元`);
   }
   renderCashFlows();
   renderHousehold(d);
@@ -2642,6 +2645,8 @@ function initAll() {
 }
 
 function refreshSpaceContext() {
+  clearQuickReceipt();
+  document.querySelectorAll("[data-receipt-supplement]").forEach(field => { field.value = ""; });
   const info = SPACE_INFO[state.space] || SPACE_INFO.local;
   document.getElementById("badgeSpace").textContent = "📍 " + info.name;
   document.getElementById("badgeDate").textContent = "📅 " + formatStoryDate(state);
@@ -2650,7 +2655,14 @@ function refreshSpaceContext() {
   document.getElementById("foodTitle").textContent = info.foodTitle;
   document.getElementById("ledgerTitle").textContent = info.ledgerTitle;
 
-  document.getElementById("modeMicroBtn").hidden = isApart();
+  const apart = isApart();
+  document.getElementById("tripReceiptNote").placeholder = apart
+    ? "可写你何时动身，或想在信里提起这趟出行。"
+    : "可写何时动身、是否邀他同去，或你想说的话。";
+  document.getElementById("mailReceiptNote").placeholder = apart
+    ? "可写寄出信的动作，例如：我把信交给了邮差。"
+    : "可写递给他的动作，例如：我把字条放在他手边。";
+  document.getElementById("modeMicroBtn").hidden = apart;
   document.getElementById("apartMailBtn").hidden = !isApart();
   document.getElementById("mailOutfitOption").hidden = !isApart();
   document.getElementById("subMailBtn").textContent = isApart() ? "✉️ 异地递信与电报" : "✉️ 案头传书";
@@ -2701,7 +2713,7 @@ function openSceneMail() {
 }
 
 const SCENE_ACTIONS = {
-  local: { travel: ["搭电车", "沿胡同步行", "叫一辆黄包车"], note: ["你想约他散课后一同去逛书摊。", "你把一张字条夹在他的讲义里。"], nook: "东厢书房的案几旁" },
+  local: { travel: ["搭电车", "沿胡同步行", "叫一辆黄包车"], note: ["散课后可否一同去逛书摊？", "字条夹在讲义里，散课后再看。"], nook: "东厢书房的案几旁" },
   overseas: { travel: ["独自搭电车", "沿街步行", "搭车绕过使馆区"], note: ["信到时，烦请回一行平安。", "北平的槐叶又绿了，我把今晨见到的景色写给你。"] },
   abroad: { travel: ["乘芝加哥街车", "沿湖岸步行", "搭市区公交"], note: ["散课回寓所时，替我带一支铅笔。", "炉旁留着一杯咖啡，待你回来再热。"], nook: "芝加哥寓所临窗的小桌旁" },
   domestic: { travel: ["独自沿巷步行", "循石板路过桥", "搭车去集市附近"], note: ["若邮路尚通，请托人捎一声平安。", "我把你交代的书稿包好了，暂且留在这里。"] },
@@ -2709,10 +2721,10 @@ const SCENE_ACTIONS = {
 };
 
 const MICRO_OPENERS = [
-  "你替他理好衣襟，轻声问他要不要坐近一点。",
-  "你在案边合上书，留出一席位置，请他过来同坐。",
-  "你从屏风旁递来一盏灯，笑着等他开口。",
-  "你把酒杯推近些，问他愿不愿再陪你说几句话。"
+  "案边留出一席位置。",
+  "书已合上，搁在案边。",
+  "屏风旁的灯已点亮。",
+  "酒杯已摆在桌上。"
 ];
 
 // ==================== 7. 书斋摇签（双层词根动作 + 红烛微醺 4 槽位） ====================
@@ -2732,9 +2744,8 @@ function setYaqianMode(mode) {
     state.slots = [
       { label: "通用时段与光影", icon: "⏰", val: "", locked: false },
       { label: "所在去处", icon: "📍", val: "", locked: false },
-      { label: "物件与抬手动作", icon: "🪶", val: "", locked: false },
-      { label: "偶遇与时代暗流", icon: "🎭", val: "", locked: false },
-      { label: "开放式余话", icon: "🎯", val: "", locked: false }
+      { label: "可用物件", icon: "🪶", val: "", locked: false },
+      { label: "偶遇与时代暗流", icon: "🎭", val: "", locked: false }
     ];
   } else {
     const m = MICRO_GRAMMAR;
@@ -2770,12 +2781,11 @@ function genSlotValue(idx) {
       const closed = sp === "abroad" && !expoIsOpen();
       return drawUnique(sp + "_pl_" + closed, closed ? g.place.filter(name => !name.includes("博览会")) : g.place);
     }
-    if (idx === 2) return expandTemplate(drawUnique(sp + "_at", g.action_tpl), g, sp);
+    if (idx === 2) return drawUnique(sp + "_scene_item", g.item);
     if (idx === 3) {
       const encList = g.encounter_tpl[state.yaqianFilter] || Object.values(g.encounter_tpl)[0];
       return expandTemplate(drawUnique(sp + "_en_" + state.yaqianFilter, encList), g, sp);
     }
-    if (idx === 4) return drawUnique(sp + "_tl", g.tail);
   } else {
     const m = MICRO_GRAMMAR;
     if (idx === 0) return drawUnique("m_md", m.mood);
@@ -2826,12 +2836,12 @@ function renderYaqianSlots(keepPreview = false) {
   const s = state.slots;
   let composed = "";
   if (state.yaqianMode === "scene") {
-    composed = `${s[0].val}，在${s[1].val}。\n${s[2].val}。\n${s[3].val}${s[4].val}`;
+    composed = `【拾景｜${formatStoryDate(state)}】\n时景：${s[0].val}。\n地点：${s[1].val}。\n物件：${s[2].val}。\n景况：${s[3].val}`;
   } else {
-    composed = `${s[0].val}，在${s[1].val}，手边正搁着${s[2].val}。\n${s[3].val}`;
+    composed = `【案头拾景｜${formatStoryDate(state)}】\n时景：${s[0].val}。\n地点：${s[1].val}。\n物件：${s[2].val}。\n摆设：${s[3].val}`;
   }
   const life = lifeSceneDetails(/书房|书斋|书桌|案几|案头|寓所/.test(s[1].val));
-  document.getElementById("yaqianPreview").value = [composed, life, lifeSceneReminiscence].filter(Boolean).join("\n");
+  document.getElementById("yaqianPreview").value = [composed, life].filter(Boolean).join("\n");
   markDraftDirty("yaqian");
   document.getElementById("yaqianStatus").textContent = "草稿中";
 }
@@ -2877,7 +2887,12 @@ function selectManyouPlace(el, placeId) {
       chip.setAttribute("aria-pressed",String(chip === el));
     });
     const list = availablePlaces();
-    state.currentPlace = list.find(p => p.id === placeId) || list[0];
+    const nextPlace = list.find(p => p.id === placeId) || list[0];
+    if (state.currentPlace?.id !== nextPlace.id) {
+      document.getElementById("tripReceiptNote").value = "";
+      document.getElementById("buyReceiptNote").value = "";
+    }
+    state.currentPlace = nextPlace;
     applySelectedPlace();
   },el);
 }
@@ -2921,7 +2936,7 @@ function genTripSlot(idx) {
   const space = state.space;
   if (idx === 0) return drawUnique("travel_" + space, SCENE_ACTIONS[space].travel);
   if (idx === 1) return state.currentPlace?.activity || "看看此地的风物，记一笔见闻";
-  if (isApart()) return idx === 2 ? "你沿途独自看了一回街景，想起可以将这段见闻写进信里" : "人群渐散，正好在街边稍作歇息";
+  if (isApart()) return idx === 2 ? "沿街店面与摊贩" : "街边行人渐散";
   if (idx === 2) return drawUnique("tr_a", d.act);
   if (idx === 3) return drawUnique("tr_h", d.hook);
   return "";
@@ -2964,8 +2979,7 @@ function renderTripSlots(keepPreview = false) {
 
   const pName = state.currentPlace ? state.currentPlace.name : "街市";
   const t = state.tripSlots;
-  const depart = isApart() ? `你${t[0].val}，去往${pName}` : `你提议${t[0].val}，一同去${pName}`;
-  document.getElementById("tripPreview").value = [`【民国漫游 · 前往${pName}】\n${depart}，打算${t[1].val}。\n${t[2].val}。${t[3].val}。`, setDraftVariant("trip"), lifeSceneDetails(false)].filter(Boolean).join("\n");
+  document.getElementById("tripPreview").value = `【漫游行程｜${formatStoryDate(state)}】\n去处：${pName}。\n出行方式：${t[0].val}。\n此行安排：${t[1].val}。\n沿途风物：${t[2].val}。${t[3].val}`;
   markDraftDirty("trip");
   document.getElementById("tripStatus").textContent = "草稿中";
 }
@@ -2984,7 +2998,7 @@ function confirmAndSaveTrip() {
   const d = loadSave(state.saveId);
   const fee = document.getElementById("tripFeeCheck").checked ? tripFee() : 0;
   if (fee && fee > d.cash) { offerLifeLowCash("现银不足以购买门票"); return; }
-  const text = addOutfitLine(fee ? `${finalTxt}\n已付门票 ${fee} 元。` : finalTxt,d);
+  const text = addOutfitLine(fee ? `${finalTxt}\n票款：${fee} 元，已入账。` : finalTxt,d);
   if (appendArchiveRecord(d, "event", `漫游 · ${formatStoryDate(state)}`, pName, text)) {
     if (fee) applyCashChange(d, -fee, `${pName}门票`, formatStoryDate(state));
     storeSave(state.saveId, d);
@@ -3079,8 +3093,8 @@ function updatePlaceBuyPreview() {
   const pName = state.currentPlace ? state.currentPlace.name : "商铺";
   const names = picked.map(g => `${g.name}（${itemPriceText(g)}）`).join("、");
   const descriptions = picked.map(item => `「${item.name}」${item.note}`).join("\n");
-  let draft = `【${pName}闲逛】\n你在${pName}的柜台前转了一圈，暂未出手购买。`;
-  if (picked.length) draft = "【"+pName+"采买】\n你在"+pName+"挑了："+names+"（共花费 "+cost+" 元）。\n"+descriptions;
+  let draft = `【采买｜${formatStoryDate(state)}｜${pName}】\n状态：暂未购买。`;
+  if (picked.length) draft = "【采买｜"+formatStoryDate(state)+"｜"+pName+"】\n购入："+names+"。\n合计："+cost+" 元。\n物件说明：\n"+descriptions;
   document.getElementById("buyPreview").value = draft;
   state.buyGeneratedDraft = draft;
   markDraftDirty("buy");
@@ -3136,8 +3150,10 @@ function checkoutPlaceGoods() {
   persistShopShelf(d);
   storeSave(state.saveId, d);
   state.buyPaid = true;
+  const targets = new Set(picked.map(item => (item.cat || p.cat) === "fridge" ? "厨房食材篮" : "随身宝匣"));
+  const targetHint = [...targets].join("和");
   const field=document.getElementById("buyPreview");
-  field.value=addOutfitLine(field.value,d);
+  field.value=addOutfitLine(field.value+`\n已结账：${cost} 元，已入账。结余：${d.cash} 元；已入${targetHint}。`,d);
   field.readOnly = true;
   renderPlaceGoodsGrid();
   document.getElementById("selGoodsCount").textContent = "0";
@@ -3145,9 +3161,6 @@ function checkoutPlaceGoods() {
   updateCashDisplays();
   renderFridge();
   renderArchiveList();
-
-  const targets = new Set(picked.map(item => (item.cat || p.cat) === "fridge" ? "厨房食材篮" : "随身宝匣"));
-  const targetHint = [...targets].join("和");
   markDraftConfirmed("buy", `✓ 已扣 ${cost} 元并入库`);
   showToast(`结账成功！已扣 ${cost} 元，物品已存入${targetHint}`, "shop");
 }
@@ -3196,8 +3209,7 @@ function rollOracleSign() {
 function updateOraclePreview() {
   const o = state.currentOracle;
   const places = { local: "北平庙观", overseas: "北平庙观", abroad: "芝加哥唐人街的会馆", domestic: "所在城镇的小庙", wartime: "南下途中借宿地附近的庙宇" };
-  const next = isApart() ? "你把签文抄进信里，准备随下封信寄出。" : "你把签纸折好，准备给他看看。";
-  document.getElementById("oraclePreview").value = `【问签 · ${state.oracleAsk}】\n你来到${places[state.space]}，得了一支${o.rank} ${o.name}，签文写道：“${o.poem}”（${o.note}）。${next}`;
+  document.getElementById("oraclePreview").value = `【问签｜${formatStoryDate(state)}｜${state.oracleAsk}】\n地点：${places[state.space]}。\n签：${o.rank} ${o.name}。\n签文：“${o.poem}”\n签注：${o.note}\n状态：签纸留底。`;
   markDraftDirty("oracle");
 }
 
@@ -3283,8 +3295,8 @@ function updateMailPreview() {
     ? `字数：${bodyTxt.length} 字（电资按剧情实际发生额记账）`
     : `字数：${bodyTxt.length} 字`;
 
-  const headerTag = isTele ? "【加急电报】" : "【案头便笺】";
-  document.getElementById("mailPreview").value = `${headerTag}\n我将字条/信件${deliv}（还顺手${mark}），上头写着：\n“${bodyTxt}”` + lifeSealLine("mail");
+  const headerTag = isTele ? "电报" : "信笺";
+  document.getElementById("mailPreview").value = `【传书稿｜${formatStoryDate(state)}｜${headerTag}】\n递送方式：${deliv}。\n信笺记号：${mark}。\n信稿原文：\n“${bodyTxt}”` + lifeSealLine("mail");
   markDraftDirty("mail");
 }
 
@@ -3297,7 +3309,7 @@ function confirmAndSaveMail() {
   const d = loadSave(state.saveId);
   if (!Number.isFinite(fee) || fee < 0 || roundMoney(fee) !== fee) { showToast("请输入有效邮电费"); return; }
   if (fee && fee > d.cash) { showToast("现银不足以支付邮电费"); return; }
-  const body = fee ? `${finalTxt}\n已付邮电费 ${fee} 元。` : finalTxt;
+  const body = fee ? `${finalTxt}\n邮电费：${fee} 元，已入账。` : finalTxt;
   const text = isApart() && document.getElementById("mailOutfit").checked ? addOutfitLine(body,d) : body;
   if (appendArchiveRecord(d, "letter", `传书 · ${formatStoryDate(state)}`, state.mailSlots[0].val, text)) {
     if (fee) applyCashChange(d, -fee, "传书邮电费", formatStoryDate(state));
@@ -3341,11 +3353,11 @@ function toggleIng(ing) {
 
 function updateCookPreview() {
   const ings = selectedIngs.join("、");
-  const ending = isApart() ? "你给自己盛了一碗，也打算将做法写进下一封信里。" : "你把菜端到桌上，等他来一起尝尝。";
+  const ending = isApart() ? "已备好。" : "已备好，摆在桌上。";
   const placeAndIngredients = `${state.saveId}:${state.space}:${state.ymd}:${ings}`;
   if (ings && state.handbookCookKey !== placeAndIngredients) state.handbookCookText = setDraftVariant("cook");
   state.handbookCookKey = placeAndIngredients;
-  document.getElementById("cookPreview").value = ings ? `【灶台私房菜】\n你用「${ings}」做了一道热菜。${state.handbookCookText || ""}${ending}` : "";
+  document.getElementById("cookPreview").value = ings ? `【下厨｜${formatStoryDate(state)}】\n地点：厨房。\n食材：${ings}。\n成品：一道热菜。\n灶间：${state.handbookCookText || ""}\n状态：${ending}` : "";
   markDraftDirty("cook");
 }
 
@@ -3419,7 +3431,7 @@ function renderFoodSlots(keepPreview = false) {
 
   const f = state.foodSlots;
   const title = document.getElementById("foodTitle").textContent;
-  document.getElementById("foodPreview").value = `【${title}】\n今日备下的膳食是：${f[0].val}，配一碟${f[1].val}，再佐一壶${f[2].val}。\n用膳时，你${f[3].val}。`;
+  document.getElementById("foodPreview").value = `【食单｜${formatStoryDate(state)}｜${title}】\n主菜：${f[0].val}。\n点心：${f[1].val}。\n茶酒：${f[2].val}。\n席面安排：${f[3].val}。`;
   markDraftDirty("food");
   document.getElementById("foodStatus").textContent = "草稿中";
 }
@@ -3522,11 +3534,11 @@ function updateLedgerCalc() {
   document.getElementById("batchSpendDisplay").textContent = String(spent);
   const title = document.getElementById("ledgerTitle").textContent;
   const lines = [
-    `【${title} · 核账批条】`,
+    `【账房｜${formatStoryDate(state)}｜${title}】`,
     ...(pocket ? [`从家用里给许季衡留零用：${pocket} 元`] : []),
     `准予开支：${approvedList.length ? approvedList.join("、") : "无"}`,
     `暂且驳回：${rejectedList.length ? rejectedList.join("、") : "无"}`,
-    `本次合计支出：${spent} 元（批后现银结余：${Number((d.cash - spent).toFixed(2))} 元）`
+    `本次支出：${spent} 元；扣款后现银结余：${Number((d.cash - spent).toFixed(2))} 元。`
   ];
   document.getElementById("ledgerPreview").value = lines.join("\n");
   markDraftDirty("ledger");
@@ -3537,7 +3549,7 @@ function confirmAndDeductLedger() {
   const payButton = document.getElementById("ledgerPayBtn");
   if (payButton.disabled) return;
   const spent = parseFloat(document.getElementById("batchSpendDisplay").textContent) || 0;
-  const finalTxt = document.getElementById("ledgerPreview").value.trim();
+  let finalTxt = document.getElementById("ledgerPreview").value.trim();
   if (!finalTxt) { showToast("内容不能为空"); return; }
   const d = loadSave(state.saveId);
   const pocket = Number(document.getElementById("pocketVal").textContent);
@@ -3546,6 +3558,8 @@ function confirmAndDeductLedger() {
     showToast(`现银不足以支付本次 ${spent} 元开支`);
     return;
   }
+  finalTxt = `${finalTxt}\n状态：已扣款，已入账。`;
+  document.getElementById("ledgerPreview").value = finalTxt;
   const title = document.getElementById("ledgerTitle").textContent;
   if (spent > 0) applyCashChange(d, -spent, `${title}核账批条支出`, formatStoryDate(state));
   if (pocket > 0) d.pocketMonths = [...new Set([...(d.pocketMonths || []), state.ym])];
@@ -3578,12 +3592,22 @@ function renderCashFlows() {
   renderRecordCollection(document.getElementById("cashFlowList"), loadSave(state.saveId), "cash");
 }
 
+function openCashReceipt(id) {
+  const log = loadSave(state.saveId).cashLogs.find(entry => entry.id === id);
+  if (!log) return;
+  const date = log.date.match(/\d{4}\.\d{2}(?:\.\d{2})?/)?.[0] || "未标注";
+  const amount = log.delta >= 0 ? "进账" : "支出";
+  openQuickReceipt(`【账目｜${date}】\n事由：${log.note}。\n${amount}：${Math.abs(log.delta)} 元，已入账。`,
+    { title: "账目回执", date, hint: "可写你给对方看这笔账时的动作，或想问一句什么。" });
+}
+
 function renderCashEntry(log) {
   return `
     <div class="flow-row">
       <span><span style="color:var(--ink-muted);">[${escapeHTML(log.date)}]</span> ${escapeHTML(log.note)}</span>
       <div class="flow-actions">
         <span class="${log.delta >= 0 ? 'flow-plus' : 'flow-minus'}">${log.delta >= 0 ? '+' : ''}${escapeHTML(log.delta)} 元</span>
+        <button type="button" class="mini-pill-btn" data-id="${escapeHTML(log.id)}" onclick="openCashReceipt(this.dataset.id)">账目回执</button>
         ${deleteRecordButton("flow", log.id)}
       </div>
     </div>
@@ -3975,8 +3999,7 @@ function stampAndSaveSeal() {
   const stone = state.stones[state.stoneIdx];
   const stName = state.sealStyle === "yin" ? "白文" : "朱文";
 
-  document.getElementById("sealPreview").value = `【治印工坊】\n你用刻刀将一块${stone}刻成了${stName}私章「${txt}」，蘸了朱砂印泥在宣纸上试盖一枚，拿去递给他瞧。`;
-  if (isApart()) document.getElementById("sealPreview").value = document.getElementById("sealPreview").value.replace("拿去递给他瞧。", "把印蜕夹进准备寄出的信中。");
+  document.getElementById("sealPreview").value = `【治印｜${formatStoryDate(state)}】\n刻私章：${stone}，${stName}「${txt}」。\n试盖：朱砂印泥一枚。\n状态：印蜕留底。`;
   markDraftDirty("seal");
   state.sealStamped = true;
   showToast("已蘸朱砂盖印，可继续改字后点「确定并存档」");
@@ -4022,7 +4045,7 @@ const PRESS_BODY_PLACEHOLDER = "（写好稿件后点确定）";
 function updatePressPreview() {
   const pen = document.getElementById("pressPenName").value.trim() || "匿名";
   const body = document.getElementById("pressBody").value.trim() || PRESS_BODY_PLACEHOLDER;
-  document.getElementById("pressPreview").value = `【《北平晨报》备稿 · ${state.pressCol}】\n你备妥一篇署名「${pen}」的稿子，准备投往报馆副刊。文中写道：\n“${body}”` + lifeSealLine("press");
+  document.getElementById("pressPreview").value = `【投稿备稿｜${formatStoryDate(state)}｜${state.pressCol}】\n署名：${pen}。\n状态：备稿，未正式交稿。\n稿件原文：\n“${body}”` + lifeSealLine("press");
   markDraftDirty("press");
 }
 
@@ -4373,7 +4396,7 @@ function renderParcelCard(parcel) {
     const entry = parcel[phase];
     const note = entry.note ? ` · ${escapeHTML(entry.note)}` : "";
     return `<li>${label} ${escapeHTML(entry.date)}${note}
-      <button class="mini-pill-btn" data-id="${id}" onclick="copyParcelReceipt(this.dataset.id, '${phase}')">复制${label}回执</button></li>`;
+      <button class="mini-pill-btn" data-id="${id}" onclick="openParcelReceipt(this.dataset.id, '${phase}')">${label}回执</button></li>`;
   }).join("");
   const action = !parcel.received ? "received" : !parcel.reply ? "reply" : "";
   const button = action
@@ -4387,19 +4410,24 @@ function renderParcelCard(parcel) {
   </div>`;
 }
 
-async function copyParcelReceipt(id, phase) {
+function openParcelReceipt(id, phase) {
   const parcel = loadSave(state.saveId).parcels.find(entry => entry.id === id);
   if (!parcel || !Object.hasOwn(PARCEL_PHASES, phase) || !parcel[phase]) return;
   const { date, note } = parcel[phase];
   const action = {
-    sent: `你把「${parcel.title}」以${parcel.carrier}送往${parcel.destination}。`,
-    received: `你得知寄往${parcel.destination}的「${parcel.title}」已由对方收下。`,
-    reply: `你收到关于「${parcel.title}」的回信。`
+    sent: `寄件状态：已交寄，在途。\n物品：「${parcel.title}」；寄往：${parcel.destination}；承运：${parcel.carrier}。`,
+    received: `寄件状态：对方已收下。\n物品：「${parcel.title}」；寄往：${parcel.destination}。`,
+    reply: `寄件状态：已收到回信。\n物品：「${parcel.title}」。`
   }[phase];
   const detail = note ? `\n${phase === "sent" ? "附笺" : phase === "received" ? "收件情况" : "回信摘记"}：${note}` : "";
-  const fee = phase === "sent" && parcel.fee ? `\n邮资 ${parcel.fee} 元已在网页入账。` : "";
+  const fee = phase === "sent" && parcel.fee ? `\n邮资：${parcel.fee} 元，已入账。` : "";
   const body = `【寄件留底｜${id}｜${PARCEL_PHASES[phase]}｜${date}】\n${action}${detail}${fee}`;
-  await copyStoryReceipt(body, "已复制寄件回执");
+  const hint = {
+    sent: "可补一句交寄之后的话，或你接下来打算做什么。",
+    received: "可补一句你得知送达后的动作或话。",
+    reply: "可写你的回信开头，或读完信接着做什么。"
+  }[phase];
+  openQuickReceipt(body, { title: PARCEL_PHASES[phase] + "回执", date, hint });
 }
 
 function switchArchCat(el) {
@@ -4436,10 +4464,13 @@ function renderArchiveCard(cat, item, allowInteraction) {
   const id = escapeHTML(item.id);
   const action = laneActionFor(item);
   let interact = "";
+  if (!allowInteraction && !(cat === "press" && item.edition?.paidOn)) {
+    interact = `<button type="button" class="mini-pill-btn" data-id="${id}" onclick="openArchivedReceipt('${cat}', this.dataset.id)">存档回执</button>`;
+  }
   if (allowInteraction) {
     interact = isApart() && canMailItem(cat, item)
       ? `<button class="mini-pill-btn" data-id="${id}" onclick="openParcelModal('${cat}', this.dataset.id)">📦 登记寄件</button>`
-      : `<button class="mini-pill-btn" style="color:var(--cinnabar);border-color:var(--cinnabar);" data-id="${id}" onclick="interactWithStoredItem('${cat}', this.dataset.id)">🎁 拿出来送礼/互动</button>`;
+      : `<button class="mini-pill-btn" style="color:var(--cinnabar);border-color:var(--cinnabar);" data-id="${id}" onclick="interactWithStoredItem('${cat}', this.dataset.id)">🎁 取用回执</button>`;
   }
   return `
     <div class="arch-card">
@@ -4460,7 +4491,7 @@ function renderArchiveCard(cat, item, allowInteraction) {
 }
 
 // 万物皆可回折互动：生成带动作的送礼/穿戴/上菜回执
-async function interactWithStoredItem(cat, id) {
+function interactWithStoredItem(cat, id) {
   const d = loadSave(state.saveId);
   const item = (d.items[cat] || []).find(x => x.id === id);
   if (!item) return;
@@ -4468,38 +4499,29 @@ async function interactWithStoredItem(cat, id) {
     openParcelModal(cat, id);
     return;
   }
-  const action = laneActionFor(item);
   if (item.privatePlay && item.shopGroup && !isApart()) {
-    await copyPrivateItem(item);
+    openPrivateItemReceipt(item);
     return;
   }
-  if (action && !isApart()) {
-    await copyStoryReceipt(action, "已复制互动回执，可粘贴回 RUBII");
-    return;
-  }
-  let actionLine = "";
-  if (isApart() && cat === "letter") {
-    actionLine = `你翻出「${item.title}」，打算照着旧信里的话给远方的他写一封回信。`;
-  } else if (isApart()) {
-    actionLine = `你把先前记下的「${item.title}」写入下一封信，想让远方的他也知道。`;
-  } else if (cat === "event" && d.handbook.eaten.includes(item.id)) {
-    actionLine = `你同他聊起先前吃过的「${item.title}」，想起那一回的滋味。`;
-  } else if (cat === "wardrobe") {
-    actionLine = `你打开衣箱/首饰匣，取出此前备下的「${item.title}」，拿到他跟前比划着穿戴或替他试尺寸，笑盈盈地问他好不好看。`;
-  } else if (cat === "event" && /^(下厨|食单) · /.test(item.date)) {
-    actionLine = `你把先前备好的「${item.title}」端到他手边，顺手替他摆好碗筷茶盏，邀他一道品尝。`;
-  } else if (cat === "token") {
-    actionLine = `你从匣子里取出珍藏的「${item.title}」放在他掌心或书案旁，指尖轻轻点着物件同他说起这件信物的来历。`;
-  } else {
-    actionLine = `你同他说起先前记下的「${item.title}」。`;
-  }
-  item.receiptVignettes ||= {};
-  const route = state.space;
-  if (!item.receiptVignettes[route]) {
-    item.receiptVignettes[route] = `${actionLine}\n${applyVariant("box", d)}`;
-    storeSave(state.saveId, d);
-  }
-  await copyStoryReceipt(`${item.receiptVignettes[route]}\n（旧档原文，仅供回忆：${item.desc}）`, `已复制「${item.title}」的互动回执`);
+  let status = "物件已取出，置于案边。";
+  if (isApart() && cat === "letter") status = "翻出旧信，回信未写。";
+  else if (isApart()) status = "记下此物，信未寄出。";
+  else if (cat === "event" && d.handbook.eaten.includes(item.id)) status = "提及旧食单。";
+  else if (cat === "wardrobe") status = "衣饰已取出，置于案边。";
+  else if (cat === "event" && /^(下厨|食单) · /.test(item.date)) status = "食物已备好，摆在桌上。";
+  else if (cat === "token") status = "信物已取出，置于书案旁。";
+  const detail = item.styleDescription || item.material || "";
+  const hint = isApart() ? "可写你怎样处置这件物品，或想在信里提一句什么。" : "可写你把它递给谁、放在哪里，或拿着它说了什么。";
+  openQuickReceipt(`【取用｜${formatStoryDate(state)}】\n物件：「${item.title}」。${detail ? `\n说明：${detail}` : ""}\n来历：${item.date || "日期未标注"}。\n状态：${status}`,
+    { title: "取用回执", hint });
+}
+
+function openArchivedReceipt(cat, id) {
+  const item = (loadSave(state.saveId).items[cat] || []).find(entry => entry.id === id);
+  if (!item) return;
+  const date = item.date.match(/\d{4}\.\d{2}(?:\.\d{2})?/)?.[0] || "未标注";
+  openQuickReceipt(`【存档｜${date}】\n条目：「${item.title}」。\n载录：\n${item.desc}`,
+    { title: "存档回执", date, hint: "可写你翻到它后想起什么，或打算和谁谈起这件事。" });
 }
 
 async function copyStoredText(cat, id) {
@@ -4537,13 +4559,76 @@ async function copyReceiptFrom(elId, key) {
   const raw = document.getElementById(elId).value.trim();
   if (!raw) { showToast("内容不能为空"); return; }
   if (!["buy", "ledger"].includes(key) && !receiptReady(key)) { showToast("请先确定并存档，再复制回执"); return; }
-  await copyStoryReceipt(raw, "已复制回执，可粘贴回 RUBII");
+  const status = {
+    yaqian: "拾景已定",
+    trip: "行程已定",
+    mail: "信稿已定",
+    food: "食单已定"
+  }[key];
+  const place = key === "trip" || key === "buy" ? state.currentPlace?.name : "";
+  const receiptPlace = key === "trip" ? `去处：${place}。` : `【采买｜${formatStoryDate(state)}｜${place}】`;
+  const location = place && !raw.split("\n").includes(receiptPlace) ? `地点：${place}。` : "";
+  const body = [location, raw, status && `状态：${status}。`].filter(Boolean).join("\n");
+  const note = document.getElementById(key + "ReceiptNote").value;
+  await copyStoryReceipt(body, "已复制回执，可粘贴回 RUBII", { note });
 }
 
-async function copyStoryReceipt(body, success) {
+let quickReceiptDraft = null;
+
+function openQuickReceipt(body, { title = "雅玩回执", date = formatStoryDate(state), hint = "可补一句你接下来要做什么，或要说的话。" } = {}) {
   if (!state.saveId) { showToast("请先从 RUBII 打开带档号的链接"); return; }
-  const full = `【雅玩回执｜${SPACE_INFO[state.space].name}｜${state.saveId}】\n${body}`;
-  if (await doCopy(full)) showToast(success, "receipt");
+  quickReceiptDraft = { title, body, date, hint, note: "" };
+  document.getElementById("latestQuickReceipt").hidden = false;
+  reopenQuickReceipt();
+}
+
+function reopenQuickReceipt() {
+  if (!quickReceiptDraft) return;
+  const { title, body, date, hint, note } = quickReceiptDraft;
+  const dialog = document.getElementById("quickReceipt");
+  const field = document.getElementById("quickReceiptNote");
+  document.getElementById("quickReceiptTitle").textContent = title;
+  document.getElementById("quickReceiptPreview").textContent = `日期：${date}\n${body}`;
+  document.getElementById("quickReceiptError").hidden = true;
+  field.placeholder = hint;
+  field.value = note;
+  if (!dialog.open) dialog.showModal();
+}
+
+function clearQuickReceipt() {
+  const dialog = document.getElementById("quickReceipt");
+  if (dialog.open) dialog.close();
+  quickReceiptDraft = null;
+  document.getElementById("latestQuickReceipt").hidden = true;
+  document.getElementById("quickReceiptNote").value = "";
+}
+
+async function copyQuickReceipt() {
+  const draft = quickReceiptDraft;
+  const dialog = document.getElementById("quickReceipt");
+  if (!draft || !dialog.open) return;
+  draft.note = document.getElementById("quickReceiptNote").value;
+  const copied = await copyStoryReceipt(draft.body, "已复制回执，可粘贴回 RUBII", draft);
+  if (draft !== quickReceiptDraft || !dialog.open) return;
+  if (copied) {
+    dialog.close();
+  } else {
+    const error = document.getElementById("quickReceiptError");
+    error.textContent = "复制失败，请检查剪贴板权限后重试。";
+    error.hidden = false;
+  }
+}
+
+async function copyStoryReceipt(body, success, { date = formatStoryDate(state), note = "" } = {}) {
+  if (!state.saveId) { showToast("请先从 RUBII 打开带档号的链接"); return; }
+  const text = String(body).trim();
+  if (!text) return;
+  const supplement = note.trim();
+  const extra = supplement ? `\n\n【玩家补写】\n${supplement}` : "";
+  const full = `【雅玩回执｜${SPACE_INFO[state.space].name}｜${state.saveId}】\n日期：${date}\n${text}${extra}`;
+  const copied = await doCopy(full);
+  if (copied) showToast(success, "receipt");
+  return copied;
 }
 
 async function doCopy(str) {
@@ -5248,7 +5333,7 @@ function setLifeItem(kind, button) {
 function lifeArchiveControls(cat, item, allowInteraction) {
   const id = escapeHTML(item.id);
   if (cat === "press") {
-    if (item.edition?.paidOn) return `<button type="button" class="mini-pill-btn" data-id="${id}" onclick="copyLifePublication(this.dataset.id)">复制见报回执</button>`;
+    if (item.edition?.paidOn) return `<button type="button" class="mini-pill-btn" data-id="${id}" onclick="openPublicationReceipt(this.dataset.id)">见报回执</button>`;
     if (!item.edition) return `<button type="button" class="mini-pill-btn" data-id="${id}" onclick="submitLifePress(this.dataset.id)">正式交稿</button>`;
     return '<span class="sec-meta">已交稿 · 等见报</span>';
   }
@@ -5262,7 +5347,7 @@ function lifeArchiveControls(cat, item, allowInteraction) {
 
 function lifeSceneDetails(wantDesk) {
   const { display } = lifeCurrentItems(loadSave(state.saveId));
-  return wantDesk && display ? "你案头还摆着「"+display.title+"」。" : "";
+  return wantDesk && display ? "案头摆着「"+display.title+"」。" : "";
 }
 
 function lifeReminiscence(space = state.space) {
@@ -5372,13 +5457,15 @@ function renderLifePress(save) {
   document.getElementById("lifePressTitle").textContent = `《北平晨报》副刊 · ${result ? `已见报 ${online.length} 篇` : pending.length ? `排期中 ${pending.length} 篇` : "交稿与见报"}`;
   const draftAction = newDraft && !newDraft.edition ? `<button type="button" class="mini-pill-btn" data-id="${escapeHTML(newDraft.id)}" onclick="submitLifePress(this.dataset.id)">正式交稿</button>` : "";
   document.getElementById("lifePressBoard").innerHTML = draftAction + (pending.length ? `<p class="sec-meta">排期中 ${pending.length} 篇 · 最近 ${escapeHTML(lifeDate(pending.map(item => item.edition.dueOn).sort()[0]))}</p>` : "") + (result ?
-    `<article class="life-paper"><strong>《北平晨报》副刊 · ${escapeHTML(lifeDate(result.edition.paidOn))}</strong><h3>${escapeHTML(result.title)}</h3><div>${escapeHTML(result.manuscript || result.desc)}${result.stampLine ? "\n" + escapeHTML(result.stampLine) : ""}</div>${result.penMark ? '<p class="sec-meta">编者留字：这一方小印落得妥帖，看得出写稿人的用心。</p>' : ""}<p>稿费 ${result.edition.fee} 元 · 已入账</p><button type="button" class="mini-pill-btn" data-id="${escapeHTML(result.id)}" onclick="copyLifePublication(this.dataset.id)">复制见报回执</button></article>` : '<p class="sec-meta">已存稿件可在这里正式交稿，或在「已存稿件」里选一篇。</p>');
+    `<article class="life-paper"><strong>《北平晨报》副刊 · ${escapeHTML(lifeDate(result.edition.paidOn))}</strong><h3>${escapeHTML(result.title)}</h3><div>${escapeHTML(result.manuscript || result.desc)}${result.stampLine ? "\n" + escapeHTML(result.stampLine) : ""}</div>${result.penMark ? '<p class="sec-meta">编者留字：这一方小印落得妥帖，看得出写稿人的用心。</p>' : ""}<p>稿费 ${result.edition.fee} 元 · 已入账</p><button type="button" class="mini-pill-btn" data-id="${escapeHTML(result.id)}" onclick="openPublicationReceipt(this.dataset.id)">见报回执</button></article>` : '<p class="sec-meta">已存稿件可在这里正式交稿，或在「已存稿件」里选一篇。</p>');
 }
 
-function copyLifePublication(id) {
+function openPublicationReceipt(id) {
   const item = lifeItem(loadSave(state.saveId), "press", id);
   if (!item?.edition?.paidOn) return;
-  return copyStoryReceipt(`【副刊见报｜${lifeDate(item.edition.paidOn)}｜稿号 ${id}】\n「${item.title}」已登上《北平晨报》副刊。\n${item.manuscript || item.desc}${item.stampLine ? "\n" + item.stampLine : ""}\n稿费 ${item.edition.fee} 元已在网页入账，无需重复登记。\n${isApart() ? "你想着把剪报寄给许季衡，先跟他说一声。" : "你把这一期报纸摊开，请许季衡看看。"}`, "已复制见报回执");
+  const date = lifeDate(item.edition.paidOn);
+  const body = `【见报｜${date}｜稿号 ${id}】\n标题：「${item.title}」。\n状态：已登《北平晨报》副刊；稿费 ${item.edition.fee} 元已入账。\n见报原文：\n${item.manuscript || item.desc}${item.stampLine ? "\n" + item.stampLine : ""}`;
+  openQuickReceipt(body, { title: "见报回执", date, hint: "可写你把报纸递给谁，或指着哪一段说了什么。" });
 }
 
 const LIFE_GIFT_NAMES = { eve: "除夕", lantern: "元宵", dragon: "端午", qixi: "七夕", moon: "中秋", double: "重阳", desk: "案头发现", pay: "发薪日" };
@@ -5502,14 +5589,17 @@ function claimLifeGift(id) {
   const date = lifeDate(state.ymd);
   const title = gift.apart ? `${gift.name}托寄消息 · ${gift.title}` : gift.title;
   const text = gift.apart
-    ? `你记下许季衡托寄「${gift.title}」的消息。\n${gift.scene}包裹收件情况仍等正式回音。`
-    : `${gift.scene}\n你收下「${gift.title}」。他留话说：「${gift.line}」`;
+    ? `托寄消息：${gift.scene}\n收件状态：未确认。`
+    : `发现处：${gift.scene}\n状态：已收下。`;
   save.life.gifts[id] = true;
   appendArchiveRecord(save, gift.apart ? "letter" : "token", date, title, text, false);
   storeSave(state.saveId, save);
   renderArchiveList();
   showToast(gift.apart ? "托寄消息已存入尺素匣" : "小物件已收入宝匣", "archive");
-  void copyStoryReceipt(`【节礼留底｜${gift.id}｜${date}】\n${gift.name}小发现\n${text}`, "已收下并复制回执");
+  const status = gift.apart ? "托寄消息已留底，收件未确认。" : "节礼已收下。";
+  const hint = gift.apart ? "可写得知托寄消息后想寄出的话。" : "可写收到礼物后做了什么，或想对他说什么。";
+  openQuickReceipt(`【节礼｜${gift.id}｜${date}】\n节礼：${gift.name}；物件：${gift.title}。\n状态：${status}`,
+    { title: "节礼回执", date, hint });
 }
 function openLifeSection(name) {
   if (name === "press") {
@@ -5563,8 +5653,8 @@ function lifeFoodEntries(save) {
 
 function lifeTableText(item) {
   const action = item.fridge ? "做了一道热食" : /咖啡豆/.test(item.title) ? "冲了一壶咖啡" : /龙井/.test(item.title) ? "沏了一壶茶" : "摆上桌佐茶";
-  const ending = isApart() ? "你独自用了一回，想着日后可以写进家书。" : "你备好碗碟，问他要不要一同尝尝。";
-  return `【采买接灶台】\n你取出此前采买的「${item.title}」${action}。${ending}`;
+  const ending = isApart() ? "已备好。" : "已备好，摆在桌上。";
+  return `【上桌｜${formatStoryDate(state)}】\n食材：「${item.title}」。\n成品：${action}。\n状态：${ending}`;
 }
 
 function renderLifeFood(save) {
@@ -5573,7 +5663,7 @@ function renderLifeFood(save) {
   panel.hidden = !entries.length;
   const current = entries.find(item => item.id === lifeSelection);
   if (!current) lifeSelection = "";
-  panel.innerHTML = !entries.length ? "" : `<label>用先前买回的东西备一桌<select class="paper-select" onchange="selectLifeFood(this.value)"><option value="">挑一件</option>${entries.map(item => `<option value="${escapeHTML(item.id)}" ${item.id === lifeSelection ? "selected" : ""}>${escapeHTML(item.title)}${lifeSeason(item.title) ? " · " + lifeSeason(item.title) : ""}</option>`).join("")}</select></label>${current ? `<p class="sec-meta">${escapeHTML(lifeTableText(current))}</p><button type="button" class="mini-pill-btn" onclick="serveLifeFood()">确认端上桌并复制回执</button>` : ""}`;
+  panel.innerHTML = !entries.length ? "" : `<label>用先前买回的东西备一桌<select class="paper-select" onchange="selectLifeFood(this.value)"><option value="">挑一件</option>${entries.map(item => `<option value="${escapeHTML(item.id)}" ${item.id === lifeSelection ? "selected" : ""}>${escapeHTML(item.title)}${lifeSeason(item.title) ? " · " + lifeSeason(item.title) : ""}</option>`).join("")}</select></label>${current ? `<p class="sec-meta">${escapeHTML(lifeTableText(current))}</p><button type="button" class="mini-pill-btn" onclick="serveLifeFood()">确认端上桌</button>` : ""}`;
 }
 
 function selectLifeFood(id) {
@@ -5600,7 +5690,7 @@ function serveLifeFood() {
   renderFridge();
   renderArchiveList();
   showToast("已端上桌并记入食单", "cook");
-  void copyStoryReceipt(text, "已复制端菜回执");
+  openQuickReceipt(text, { title: "上桌回执", hint: "可写你把菜端给谁，或端菜时说了什么。" });
 }
 
 function lifePawnQuote(item) {
@@ -5637,6 +5727,8 @@ function pawnLifeItem() {
   updateCashDisplays();
   renderArchiveList();
   showToast(`已活当并记入 ${amount} 元`, "ledger");
+  openQuickReceipt(`【典当｜${date}】\n物品：「${item.title}」。\n状态：已活当。\n当款：${amount} 元，已入账。\n赎价：${redeem} 元。`,
+    { title: "典当回执", date, hint: "可写你收好当票后去了哪里，或打算怎么说这件事。" });
 }
 
 function redeemLifePawn(id) {
@@ -5653,6 +5745,8 @@ function redeemLifePawn(id) {
   updateCashDisplays();
   renderArchiveList();
   showToast("旧物已赎回宝匣", "archive");
+  openQuickReceipt(`【赎回｜${date}】\n物品：「${pawn.item.title}」。\n状态：已赎回，原物已回宝匣。\n实付：${pawn.redeem} 元，已入账。`,
+    { title: "赎回回执", date, hint: "可写你取回旧物后怎么安置，或想拿给谁看。" });
 }
 
 function atLifeTreasureMarket() {
@@ -6591,10 +6685,10 @@ function currentOutfit(save, day = save.meta.ymd) {
 }
 
 function addOutfitLine(body, save = loadSave(state.saveId), includePrivate = false) {
-  if (/(^|\n)今日穿搭：/.test(body)) return body;
+  if (/(^|\n)(今日穿搭|衣饰)：/.test(body)) return body;
   const outfit = currentOutfit(save);
   const text = includePrivate ? outfit?.text : outfit?.publicText;
-  return text ? "今日穿搭："+text+"\n"+body : body;
+  return text ? body+"\n衣饰："+text : body;
 }
 
 function editOutfit(save) {
@@ -6638,7 +6732,7 @@ function outfitCard({cat,item,slot}, draft) {
   const name=escapeHTML(item.title);
   const change=wearable ? outfitButton(worn?"卸下":GARMENT_SLOTS.includes(slot)?"穿上":"佩戴","toggleOutfitItem",item.id,worn)
     : !slot ? '<select class="paper-select outfit-reclassify" aria-label="选择'+name+'的部位" data-id="'+id+'" onchange="classifyOutfitItem(this.dataset.id,this.value)"><option value="">归到哪个部位？</option>'+OUTFIT_ORDER.map(key=>'<option value="'+key+'">'+OUTFIT_SLOTS[key]+'</option>').join("")+'</select>' : "";
-  const action=isApart() ? "寄给他" : item.privatePlay ? "取用并复制回执" : "送礼／互动";
+  const action=isApart() ? "寄给他" : "取用回执";
   const interact='<button type="button" class="mini-pill-btn" data-cat="'+cat+'" data-id="'+id+'" onclick="interactWithStoredItem(this.dataset.cat,this.dataset.id)">'+action+'</button>';
   return '<article class="arch-card outfit-card"><strong>'+name+'</strong>'+ (detail?'<p>'+escapeHTML(detail)+'</p>':'')+'<div class="arch-card-foot">'+change+interact+'</div></article>';
 }
@@ -6739,7 +6833,9 @@ function tidyOutfitText(text) {
 
 function copyTodayOutfit() {
   const text=currentOutfit(loadSave(state.saveId))?.text;
-  if (text) void copyStoryReceipt("【衣饰穿搭｜"+formatStoryDate(state)+"】\n今日穿搭："+text,"已复制穿搭回执");
+  if (!text) return;
+  const note = document.getElementById("outfitReceiptNote").value;
+  void copyStoryReceipt(`【衣饰穿搭｜${formatStoryDate(state)}】\n衣饰：${text}`, "已复制穿搭回执", { note });
 }
 
 function openOutfit() {
@@ -6974,22 +7070,11 @@ function changeStockBatch() {
   if (!state.buyPaid) updatePlaceBuyPreview();
 }
 
-function copyPrivateItem(item) {
-  const actions={wear:["你换好这件衣物，整了整衣缘。","你选好这件衣物，留了一面镜子在旁。"],restraint:["你把物件摆在两人之间，请他先挑一件。","你把软带和遮眼罩放上桌，问他想挑哪样。"],
-    toy:["你打开匣盖，让他看一眼里头的款式。","你把物件搁在手边，跟他说这是你挑中的款式。"],art:["你翻开夹页，露出里边的图。","你把这件藏品展开，邀他看看暗格里收着什么。"]};
-  const pool=actions[item.shopGroup]||actions.toy;
-  let text=pool[Math.floor(Math.random()*pool.length)];
-  if (item.title.includes("指令骰")) {
-    const order=Math.random()<.5?"由你先开口":"请许季衡先开口";
-    const choices=["换一个称呼","写一张想给对方看的字条","挑一件藏品一起看"];
-    text="两枚骰子落下，签面是「"+order+"」和「"+choices[Math.floor(Math.random()*choices.length)]+"」。";
-  } else if (item.title.includes("角色名牌")) {
-    const role=Math.random()<.5?"来客":"主人";
-    text="你翻到写着「"+role+"」的一面，把另一枚名牌转向他。";
-  } else if (item.title.includes("振动器")) {
-    text="你打开盒盖，在并排的配件里先挑出一枚圆头，请他来看看。";
-  }
-  return copyStoryReceipt("【私房取用｜"+formatStoryDate(state)+"】\n「"+item.title+"」\n"+text,"已复制私房互动");
+function openPrivateItemReceipt(item) {
+  const status = item.shopGroup === "wear" ? "衣物已备好。" : "物件已取出，置于手边。";
+  const detail = item.styleDescription || item.material || "";
+  openQuickReceipt(`【取用｜${formatStoryDate(state)}】\n物件：「${item.title}」。${detail ? `\n说明：${detail}` : ""}\n状态：${status}`,
+    { title: "取用回执", hint: "可写你怎么收好、放置这件物品，或此时想说什么。" });
 }
 
 window.addEventListener("DOMContentLoaded", () => {

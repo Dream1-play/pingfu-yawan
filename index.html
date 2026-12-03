@@ -1174,6 +1174,20 @@
   #handbookModel { height:178px; }
 }
 
+  .wardrobe-selects {display:flex; flex-wrap:wrap; gap:8px; margin:8px 0;}
+  .wardrobe-selects select {flex:1 1 132px; min-width:0;}
+  .outfit-card p {margin:4px 0;}
+  #outfitItems {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;}
+  #outfitItems .outfit-card {min-width:0;margin:0;}
+  #outfitItems .arch-card-foot {justify-content:flex-start;align-items:center;}
+  .outfit-reclassify {max-width:100%;}
+  #outfitTopSummary {display:block; max-width:100%; text-align:left; white-space:normal; margin:7px 0;}
+  #shopGroups,#shopCartGoods {margin:8px 0;}
+  #shopCartGoods .chip,#outfitSelection .chip {cursor:pointer; max-width:100%; overflow-wrap:anywhere;}
+  .shop-goods-empty {grid-column:1/-1;}
+  #outfitText {min-height:70px;}
+  .outfit-result .btn-ink:disabled,.outfit-result .btn-cinnabar:disabled {opacity:.5;cursor:default;}
+  @media (max-width:480px){#outfitItems{grid-template-columns:1fr;}#outfitPanel button.chip,#shopGroups button.chip{min-height:36px;}}
 </style>
 </head>
 <body>
@@ -1192,6 +1206,7 @@
     <span class="st-pill money-badge" id="badgeCash">💰 结余 20 元</span>
     <button type="button" class="st-pill save-badge" id="badgeSave" onclick="openModal('saveModal')">🗂️ 档号：未绑定</button>
   </div>
+  <button type="button" id="outfitTopSummary" class="mini-pill-btn" onclick="openOutfit()" hidden></button>
   <p class="life-state" id="lifeStatus" hidden></p>
   <section id="lifeGiftArrival" class="life-panel" aria-label="今日惊喜" aria-live="polite" hidden></section>
 </div>
@@ -1290,9 +1305,11 @@
       <div id="tripShopBox" style="display:none;">
         <div class="sec-head" style="margin-top:6px;">
           <span style="font-weight:700;color:var(--ink-dark);font-size:14px;" id="shopShelfName">柜台货品一览</span>
-          <button type="button" class="mini-pill-btn" onclick="restockPlaceGoods()">🎲 掌柜换一批货</button>
+          <div class="sec-actions"><button type="button" class="mini-pill-btn" id="shopImported" onclick="flipImportedStock()" aria-pressed="false" hidden>洋货</button>
+          <button type="button" class="mini-pill-btn" id="shopRestock" onclick="restockPlaceGoods()">🎲 换一批</button></div>
         </div>
-        <p class="sec-meta" id="laneShopHint" hidden></p>
+        <div class="chip-row" id="shopGroups" aria-label="货品分类"></div>
+        <div class="chip-row" id="shopCartGoods" aria-label="待结账货品" hidden></div>
         <div class="shop-grid" id="placeGoodsGrid"></div>
 
         <div class="ink-banner">
@@ -1385,6 +1402,7 @@
       <label id="lifeMailSealLabel" hidden>钤印落款<select class="paper-select" id="lifeMailSeal" onchange="changeLifeSeal('mail')"></select></label>
       <label>实付邮电费（元）<input class="paper-input" type="number" id="mailFeeAmt" min="0" step="0.01" placeholder="亲递、未支付或已记账时留空"></label>
 
+      <label id="mailOutfitOption" hidden><input type="checkbox" id="mailOutfit" onchange="markDraftDirty('mail')"> 随信提一句今天的穿搭</label>
       <div class="ink-banner">
         <span id="mailTypeLabel">🪶 信笺</span>
         <span id="mailCharCount">字数：0 字</span>
@@ -1647,6 +1665,19 @@
           <span class="chip" data-cat="token" onclick="switchArchCat(this)">🏺 信物 <span class="pill-count">（<span id="c-token">0</span>）</span></span>
           <span class="chip" data-cat="letter" onclick="switchArchCat(this)">📜 尺素 <span class="pill-count">（<span id="c-letter">0</span>）</span></span>
           <span class="chip" data-cat="press" onclick="switchArchCat(this)">📰 晨报 <span class="pill-count">（<span id="c-press">0</span>）</span></span>
+        </div>
+        <div id="outfitPanel" hidden>
+          <div class="sec-head"><div class="chip-row" id="outfitPanes" aria-label="衣饰分类"></div><button type="button" class="mini-pill-btn" onclick="openSavedSubModal('wardrobe')">衣饰存档</button></div>
+          <div class="wardrobe-selects"><select class="paper-select" id="outfitSeason" aria-label="按季节推荐" onchange="selectOutfitSeason(this.value)"><option value="">所有季节</option><option>春秋</option><option>夏</option><option>冬</option></select><select class="paper-select" id="outfitOccasion" aria-label="按场合推荐" onchange="selectOutfitOccasion(this.value)"></select></div>
+          <div class="chip-row" id="outfitSlots" aria-label="按部位查找"></div>
+          <div id="outfitItems"></div>
+          <section class="dashed-box outfit-result">
+            <div class="sec-head"><strong>今日穿搭</strong><button type="button" class="mini-pill-btn" onclick="carryPriorOutfit()">沿用上一套</button></div>
+            <p class="sec-meta" id="outfitDateHint" hidden>可以先试搭。打开带具体剧情日期的入口后，即可保存。</p>
+            <div class="chip-row" id="outfitSelection" aria-label="已选衣饰"></div>
+            <textarea class="dashed-textarea" id="outfitText" maxlength="240" aria-label="穿搭描述" oninput="if(outfitDraft) outfitDraft.text=this.value"></textarea>
+            <div class="two-btn-row"><button type="button" id="outfitSave" class="btn-ink" onclick="saveTodayOutfit()">保存今日穿搭</button><button type="button" id="outfitReceipt" class="btn-cinnabar" onclick="copyTodayOutfit()">复制穿搭回执</button></div>
+          </section>
         </div>
         <div id="archListWrap"></div>
       </div>
@@ -2103,6 +2134,7 @@ const PLACES_BY_SPACE = {
     { id: "rear_tele", name: "本地邮政与电报局", type: "trip", icon: "⚡" }
   ],
   wartime: [
+    { id: "war_cloth", name: "南下老街 · 布庄成衣柜", type: "shop", cat: "wardrobe", icon: "🧣" },
     { id: "war_gro", name: "南下老街菜市与腊味铺", type: "shop", cat: "fridge", icon: "🥬" },
     { id: "war_med", name: "老字号药铺与杂货铺", type: "shop", cat: "token", icon: "🌿" },
     { id: "war_tea", name: "老街尽头临水茶铺", type: "trip", icon: "🍵" },
@@ -2373,6 +2405,9 @@ let state = {
   ],
   currentPlace: null,
   currentShelf: [],
+  shopGroup:"",
+  shopScope:"",
+  shopImported:false,
   buyPaid: false,
   tripSlots: [
     { label: "出行方式", icon: "🚋", val: "", locked: false },
@@ -2617,6 +2652,7 @@ function refreshSpaceContext() {
 
   document.getElementById("modeMicroBtn").hidden = isApart();
   document.getElementById("apartMailBtn").hidden = !isApart();
+  document.getElementById("mailOutfitOption").hidden = !isApart();
   document.getElementById("subMailBtn").textContent = isApart() ? "✉️ 异地递信与电报" : "✉️ 案头传书";
   document.getElementById("subCookBtn").textContent = isApart() ? "🍳 独处灶台" : "🍳 灶台下厨";
   setYaqianMode(state.yaqianMode);
@@ -2801,8 +2837,12 @@ function renderYaqianSlots(keepPreview = false) {
 }
 
 function confirmYaqianDraft() {
-  const val = document.getElementById("yaqianPreview").value.trim();
-  if (!val) { showToast("内容不能为空"); return; }
+  if (receiptReady("yaqian")) return;
+  const field=document.getElementById("yaqianPreview");
+  const raw=field.value.trim();
+  if (!raw) { showToast("内容不能为空"); return; }
+  const val=addOutfitLine(raw);
+  field.value=val;
   const mode = state.yaqianMode === "micro" ? "摇签" : "拾景";
   addArchiveRecord("event", `${mode} · ${formatStoryDate(state)}`, `书斋${mode} · ${state.yaqianFilter}`, val);
   markDraftConfirmed("yaqian", "✓ 已定稿并存档");
@@ -2944,7 +2984,7 @@ function confirmAndSaveTrip() {
   const d = loadSave(state.saveId);
   const fee = document.getElementById("tripFeeCheck").checked ? tripFee() : 0;
   if (fee && fee > d.cash) { offerLifeLowCash("现银不足以购买门票"); return; }
-  const text = fee ? `${finalTxt}\n已付门票 ${fee} 元。` : finalTxt;
+  const text = addOutfitLine(fee ? `${finalTxt}\n已付门票 ${fee} 元。` : finalTxt,d);
   if (appendArchiveRecord(d, "event", `漫游 · ${formatStoryDate(state)}`, pName, text)) {
     if (fee) applyCashChange(d, -fee, `${pName}门票`, formatStoryDate(state));
     storeSave(state.saveId, d);
@@ -2970,19 +3010,12 @@ function changeShopDraft(apply, trigger = document.activeElement) {
   },apply);
 }
 
-function restockPlaceGoods() {
-  changeShopDraft(refreshCurrentShopGoods);
-}
+function restockPlaceGoods() { changeShopDraft(changeStockBatch); }
 
 function refreshCurrentShopGoods() {
-  const place = state.currentPlace || PLACES_BY_SPACE.local[0];
-  const save = loadSave(state.saveId);
-  const goods = place.id === "lane_shop" ? laneShelf(save, state.space) : regularShopShelf(save, place, state.space, Number(state.ym.slice(4)));
-  state.currentShelf = goods.map((item, idx) => ({
-    ...item, price: shelfPrice(item), checked: idx === 0,
-    ...(item.lane ? { laneAction:rollLaneAction(item,save) } : {})
-  }));
-  storeSave(state.saveId, save);
+  const scope=state.saveId+"/"+shopShelfKey()+"/"+shopShelfDate();
+  if (state.shopScope!==scope) { state.shopScope=scope; state.shopGroup=""; state.shopImported=false; }
+  state.currentShelf=restoreShopShelf(loadSave(state.saveId));
   renderPlaceGoodsGrid();
   updatePlaceBuyPreview();
 }
@@ -3009,29 +3042,30 @@ function itemPriceText(item) {
 }
 
 function renderPlaceGoodsGrid() {
-  const wrap = document.getElementById("placeGoodsGrid");
-  const hint = document.getElementById("laneShopHint");
-  hint.hidden = !isApart() || !state.currentShelf.some(item => item.lane);
-  hint.textContent = hint.hidden ? "" : "相隔两地，卡片上的动作留到见面后再用。";
-  wrap.innerHTML = state.currentShelf.map((g, i) => `
-    <button type="button" class="shop-item ${g.checked ? "checked" : ""}" aria-pressed="${Boolean(g.checked)}" onclick="togglePlaceGood(${i}, true)">
-      <span class="shop-product-head">
-        <span class="shop-name">${g.checked ? '☑' : '☐'} ${escapeHTML(g.name)}${lifeSeasonMarkup(g.name)}</span>
-        <span class="shop-price" style="color:var(--cinnabar);font-weight:700;">${itemPriceText(g)}</span>
-      </span>
-      <span class="shop-product-detail">${g.lane ? "<strong>特点</strong> " : ""}${escapeHTML(g.note)}</span>
-      ${g.lane ? `<span class="lane-action-preview lane-shelf-action">${escapeHTML(laneActionFor(g))}</span>` : `<span class="shop-product-use">${escapeHTML(g.use)}</span>`}
-    </button>`).join("");
+  const wrap=document.getElementById("placeGoodsGrid");
+  renderShopGroups();
+  wrap.innerHTML=state.currentShelf.map((g,i)=>{
+    if (g.shopGroup!==state.shopGroup || (state.shopImported && !g.imported)) return "";
+    return '<button type="button" class="shop-item '+(g.checked?'checked':'')+'" aria-pressed="'+Boolean(g.checked)+'" data-shelf-index="'+i+'" onclick="togglePlaceGood('+i+',true)">'
+      +'<span class="shop-product-head"><span class="shop-name">'+(g.checked?'☑ ':'☐ ')+escapeHTML(g.name)+'</span><span class="shop-price">'+escapeHTML(itemPriceText(g))+'</span></span>'
+      +'<span class="shop-product-detail">'+escapeHTML(g.note)+'</span></button>';
+  }).join('') || '<p class="sec-meta shop-goods-empty">这批货暂时没有这一类。</p>';
 }
 
-function togglePlaceGood(i, restoreFocus = false) {
-  const grid = document.getElementById("placeGoodsGrid");
-  changeShopDraft(() => {
-    state.currentShelf[i].checked = !state.currentShelf[i].checked;
+function togglePlaceGood(i, restoreFocus=false) {
+  const item=state.currentShelf[i];
+  if (!item) return;
+  const root=document.getElementById('placeGoodsGrid');
+  const button=root.querySelector('[data-shelf-index="'+i+'"]');
+  changeShopDraft(()=>{
+    item.checked=!item.checked;
+    const save=loadSave(state.saveId);
+    persistShopShelf(save);
+    storeSave(state.saveId,save);
     renderPlaceGoodsGrid();
-    if (restoreFocus) grid.children[i]?.focus({preventScroll:true});
+    if (restoreFocus) root.querySelector('[data-shelf-index="'+i+'"]')?.focus({preventScroll:true});
     updatePlaceBuyPreview();
-  },grid.children[i]);
+  },button);
 }
 
 function updatePlaceBuyPreview() {
@@ -3044,15 +3078,9 @@ function updatePlaceBuyPreview() {
 
   const pName = state.currentPlace ? state.currentPlace.name : "商铺";
   const names = picked.map(g => `${g.name}（${itemPriceText(g)}）`).join("、");
-  const darkShop = state.currentPlace?.id === "lane_shop";
   const descriptions = picked.map(item => `「${item.name}」${item.note}`).join("\n");
-  const actions = darkShop && !isApart() ? picked.map(laneActionFor).filter(Boolean) : [];
   let draft = `【${pName}闲逛】\n你在${pName}的柜台前转了一圈，暂未出手购买。`;
-  if (picked.length && darkShop) {
-    draft = `【${pName}采买】\n选购 ${names}（合计 ${cost} 元）。\n\n${actions.length ? actions.join("\n\n") : descriptions}`;
-  } else if (picked.length) {
-    draft = `【${pName}采买】\n你在${pName}挑了：${names}（共花费 ${cost} 元）。\n${descriptions}`;
-  }
+  if (picked.length) draft = "【"+pName+"采买】\n你在"+pName+"挑了："+names+"（共花费 "+cost+" 元）。\n"+descriptions;
   document.getElementById("buyPreview").value = draft;
   state.buyGeneratedDraft = draft;
   markDraftDirty("buy");
@@ -3096,15 +3124,21 @@ function checkoutPlaceGoods() {
         laneAction: item.laneAction,
         productId: item.productId,
         purchasePrice: item.price,
+        outfitSlot: outfitSlot(item),
+        styleDescription: item.note,
+        shopGroup: item.shopGroup,
         tableFood: targetCat === "event",
         desc: `在${p.name}花费 ${item.price} 元购得。${item.note}`
       });
     }
   });
+  picked.forEach(item => { item.checked = false; });
+  persistShopShelf(d);
   storeSave(state.saveId, d);
   state.buyPaid = true;
-  document.getElementById("buyPreview").readOnly = true;
-  picked.forEach(item => { item.checked = false; });
+  const field=document.getElementById("buyPreview");
+  field.value=addOutfitLine(field.value,d);
+  field.readOnly = true;
   renderPlaceGoodsGrid();
   document.getElementById("selGoodsCount").textContent = "0";
   document.getElementById("selGoodsCost").textContent = "0";
@@ -3263,7 +3297,8 @@ function confirmAndSaveMail() {
   const d = loadSave(state.saveId);
   if (!Number.isFinite(fee) || fee < 0 || roundMoney(fee) !== fee) { showToast("请输入有效邮电费"); return; }
   if (fee && fee > d.cash) { showToast("现银不足以支付邮电费"); return; }
-  const text = fee ? `${finalTxt}\n已付邮电费 ${fee} 元。` : finalTxt;
+  const body = fee ? `${finalTxt}\n已付邮电费 ${fee} 元。` : finalTxt;
+  const text = isApart() && document.getElementById("mailOutfit").checked ? addOutfitLine(body,d) : body;
   if (appendArchiveRecord(d, "letter", `传书 · ${formatStoryDate(state)}`, state.mailSlots[0].val, text)) {
     if (fee) applyCashChange(d, -fee, "传书邮电费", formatStoryDate(state));
     storeSave(state.saveId, d);
@@ -3316,7 +3351,8 @@ function updateCookPreview() {
 
 function finishCookingDish() {
   if (receiptReady("cook")) return;
-  const txt = document.getElementById("cookPreview").value.trim();
+  const body = document.getElementById("cookPreview").value.trim();
+  const txt = body && !isApart() ? addOutfitLine(body) : body;
   if (!txt || !selectedIngs.length) { showToast("先选择要用的食材"); return; }
   const d = loadSave(state.saveId);
   if (selectedIngs.some(name => !d.fridge.some(item => item.name === name))) { renderFridge(); showToast("食材库存已经变动，请重新选择"); return; }
@@ -4387,6 +4423,7 @@ function renderArchiveList() {
   document.getElementById("tripSavedCount").textContent = recordsForView(d, "trip").length;
 
   renderRecordCollection(document.getElementById("archListWrap"), d, state.archCat, true);
+  renderOutfitEditor(d);
   const history = document.getElementById("historyModalList");
   if (document.getElementById("historyViewModal").classList.contains("show")) {
     const view = history.dataset.recordView;
@@ -4432,6 +4469,10 @@ async function interactWithStoredItem(cat, id) {
     return;
   }
   const action = laneActionFor(item);
+  if (item.privatePlay && item.shopGroup && !isApart()) {
+    await copyPrivateItem(item);
+    return;
+  }
   if (action && !isApart()) {
     await copyStoryReceipt(action, "已复制互动回执，可粘贴回 RUBII");
     return;
@@ -4538,6 +4579,7 @@ const DRAFT_FIELDS = ["mailInput", "pressBody", "pressPenName", "yaqianPreview"]
 function restoreDraftFields() {
   const draft = loadSave(state.saveId).drafts;
   document.getElementById("mailInput").value = draft.mailInput || "";
+  document.getElementById("mailOutfit").checked=false;
   document.getElementById("mailFeeAmt").value = "";
   document.getElementById("pressBody").value = draft.pressBody || "";
   document.getElementById("pressPenName").value = draft.pressPenName ?? "匿名投稿";
@@ -4640,8 +4682,14 @@ function readSaveContext(hex) {
     document.getElementById("sealTextInput").value = "平甫";
     document.getElementById("pocketSlider").value = document.getElementById("pocketSlider").defaultValue;
   }
-  state.saveId = hex;
   const d = loadSave(hex);
+  if (state.saveId!==hex || state.ymd!==d.meta.ymd || state.ym!==d.meta.ym || state.space!==d.meta.space) {
+    selectedIngs=[];
+    document.getElementById("cookPreview").value="";
+    markDraftDirty("cook");
+    document.getElementById("cookStatus").textContent="待下厨";
+  }
+  state.saveId = hex;
   state.space = d.meta.space || "local";
   state.ym = d.meta.ym || OPENING_MONTH;
   state.ymd = d.meta.ymd || "";
@@ -5126,6 +5174,8 @@ function normalizeLife(save) {
   save.life = {
     wear: value.wear && typeof value.wear.id === "string" ? value.wear : null,
     displays: map("displays"),
+    outfits: map("outfits"),
+    shelves: map("shelves"),
     gifts: map("gifts"),
     giftTones: map("giftTones"),
     pressPayments: map("pressPayments"),
@@ -5193,8 +5243,8 @@ function lifeArchiveControls(cat, item, allowInteraction) {
 }
 
 function lifeSceneDetails(wantDesk) {
-  const { wear, display } = lifeCurrentItems(loadSave(state.saveId));
-  return [wear ? `你今日穿戴着「${wear.title}」。` : "", wantDesk && display ? `你案头还摆着「${display.title}」。` : ""].filter(Boolean).join(" ");
+  const { display } = lifeCurrentItems(loadSave(state.saveId));
+  return wantDesk && display ? "你案头还摆着「"+display.title+"」。" : "";
 }
 
 function lifeReminiscence(space = state.space) {
@@ -5524,7 +5574,8 @@ function serveLifeFood() {
     rememberRemovedRecords(save, "event", save.items.event.filter(entry => entry.id === item.id));
     save.items.event = save.items.event.filter(entry => entry.id !== item.id);
   }
-  const text = lifeTableText(item);
+  const body=lifeTableText(item);
+  const text=isApart()?body:addOutfitLine(body,save);
   appendArchiveRecord(save, "event", `下厨 · ${formatStoryDate(state)}`, `上桌 · ${item.title}`, text, false);
   storeSave(state.saveId, save);
   lifeSelection = "";
@@ -5656,10 +5707,14 @@ function bindLifeTreasureCanvas() {
 }
 
 function renderLife(save) {
-  const active = lifeCurrentItems(save);
-  const status = document.getElementById("lifeStatus");
-  status.textContent = [active.wear && `今日穿戴 · ${active.wear.title}`, active.display && `案头 · ${active.display.title}`].filter(Boolean).join("　");
-  status.hidden = !status.textContent;
+  const summary = document.getElementById("outfitTopSummary");
+  const outfitText = currentOutfit(save)?.text;
+  summary.textContent = outfitText ? "今日穿搭 · "+outfitText : "";
+  summary.hidden = !outfitText;
+  const status=document.getElementById("lifeStatus");
+  const display=lifeCurrentItems(save).display;
+  status.textContent=display ? "案头 · "+display.title : "";
+  status.hidden=!status.textContent;
   renderLifeSeals(save);
   renderLifeFood(save);
   renderLifeGifts(save);
@@ -5847,95 +5902,6 @@ const LANE_SHOPS = {
 };
 
 // Styles and finishes are scoped to items that can share them.
-const LANE_CATALOG = {
-  wear: [
-    ["绸缎寝衣","北",1,[["藕荷薄缎","薄缎贴肤凉滑"],["月白杭纺","杭纺在光下泛柔亮"],["墨蓝素绸","素绸垂顺，不易起褶"]],[["盘扣","领口用两粒小盘扣"],["细绣","袖边有一圈细绣"],["斜襟","斜襟用同色绸扣系起"]]],
-    ["蕾丝短袍","洋",3,[["奶白真丝","真丝柔滑，衣身轻薄"],["浅紫绉绸","绉绸起细皱，摸着柔软"],["石榴红缎","红缎迎光时有一层柔亮"]],[["窄蕾丝","领口缀窄蕾丝"],["花边袖","袖口滚一圈花边"],["丝腰带","细绸腰带在腰侧打结"]]],
-    ["系带罩衣","南北",0,[["本色细棉","细棉透气，肌肤碰着柔和"],["黛青软布","布经洗后仍然挺括"],["茶褐薄绸","薄绸软垂，折了也不占地方"]],[["侧系","侧襟用布绳系起"],["窄滚边","领口用同色细布滚边"],["手绣","下摆绣了几朵小花"]]]
-  ],
-  sense: [
-    ["双面眼罩","全",1,[["月白软绸","软绸两面都滑，贴在眉骨上很轻"],["墨黑丝绒","丝绒绒面短密，遮光也稳"],["藕荷薄缎","薄缎凉滑，翻面颜色更浅"]],[["宽系带","配宽绸系带"],["软衬","内侧夹着一层软衬"],["弧边","下缘留出鼻梁的弧度"]]],
-    ["轻羽拂","全",0,[["白鹅羽","羽梢细软，拂过手背只觉一点轻痒"],["灰雁羽","羽枝偏挺，松手便恢复原样"],["柔绒羽","细绒蓬松，落在皮肤上几乎没分量"]],[["竹柄","羽根束在轻巧竹柄上"],["绸绕柄","握柄缠软绸不硌手"],["木短柄","短木柄磨得圆滑"]]],
-    ["圆润小坠","全",2,[["青玉","青玉抛光后摸着微凉"],["白瓷","白瓷坠子轻，釉面滑净"],["琥珀","琥珀入手轻，颜色像浅蜜"]],[["椭圆","坠面磨成椭圆"],["水滴","坠尖收成圆钝的水滴形"],["圆饼","薄圆片绕边打磨"]]]
-  ],
-  lead: [
-    ["并蒂缎带","北南",1,[["海棠红","红缎柔韧，光泽随褶子动"],["烟紫","紫绸摸着滑软"],["鸦青","青黑缎只在折边泛亮"]],[["绣莲","带头绣并蒂莲"],["细边","两侧滚着窄边"],["双面","两面色深浅有别"]]],
-    ["软缎腕带","北洋",2,[["烟灰","灰缎滑润，接触手腕的一面平整"],["酒红","红缎紧密，边缘摸不到硬线头"],["月白","白缎轻薄，内边覆了一层软布"]],[["松系","留了宽松的系带"],["活扣","配一拨即开的扣"],["软边","接缝包在软边里"]]],
-    ["双面令牌","全",0,[["枣木","枣木细密，拿在手上有点分量"],["乌漆","漆面平滑，翻过来也是素净底色"],["黄铜","薄铜片手感凉，边缘已磨圆"]],[["朱墨字","两面分别填朱、墨字"],["花月纹","两面一刻花，一刻月"],["刻名位","两面各留一格可填名字"]]]
-  ],
-  draw: [
-    ["三格签盒","北洋",1,[["朱漆","漆面透亮，木胎却很轻"],["素竹","竹片带清浅直纹，手心握着温和"],["枣木","打磨后留着暖棕色木纹"]],[["问答签","签纸偏短，适合写一问一答"],["邀约签","里头放着可以各自添题的空签"],["轮流签","两色签用来分出提问和应答"]]],
-    ["成对骨骰","全",0,[["乳白","骰面温白，黑字容易辨认"],["茶染","茶染有浅褐色，把棱磨钝了"],["素面","骰面平整，刻纹浅"]],[["甲乙面","一枚定谁先开口，一枚定题"],["红黑字","一枚朱字，一枚墨字"],["三组题","骰面将题分成三组"]]],
-    ["抽题签筒","全",0,[["浅竹","浅竹薄而硬，摇动的响声很轻"],["桐木","桐木质轻，摸着顺手"],["布套纸筒","布套加厚了筒壁，也能拆下来洗"]],[["双套签","两套题签各有标记"],["空白签","备了空签，能自己添题"],["藏字签","签上题目收在折痕里"]]]
-  ],
-  role: [
-    ["半面罩","洋",3,[["黑绒","绒面吸光，轮廓只露眉眼"],["银灰缎","缎面一转便泛细亮"],["墨蓝纸胎","硬纸胎薄而有形，表面覆蓝绸"]],[["细系带","用细绸带在发后系起"],["窄蕾丝","眼侧缀窄花边"],["素边","面罩收素边，线条干净"]]],
-    ["赴约请柬","全",0,[["绛红纸","厚红纸细腻，着墨不晕"],["烟青纸","纸面压着浅纹，适合题小字"],["米白笺","笺面带纤维纹理，写字有点涩"]],[["留白","姓名栏留空，可另填身份"],["暗号","只有说出暗号才认这张请柬"],["两段话","折起时各遮住半句开场"]]],
-    ["双面名帖","全",1,[["素白","卡纸硬挺，翻面无折痕"],["石青","两面一浅一深，写名字容易分辨"],["浅金边","外缘描一道细金线"]],[["化名","两面各留一格写名字"],["客与主","两面分作来客和主人"],["掷签定人","背面一道记号用来替换身份"]]]
-  ],
-  art: [
-    ["秘戏折页","全",1,[["白描","线条细密，留白比墨色多"],["淡彩","人物衣边着一层浅彩"],["墨印","黑线干净，眉眼处着墨更重"]],[["三折","折页分三格，展开才见全画"],["藏题","最里面另有一行题词"],["空末页","末幅留白，可以另题一句"]]],
-    ["双面画扇","北洋",2,[["竹骨","竹片薄而轻，开合干脆"],["棕竹","棕竹纹色深，扇骨磨得温润"],["漆骨","乌漆扇骨，拿在手上凉滑"]],[["双纸面","两面薄纸各画一幅"],["题词","背后单留一行小楷"],["遮半幅","合起一半时只露半面"]]],
-    ["袖珍小画册","全",0,[["墨线","印线匀细，宜凑近慢翻"],["双色","朱、墨套印，色边清楚"],["淡墨","墨色较浅，可清楚看见纸纹"]],[["对页","两页展开才是一幅"],["题签","每幅配一条可抽出的题签"],["空白页","末尾留两页自己记话"]]],
-    ["小夜灯","全",2,[["铜罩","铜罩有暖光，罩口收窄"],["螺钿","漆座嵌了碎螺钿，灯一亮便见浅彩"],["磨砂玻璃","磨砂小罩筛出柔光"]],[["矮座","灯座宽而矮，摆在案上很稳"],["侧把","侧边配一只小提环"],["素底","底座平整，移到床边也稳"]]]
-  ],
-  scent: [
-    ["香膏","全",0,[["桂花","木樨香偏甜，膏体稠滑","桂花"],["茉莉","花香清淡，膏体细软","茉莉"],["玫瑰","花香微暖，膏体柔润","玫瑰"]],[["扁瓷盒","薄瓷小盒旋开即用"],["铁片匣","铁匣低矮，推盖便能取膏"],["小玻璃盒","小玻璃盒边缘打磨圆净"]]],
-    ["花香露","北洋",2,[["晚香玉","闻着有微甜的花香","晚香玉"],["玫瑰","刚闻是鲜明花香，后味较淡","玫瑰"],["紫罗兰","淡粉香里带一点清味","紫罗兰"]],[["扁玻璃瓶","扁瓶拿在手中很稳"],["细颈瓶","细瓶口方便只取一滴"],["磨花玻璃瓶","玻璃上磨了细小花纹"]]],
-    ["留香笺","全",1,[["木樨","纸上留着淡甜的木樨香","木樨"],["白兰","白兰香淡，展开笺时才闻得到","白兰"],["玫瑰","玫瑰香微暖，纸面干爽","玫瑰"]],[["小格笺","压着一排浅格，便于写两三行"],["细边笺","纸边一圈浅色印线"],["宽折笺","纸幅宽，能折起遮住末两行"]]]
-  ],
-  seal: [
-    ["双封密帖","全",1,[["绛红","绛红外封内套薄笺"],["墨青","墨青厚纸折得硬挺"],["米白","米白棉纸略带纤维纹"]],[["火漆封","配两色封蜡区分先后"],["夹字封","第一封外差半寸，方便写启封日期"],["书口封","窄条贴封，能在外边写题记"]]],
-    ["夹层书签","全",0,[["素绢","两层素绢叠在一起，夹在书里很薄"],["蓝布","蓝布两层相接，夹口留得窄"],["厚笺","厚笺从中折起，摸着比普通书签硬"]],[["藏半句","夹缝只够藏一行小字"],["双签","两张细签可以分开夹进书页"],["结线","用短绳标出藏笺的一端"]]],
-    ["双层便笺匣","全",2,[["绸面","绸面下压薄木片，匣盖平整"],["竹片","薄竹片宽窄齐整，匣体很轻"],["软木","软木磨圆了边，能随手收进衣箱"]],[["抽屉式","上下两层各自抽开"],["双盖","两头各有一道小盖"],["活动隔","中间的隔板能取下"]]]
-  ]
-};
-
-// The stock keys stay stable across editions. The display name and bedroom use are player-facing.
-const LANE_NAMES = {
-  "绸缎寝衣":"绸缎睡衣",
-  "蕾丝短袍":"蕾丝睡袍",
-  "系带罩衣":"系带睡衣",
-  "双面眼罩":"遮光眼罩",
-  "轻羽拂":"柔软羽毛棒",
-  "圆润小坠":"圆石触感坠",
-  "并蒂缎带":"绸缎绑腕带",
-  "软缎腕带":"可快解的软腕带",
-  "双面令牌":"主导权令牌",
-  "三格签盒":"亲密题签盒",
-  "成对骨骰":"调情骰子",
-  "抽题签筒":"床笫抽签筒",
-  "半面罩":"角色扮演面具",
-  "赴约请柬":"角色扮演请帖",
-  "双面名帖":"角色扮演名牌",
-  "秘戏折页":"春宫画折页",
-  "双面画扇":"双面春宫折扇",
-  "袖珍小画册":"春宫小画册",
-  "小夜灯":"低光床头灯",
-  "香膏":"香味按摩膏",
-  "花香露":"床边花香露",
-  "留香笺":"猜香试纸",
-  "双封密帖":"双封床笫愿望卡",
-  "夹层书签":"夹层床笫愿望卡",
-  "双层便笺匣":"床笫偏好便笺盒"
-};
-
-function laneProducts(space) {
-  const region = space === "abroad" ? "洋" : ["domestic","wartime"].includes(space) ? "南" : "北";
-  return Object.entries(LANE_CATALOG).flatMap(([family, items], index) => items.flatMap(([base, regions, grade, materials, finishes]) => {
-    if (!regions.includes(region) && regions !== "全") return [];
-    const label = LANE_NAMES[base];
-    return materials.flatMap(([material, texture, scent], a) => finishes.map(([finish, detail], b) => {
-      const adjustment = grade * .65 + ((a + b) % 3) * .12;
-      const price = space === "abroad" ? { usdPrice:roundMoney((1.4 + index * .2 + adjustment) * .37) } : { price:roundMoney(1.4 + index * .2 + adjustment) };
-      return {
-        ...price, name:`${label}（${material}・${finish}）`, cat:family === "wear" ? "wardrobe" : "token",
-        note:`${texture}。${detail}。`, privatePlay:true,
-        lane:{ family, base, detail:finish, ...(scent ? { scent } : {}) }, productId:`lane:${base}:${material}:${finish}`
-      };
-    }));
-  }));
-}
 
 function drawShopProducts(pool, recent, count, excluded = []) {
   const blocked = new Set(excluded.map(item => item.productId || item.name));
@@ -5982,20 +5948,6 @@ function setDraftVariant(key) {
   return value;
 }
 
-function laneShelf(saved, space) {
-  const pool = laneProducts(space);
-  const key = `shelf:${space}:lane_shop`;
-  const recent = Array.isArray(saved.handbook.variants[key]) ? saved.handbook.variants[key] : [];
-  const groups = Object.keys(LANE_CATALOG).slice(1);
-  const required = ["wear", ...(space === "overseas" || space === "domestic" ? ["scent","seal"] : [])];
-  const candidates = groups.filter(group => !required.includes(group));
-  const offset = recent.length ? (Number(saved.handbook.variants[key + ":turn"]) || 0) % candidates.length : 0;
-  const rotated = [...candidates.slice(offset), ...candidates.slice(0,offset)];
-  const selection = [...required, ...rotated].slice(0,6).flatMap(group => drawShopProducts(pool.filter(item => item.lane.family === group), recent, 1));
-  saved.handbook.variants[key + ":turn"] = (offset + 2) % candidates.length;
-  saved.handbook.variants[key] = [...recent, ...selection.map(item => item.productId)].slice(-36);
-  return selection;
-}
 
 // Each regular shop keeps its original stock and rotates suitable new goods alongside it.
 const SHOP_VARIANTS = {
@@ -6044,38 +5996,17 @@ const SHOP_VARIANTS = {
   ]
 };
 
-function regularShopShelf(saved, place, space, month) {
-  const pool = (SHOP_SHELVES[place.id] || SHOP_SHELVES.ruifuxiang).filter(item => !item.name.includes("春笋") || [3,4,5].includes(month));
+function regularShopVariants(place, space, month) {
   const designs = SHOP_VARIANTS[place.id] || [];
-  const newGoods = designs.flatMap(([base, price, materials, finishes], group) => materials.flatMap(([label, texture, months], a) => {
+  return designs.flatMap(([base, price, materials, finishes], group) => materials.flatMap(([label, texture, months], a) => {
     if (months && !months.includes(month)) return [];
     return finishes.map(([finish, detail], b) => ({
       name:`${label}${base} · ${finish}`, note:`${texture}。${detail}。`,
       productId:`${place.id}:${group}:${a}:${b}`,
+      stockBase:base,
       ...(space === "abroad" ? { usdPrice:roundMoney(price * (1 + .08 * (a + b))) } : { price:roundMoney(price * (1 + .08 * (a + b))) })
     }));
   }));
-  const key = `shelf:${space}:${place.id}`;
-  const recent = Array.isArray(saved.handbook.variants[key]) ? saved.handbook.variants[key] : [];
-  const legacy = drawShopProducts(pool, recent, 2);
-  const variants = drawShopProducts(newGoods, recent, 6 - legacy.length);
-  const selection = [...legacy, ...variants, ...drawShopProducts(pool, recent, 6 - legacy.length - variants.length, legacy)];
-  saved.handbook.variants[key] = [...recent, ...selection.map(item => item.productId || item.name)].slice(-18);
-  return selection.map(item => {
-    const category = item.cat || place.cat;
-    const apart = ["overseas","domestic"].includes(space);
-    let use = "收进宝匣，可以摆上书案或送礼。";
-    if (item.material) use = "收入宝匣，可去治印工坊刻字。";
-    else if (category === "fridge") use = "收进灶台食材篮，可选来下厨。";
-    else if (category === "event") {
-      const serve = /咖啡豆/.test(item.name) ? "可冲一壶咖啡" : /龙井/.test(item.name) ? "可泡一壶茶" : "可摆到茶桌上";
-      use = serve + (apart ? "，也可登记寄件。" : "，也可在手札里给他尝。");
-    } else if (category === "wardrobe") {
-      use = item.name.includes("料") || /手袋|手帕|首饰匣|书签|怀表|针线包/.test(item.name) ?
-        "收进宝匣，留作随身物件或送礼。" : "收进宝匣，可设为今日穿戴或作礼。";
-    }
-    return {...item,use};
-  });
 }
 
 // Each item combines a player action, a detail, and an opening for the other character.
@@ -6223,14 +6154,6 @@ function laneActionFor(item) {
   return renderLaneAction(item, LANE_ACTIONS[item.lane.base].map(slot => slot[0]));
 }
 
-function rollLaneAction(item, save) {
-  const slots = LANE_ACTIONS[item.lane.base];
-  const historyKey = `lane-action:${item.lane.base}`;
-  const previous = laneActionFor(item);
-  let next = renderLaneAction(item, combination(historyKey, slots, save.handbook));
-  if (next === previous) next = renderLaneAction(item, combination(historyKey, slots, save.handbook));
-  return next;
-}
 
 const HANDBOOK_HOUR = 3600000;
 const HANDBOOK_DIARY_LIMIT = 10;
@@ -6562,6 +6485,493 @@ function bindHandbook() {
     area.value = "";
     renderHandbook(save);
   });
+}
+
+const OUTFIT_SLOTS = {
+  dress:"连身", top:"上衣", skirt:"裙", pants:"裤", coat:"外搭", socks:"袜", shoes:"鞋",
+  hair:"发饰", hat:"帽子", ears:"耳饰", neck:"项链", scarf:"围巾", brooch:"胸饰", wrist:"腕饰",
+  ring:"戒指", hand:"手持", bag:"手包", gloves:"手套"
+};
+const OUTFIT_ORDER = Object.keys(OUTFIT_SLOTS);
+const GARMENT_SLOTS = OUTFIT_ORDER.slice(0,7);
+const OUTFIT_OCCASIONS = {
+  local:["日常","求学","访友","逛街","看戏"],
+  overseas:["日常","去邮局","逛街","访友"],
+  abroad:["日常","赴课","画廊","赴约"],
+  domestic:["日常","办事","去邮局","赶路"],
+  wartime:["日常","赶路","采买","借宿"]
+};
+let outfitDraft = null;
+let outfitPane = "clothes";
+let outfitFilter = "";
+let outfitSeason = "";
+let outfitOccasion = "";
+
+function outfitSlot(item) {
+  if (item.outfitSlot === "private" || Object.hasOwn(OUTFIT_SLOTS,item.outfitSlot)) return item.outfitSlot;
+  if (item.privatePlay && item.lane?.family !== "wear") return "private";
+  const name = String(item.title || item.name || "");
+  if (/裙扣|扣子|布料|绸缎料|针线包|首饰匣|胭脂|粉盒/.test(name)) return "";
+  const patterns = [
+    ["hair",/发夹|发梳|发箍|发带|簪|钗/], ["ears",/耳坠|耳环|耳饰|耳钉/],
+    ["neck",/项链|项圈|颈链|吊坠/], ["scarf",/围巾|领巾|丝巾/], ["brooch",/胸针|别针|衣夹/],
+    ["wrist",/手镯|镯|手链|腕表/], ["ring",/戒指|指环/], ["hat",/礼帽|草帽|绒帽|布帽|帽子/],
+    ["gloves",/手套/], ["bag",/手袋|手包|提包|坤包/], ["hand",/折扇|团扇|阳伞|雨伞|手帕|怀表/],
+    ["socks",/丝袜|棉袜|羊毛袜|短袜|长袜/], ["shoes",/布鞋|皮鞋|便鞋|短靴|长靴|绣鞋/],
+    ["coat",/外套|大衣|披风|开衫|斗篷|西装/], ["dress",/旗袍|连衣裙|寝衣|睡衣|睡袍|罩衣|长衫/],
+    ["pants",/长裤|短裤|衬裤|西裤|棉裤/], ["skirt",/长裙|短裙|半裙|褶裙|布裙|裙装/],
+    ["top",/上衣|衬衫|衬衣|短袄|夹袄|夹衣|棉袄|罩衫|背心|褂|小袄/]
+  ];
+  return patterns.find(([,pattern])=>pattern.test(name))?.[0] || (item.lane?.family === "wear" ? "dress" : "");
+}
+
+function outfitStock(save) {
+  return [...save.items.wardrobe.map(item=>({cat:"wardrobe",item,slot:outfitSlot(item)})),
+    ...save.items.token.filter(item=>item.privatePlay || outfitSlot(item)).map(item=>({cat:"token",item,slot:outfitSlot(item)}))];
+}
+
+function validOutfitParts(save, parts) {
+  const stock = new Map(outfitStock(save).map(entry=>[entry.item.id,entry]));
+  return Object.fromEntries(OUTFIT_ORDER.flatMap(slot=>{
+    const entry=stock.get(parts?.[slot]);
+    return entry?.slot === slot ? [[slot,entry.item.id]] : [];
+  }));
+}
+
+function outfitWords(save, parts) {
+  const names = new Map(outfitStock(save).map(({item})=>[item.id,item.title]));
+  const collect = slots=>slots.map(slot=>names.get(parts[slot])).filter(Boolean).join("、");
+  const dress = collect(["dress","top","skirt","pants"]);
+  const layers = collect(["coat"]);
+  const footwear = collect(["socks","shoes"]);
+  const jewelry = collect(["hair","hat","ears","neck","scarf","brooch","wrist","ring","gloves"]);
+  const carry = collect(["hand","bag"]);
+  const pieces = [dress && "你穿着"+dress,layers && (dress?"外搭":"你披着")+layers,
+    footwear && "脚上是"+footwear,jewelry && "配了"+jewelry,carry && "随身带着"+carry].filter(Boolean);
+  if (!pieces.length) return "";
+  if (!dress && !layers && !footwear) pieces[0] = "你"+pieces[0];
+  return pieces.join("，")+"。";
+}
+
+function currentOutfit(save, day = save.meta.ymd) {
+  if (!day) return null;
+  let saved = save.life.outfits[day];
+  if (!saved && save.life.wear?.on === day) {
+    const old = lifeItem(save,"wardrobe",save.life.wear.id);
+    const slot = old && outfitSlot(old);
+    if (Object.hasOwn(OUTFIT_SLOTS,slot)) saved = {parts:{[slot]:old.id}};
+  }
+  if (!saved) return null;
+  const parts = validOutfitParts(save,saved.parts);
+  const publicParts = {...parts};
+  const privateIds = new Set(outfitStock(save).filter(({item})=>item.privatePlay).map(({item})=>item.id));
+  for (const slot of OUTFIT_ORDER) if (privateIds.has(publicParts[slot])) delete publicParts[slot];
+  const complete = Object.keys(parts).length === Object.keys(saved.parts || {}).length;
+  const includesPrivate = Object.keys(parts).length !== Object.keys(publicParts).length;
+  return {parts,text:complete && typeof saved.text === "string" ? saved.text : outfitWords(save,parts),
+    publicText:includesPrivate || !complete ? outfitWords(save,publicParts) : (saved.text || outfitWords(save,publicParts))};
+}
+
+function addOutfitLine(body, save = loadSave(state.saveId), includePrivate = false) {
+  if (/(^|\n)今日穿搭：/.test(body)) return body;
+  const outfit = currentOutfit(save);
+  const text = includePrivate ? outfit?.text : outfit?.publicText;
+  return text ? "今日穿搭："+text+"\n"+body : body;
+}
+
+function editOutfit(save) {
+  const key = state.saveId+"/"+(state.ymd || state.ym);
+  if (outfitDraft?.key !== key) {
+    const outfit = currentOutfit(save);
+    outfitDraft = {key,parts:{...outfit?.parts}, text:outfit?.text || ""};
+  }
+  const parts = validOutfitParts(save,outfitDraft.parts);
+  if (Object.keys(outfitDraft.parts).length !== Object.keys(parts).length) outfitDraft.text = outfitWords(save,parts);
+  outfitDraft.parts = parts;
+  return outfitDraft;
+}
+
+function outfitButton(label, code, argument, active = false) {
+  return '<button type="button" class="chip'+(active?' active':'')+'" aria-pressed="'+active+'" data-value="'+escapeHTML(argument)+'" onclick="'+code+'(this.dataset.value)">'+escapeHTML(label)+'</button>';
+}
+
+function selectOutfitPane(pane) { outfitPane=pane; outfitFilter=""; renderOutfitEditor(); }
+function selectOutfitFilter(slot) { outfitFilter=slot; renderOutfitEditor(); }
+function selectOutfitSeason(value) { outfitSeason=value; renderOutfitEditor(); }
+function selectOutfitOccasion(value) { outfitOccasion=value; renderOutfitEditor(); }
+
+function outfitRank(item, slot) {
+  const name=String(item.title);
+  let score=0;
+  if (outfitSeason === "夏" && /薄|纱|麻|短袖/.test(name)) score+=2;
+  if (outfitSeason === "冬" && /呢|棉袄|夹|毛|绒|靴/.test(name)) score+=2;
+  if (outfitSeason === "春秋" && /细布|杭纺|绉|开衫|夹/.test(name)) score+=2;
+  if (/赴约|访友|看戏|画廊/.test(outfitOccasion) && /绸|缎|玉|礼|珍珠/.test(name)) score+=2;
+  if (/日常|求学|赴课|去邮局|赶路|办事|采买|借宿/.test(outfitOccasion) &&
+      (/布|棉|粗|羊毛/.test(name) || slot === "coat")) score+=2;
+  return score;
+}
+
+function outfitCard({cat,item,slot}, draft) {
+  const id=escapeHTML(item.id);
+  const wearable=Object.hasOwn(OUTFIT_SLOTS,slot);
+  const worn=wearable && draft.parts[slot] === item.id;
+  const detail=String(item.styleDescription || item.desc || "").replace(/^在[^。\n]+花费\s*[\d.]+\s*元购得。/,"");
+  const name=escapeHTML(item.title);
+  const change=wearable ? outfitButton(worn?"卸下":GARMENT_SLOTS.includes(slot)?"穿上":"佩戴","toggleOutfitItem",item.id,worn)
+    : !slot ? '<select class="paper-select outfit-reclassify" aria-label="选择'+name+'的部位" data-id="'+id+'" onchange="classifyOutfitItem(this.dataset.id,this.value)"><option value="">归到哪个部位？</option>'+OUTFIT_ORDER.map(key=>'<option value="'+key+'">'+OUTFIT_SLOTS[key]+'</option>').join("")+'</select>' : "";
+  const action=isApart() ? "寄给他" : item.privatePlay ? "取用并复制回执" : "送礼／互动";
+  const interact='<button type="button" class="mini-pill-btn" data-cat="'+cat+'" data-id="'+id+'" onclick="interactWithStoredItem(this.dataset.cat,this.dataset.id)">'+action+'</button>';
+  return '<article class="arch-card outfit-card"><strong>'+name+'</strong>'+ (detail?'<p>'+escapeHTML(detail)+'</p>':'')+'<div class="arch-card-foot">'+change+interact+'</div></article>';
+}
+
+function privateOutfitGroup(item) {
+  return item.shopGroup || ({wear:"wear",art:"art",sense:"restraint",lead:"restraint"})[item.lane?.family] || "toy";
+}
+
+function renderOutfitEditor(save = loadSave(state.saveId)) {
+  const panel=document.getElementById("outfitPanel");
+  panel.hidden=state.archCat !== "wardrobe";
+  document.getElementById("archListWrap").hidden=!panel.hidden;
+  if (panel.hidden) return;
+  const draft=editOutfit(save);
+  const all = outfitStock(save);
+  const stock=all.filter(({item,slot})=>outfitPane==="private"?item.privatePlay:
+    !item.privatePlay && (outfitPane==="clothes"?GARMENT_SLOTS.includes(slot)||!slot:!!slot && !GARMENT_SLOTS.includes(slot)));
+  const slots = outfitPane==="clothes"?GARMENT_SLOTS:outfitPane==="accessories"?OUTFIT_ORDER.slice(7):
+    [...new Set(stock.map(entry=>privateOutfitGroup(entry.item)))];
+  const visible=stock.filter(entry=>!outfitFilter ||
+      (outfitPane==="private"?privateOutfitGroup(entry.item):entry.slot||"unsorted")===outfitFilter)
+    .sort((a,b)=>outfitRank(b.item,b.slot)-outfitRank(a.item,a.slot));
+  document.getElementById("outfitPanes").innerHTML=[["clothes","衣柜"],["accessories","饰品"],["private","私房"]]
+    .map(([key,label])=>outfitButton(label,"selectOutfitPane",key,outfitPane===key)).join("");
+  document.getElementById("outfitSlots").innerHTML=outfitButton("全部","selectOutfitFilter","",!outfitFilter)
+    +slots.map(key=>outfitButton(SHOP_GROUP_LABELS[key],"selectOutfitFilter",key,outfitFilter===key)).join("")
+    +(outfitPane==="clothes" && stock.some(entry=>!entry.slot)?outfitButton("待整理","selectOutfitFilter","unsorted",outfitFilter==="unsorted"):"");
+  const season=document.getElementById("outfitSeason");
+  season.value=outfitSeason;
+  const occasion=document.getElementById("outfitOccasion");
+  occasion.replaceChildren(new Option("所有场合",""),...OUTFIT_OCCASIONS[state.space].map(value=>new Option(value,value)));
+  occasion.value=OUTFIT_OCCASIONS[state.space].includes(outfitOccasion)?outfitOccasion:"";
+  document.getElementById("outfitItems").innerHTML=visible.map(entry=>outfitCard(entry,draft)).join("") ||
+    '<p class="sec-meta">这里还没有收进物件。</p>';
+  document.getElementById("outfitSelection").innerHTML=all.filter(({item,slot})=>draft.parts[slot]===item.id)
+    .sort((a,b)=>OUTFIT_ORDER.indexOf(a.slot)-OUTFIT_ORDER.indexOf(b.slot))
+    .map(({item})=>outfitButton(item.title+" ×","toggleOutfitItem",item.id,true)).join("");
+  document.getElementById("outfitText").value=draft.text;
+  document.getElementById("outfitSave").disabled=!state.ymd;
+  document.getElementById("outfitReceipt").disabled=!currentOutfit(save)?.text;
+  document.getElementById("outfitDateHint").hidden=!!state.ymd;
+}
+
+function toggleOutfitItem(id) {
+  const save=loadSave(state.saveId);
+  const draft=editOutfit(save);
+  const entry=outfitStock(save).find(({item})=>item.id===id);
+  if (!entry || !Object.hasOwn(OUTFIT_SLOTS,entry.slot)) return;
+  const {slot}=entry;
+  if (draft.parts[slot]===id) delete draft.parts[slot];
+  else {
+    if (slot==="dress") { delete draft.parts.top; delete draft.parts.skirt; delete draft.parts.pants; }
+    if (slot==="top" || slot==="skirt" || slot==="pants") delete draft.parts.dress;
+    if (slot==="pants") delete draft.parts.skirt;
+    if (slot==="skirt") delete draft.parts.pants;
+    draft.parts[slot]=id;
+  }
+  draft.text=outfitWords(save,draft.parts);
+  renderOutfitEditor(save);
+}
+
+function classifyOutfitItem(id, slot) {
+  const save=loadSave(state.saveId);
+  const item=outfitStock(save).find(entry=>entry.item.id===id)?.item;
+  if (!item || !Object.hasOwn(OUTFIT_SLOTS,slot)) return;
+  item.outfitSlot=slot;
+  storeSave(state.saveId,save);
+  renderArchiveList();
+}
+
+function carryPriorOutfit() {
+  if (!state.ymd) return;
+  const save=loadSave(state.saveId);
+  const previous=[...Object.keys(save.life.outfits),save.life.wear?.on].filter(day=>lifeDayNumber(day)!==null && day<state.ymd).sort().at(-1);
+  if (!previous) { showToast("还没有可以沿用的旧穿搭"); return; }
+  const outfit=currentOutfit(save,previous);
+  const draft=editOutfit(save);
+  draft.parts={...outfit?.parts};
+  draft.text=outfit?.text||"";
+  renderOutfitEditor(save);
+}
+
+function saveTodayOutfit() {
+  if (!state.ymd) return;
+  const save=loadSave(state.saveId);
+  const draft=editOutfit(save);
+  const text=Object.keys(draft.parts).length ? tidyOutfitText(draft.text) || outfitWords(save,draft.parts) : "";
+  save.life.outfits[state.ymd]={parts:{...draft.parts},text};
+  storeSave(state.saveId,save);
+  draft.text=text;
+  renderArchiveList();
+  showToast(text?"已记下今日穿搭":"今日穿搭已卸下");
+}
+
+function tidyOutfitText(text) {
+  return String(text).trim().replace(/^今日穿搭[：:]\s*/,"").replace(/\s+/g," ").slice(0,240);
+}
+
+function copyTodayOutfit() {
+  const text=currentOutfit(loadSave(state.saveId))?.text;
+  if (text) void copyStoryReceipt("【衣饰穿搭｜"+formatStoryDate(state)+"】\n今日穿搭："+text,"已复制穿搭回执");
+}
+
+function openOutfit() {
+  switchTab(document.querySelector('[data-tab="tab-yawan"]'));
+  switchYawanSub("box");
+  switchArchCat(document.querySelector('#archCatRow [data-cat="wardrobe"]'));
+}
+
+const SHOP_CLOTHING = {
+  north: [
+    ["dress","立领旗袍",12,["月白素绸","水蓝细棉","石青暗纹缎"],["斜襟三粒盘扣，袖口包细边","前襟梗一圈细绳，衣摆两边开衩"]],
+    ["top","盘扣短袄",4.4,["月白细棉","靛蓝竹布","浅灰杭纺"],["立领窄袖，两粒布盘扣","斜襟，袖边缉一行细线"]],
+    ["top","立领衫",3.5,["杏白细布","烟灰薄绸","浅青棉纺"],["平直下摆，领口加小布扣","窄袖口，侧缝留短开衩"]],
+    ["skirt","褶裙",4.5,["墨蓝棉绸","深褐细布","灰紫软呢"],["腰口收细褶，裙摆宽松","前片平整，侧边以布带系合"]],
+    ["pants","直筒长裤",3.6,["墨灰棉布","靛青竹布","赭褐粗布"],["宽裤脚，单边布扣","直筒收口，裤腰留一条系带"]],
+    ["coat","针织开衫",6,["米白细毛线","烟灰毛线","藕紫混线"],["前开襟，缀三枚木扣","下摆罗纹收边，左右各有浅袋"]],
+    ["coat","呢披风",9,["青灰羊毛呢","褐色斜纹呢","墨蓝软呢"],["肩头两道省线，圆领用暗钩合拢","宽下摆，领口垂一对系绳"]],
+    ["socks","罗口短袜",.25,["米白棉线","灰蓝棉线","深灰细毛线"],["袜口缀一圈罗纹","袜尖与袜跟各补一层细线"]],
+    ["socks","薄织长袜",.58,["肤色丝线","烟灰丝线","杏白棉丝"],["袜身薄织，袜口有宽纹边","袜尖加织双层，袜身有细纵纹"]],
+    ["shoes","布鞋",1.4,["黑色帆布","靛蓝棉布","灰褐粗布"],["圆口，鞋底用白线密纳","元宝口，鞋头压一圈同色绲边"]],
+    ["shoes","搭扣皮鞋",4.6,["栗棕牛皮","乌黑软皮","茶褐皮革"],["圆头，鞋背一根窄带，配小铜扣","短跟，鞋头缉出窄弧线"]]
+  ],
+  west: [
+    ["dress","束腰连衣裙",6.15,["墨绿真丝","奶油色绉绸","铁蓝羊毛呢"],["腰带窄，裙摆收细褶","前襟一排小扣，袖口略收"]],
+    ["top","翻领衬衣",2.05,["象牙色细棉","浅蓝府绸","米白绉绸"],["尖翻领，前襟一排小贝壳扣","小圆领，袖口收窄"]],
+    ["skirt","过膝半裙",2.4,["烟灰斜纹呢","深蓝薄毛呢","棕黄细棉"],["腰侧暗钩，斜裁下摆","前片两道倒褶，腰口较宽"]],
+    ["pants","宽脚长裤",2.8,["细条纹羊毛","灰蓝棉布","暗棕斜纹呢"],["高腰，宽脚垂直落下","前片熨出直线，侧边暗扣"]],
+    ["coat","呢大衣",11.95,["深灰粗呢","藏蓝羊毛呢","褐色斜纹呢"],["双排深色圆扣，翻领宽","单排扣，两侧斜插袋"]],
+    ["coat","针织开衫",3.1,["燕麦色软毛线","墨绿羊毛线","烟蓝棉线"],["圆领对襟，袖口罗纹","一排细木扣，下摆收紧"]],
+    ["socks","罗口长袜",.58,["深灰毛线","杏白丝线","伏青棉线"],["长筒，袜口宽罗纹","袜跟加密，袜尖缝细边"]],
+    ["shoes","系带便鞋",3.35,["黑色牛皮","栗棕软皮","烟褐反绒皮"],["三对穿绳孔，鞋头圆","鞋面缝浅弧，低跟宽底"]],
+    ["shoes","搭扣短靴",4.95,["棕黑牛皮","深棕软皮","烟灰细绒"],["短踝筒，外侧一枚铜扣","靴筒窄，前幅系深色细绳"]]
+  ],
+  south: [
+    ["dress","布旗袍",7,["青灰棉布","靛蓝粗布","茶褐竹布"],["立领短袖，前襟三粒布扣","滚一道窄边，下摆两侧开小衩"]],
+    ["top","夹布短袄",4.1,["靛蓝粗棉","茶褐斜纹布","灰蓝细布"],["短襟，内夹薄棉，袖口收窄","侧缝留小叉，缀深色布扣"]],
+    ["top","对襟小褂",2.9,["本色棉布","浅灰竹布","暗青家织布"],["两侧为贴袋，前襟用细布绳","衣领滚边，袖长及腕"]],
+    ["skirt","素布裙",3.3,["青灰棉布","墨褐斜纹布","深蓝粗布"],["侧腰留两道褶，裙摆宽","腰边缀布扣，后幅收细褶"]],
+    ["pants","粗布长裤",2.7,["黑灰粗棉","蓝灰竹布","茶褐家织布"],["松裤腰，脚口略收","双层布护膝，侧缝深袋"]],
+    ["coat","夹棉外套",6.4,["靛青粗布","深灰棉斜纹","烟褐竹布"],["薄棉衬里，左右有袋","窄领对襟，外用布盘扣"]],
+    ["socks","粗棉短袜",.2,["灰白棉线","蓝灰棉线","深褐麻棉"],["粗线罗口，袜跟加厚","细线收口，袜尖有一道横缝"]],
+    ["shoes","千层底布鞋",1.2,["靛青棉布","黑色粗布","烟灰帆布"],["低圆口，布底密纳白线","鞋边一圈蓝绲边，鞋头加厚"]]
+  ]
+};
+
+const SHOP_ACCESSORIES = [
+  ["hair","细齿发夹",.95,["黑漆木","深褐角质","浅黄铜"],["细齿成排，夹背微弯","夹尾压一朵小花"]],
+  ["hat","窄檐小帽",2.5,["灰色软呢","藏青毛毡","棕色草编"],["帽围绕一条窄缎带","帽侧饰一枚细扣"]],
+  ["ears","水滴耳坠",4.6,["青玉","白瓷","淡水珠"],["配短银钩，坠头小巧","浅金托座，耳钩纤细"]],
+  ["neck","短项链",5.2,["素银","淡水珠","深色玻璃珠"],["小圆扣，链节细密","中央一颗水滴坠"]],
+  ["scarf","窄幅围巾",1.6,["黛蓝细毛线","米白杭纺","烟紫棉绒"],["两端细流苏","长方形，四边压一线窄纹"]],
+  ["brooch","别针胸花",2.25,["乌银","浅黄铜","绛色绢花"],["背面细别针，外缘勾一圈叶纹","小花瓣并排，别针藏在背面"]],
+  ["wrist","细腕镯",4.15,["素银","浅青玉","烟色琥珀"],["圆身，镯口浅刻云纹","扁弧面，边缘磨得圆润"]],
+  ["ring","窄圈戒指",3.8,["乌银","素银","浅黄铜"],["光面窄圈，内侧压一道细线","微方戒面，正中嵌一颗小珠"]],
+  ["hand","折扇",1.2,["乌木","素竹","浅枣木"],["扇骨细长，素纸扇面","绢扇面，扇尾系细绳"]],
+  ["hand","小阳伞",2.4,["浅灰竹骨","深褐木柄","米白漆木"],["细骨撑布，伞柄微弯","圆头直柄，布缘缀窄边"]],
+  ["bag","小手包",2.2,["藤编","黑色软皮","灰蓝棉布"],["半月形，单短提手","方形包身，翻盖有小搭扣"]],
+  ["gloves","短口手套",1.7,["米白棉线","深灰毛绒","浅茶软皮"],["手背三道细缝，腕口平直","腕口收窄，侧面缀小钮"]]
+];
+
+const PRIVATE_PRODUCTS = [
+  ["wear","dress","开襟透纱睡袍",3.2,["墨黑薄纱","绛红绢纱","烟紫薄绸"],["前襟敞开，腰间一条细缎带","袖边斜裁，下摆镶窄蕾丝"]],
+  ["wear","top","露胸缎面束衣",3.4,["深红软缎","墨黑绒布","烟紫缎面"],["胸前开口，背后交叉缎绳","胸缘镶窄花边，两侧设细系绳"]],
+  ["wear","pants","开裆蕾丝短裤",2.4,["乌黑蕾丝","奶白丝绸","绛红纱缎"],["裆部留开口，两侧软缎带系合","窄腰带，裤边曲线缀细蕾丝"]],
+  ["wear","socks","及腿丝网长袜",2.2,["黑色细丝网","烟棕丝线","墨灰细网"],["细菱格，袜上缘一圈宽缎边","网眼窄，袜尖加一层实布"]],
+  ["wear","gloves","镂空长手套",2.9,["乌黑蕾丝","浅灰透纱","绛红绒布"],["长度及肘，指节外沿镂空","窄腕长筒，掌背缀一列小扣"]],
+  ["restraint","private","缎面束腕带",2.5,["绛红软缎","墨黑绒布","烟紫绢面"],["两只包绒宽圈由一段短缎带相连","两圈缝过双线，侧面各有一个布扣"]],
+  ["restraint","private","加宽软皮腕圈",3.75,["乌黑软皮","深褐软皮","枣红皮面"],["棉绒衬里，外缘是细铜扣","双层皮面，内缘缝了一圈软布"]],
+  ["restraint","private","毛绒蒙眼罩",2.2,["墨黑丝绒","胭脂红缎","藕荷细棉"],["弧边遮住眉眼，后面并两条薄带","夹薄棉，鼻梁处裁出一段浅弧"]],
+  ["restraint","private","软羽触感棒",1.8,["白鹅羽","灰雁羽","染红细羽"],["羽根束进乌木细柄，柄尾缠丝","并束三片羽，持柄有一圈铜箍"]],
+  ["toy","private","木雕假阳具",4.2,["乌木","枣木","深褐漆木"],["仿生圆头，表面抛光，底端宽平","轮廓略弯，侧面刻两道浅纹"]],
+  ["toy","private","双头橡胶假阳具",6.1,["深褐软橡胶","酒红橡胶","墨黑弹性橡胶"],["两端一粗一细，中段微弯","两端圆润，中段收细"],true],
+  ["toy","private","软胶尾塞",4.5,["深红软橡胶","深褐橡胶","乌黑橡胶"],["短锥形，底座挂一束丝穗","圆头，底端留一枚铜环和短链"]],
+  ["toy","private","三件塞具匣",8.2,["乌黑橡胶","烟褐硬橡胶","深红橡胶"],["三枚锥身由细到粗，放在三格绒布槽里","三种轮廓各一枚，木匣盖内覆深绿薄绒"]],
+  ["toy","private","手摇振动器",9.8,["镀镍金属","磨砂铝","浅色合金"],["侧面一枚曲柄，前方圆头可拆","短手柄与宽摇轮相接，配两枚可换头"],true],
+  ["toy","private","电动振动器",15.5,["铸铝壳","灰色铝壳","镀镍壳"],["圆头和平头分放在仿皮匣的凹槽里","织布包线绕在短柄旁，匣内另有一枚滚轮头"],true],
+  ["toy","private","卧房指令骰",2.65,["黑白骨料","枣木","淡青漆木"],["一枚刻轮次，另一枚刻题目","两枚骰子装进一只小布袋，刻字填朱色"]],
+  ["toy","private","双面角色名牌",2.9,["黄铜","乌木","绛红漆木"],["两面分刻「来客」「主人」，牌角系一条细带","两枚薄牌配同色挂绳，翻面留空可题字"]],
+  ["art","private","春宫折页",2.8,["绛红布封","乌青绢封","烟褐纸封"],["展开是六幅横向彩绘","四页折装，黑墨勾线并局部加彩"]],
+  ["art","private","夹层春宫扇",3.6,["乌竹扇骨","素竹扇骨","褐色木扇骨"],["外层画墨梅，暗折内藏春宫双人图","双面绢纸，一侧山水，一侧画帐中人"]],
+  ["art","private","六折春宫小屏",8.8,["漆木边框","浅枣木框","乌木细框"],["六扇以小铜合页相连，内页为彩画","两面裱绢，外扇留一条细绳闭合"]],
+  ["art","private","春宫陶偶",4.8,["米白釉陶","浅青釉陶","哑光素陶"],["两个人形分作两件，底座沿凹口嵌合","双色釉绘在衣褶，方座嵌进小木匣"]],
+  ["art","private","夹页洋式画册",5.6,["褐色布面","酒红皮面","藏蓝软封"],["单色石印插页，外套窄绳扣","人物画印在小张铜版纸上，页边打孔穿线"],true]
+];
+
+const SHOP_GROUP_LABELS = {...OUTFIT_SLOTS, wear:"情趣衣物",restraint:"蒙眼与束缚",toy:"成人玩具",art:"春宫画册与摆件",
+  pastries:"糕点", sweets:"果脯", drinks:"茶饮", produce:"果蔬", meat:"荤食", dried:"干货",
+  paper:"纸笺", ink:"笔墨", seal:"印石", books:"书画", objects:"杂货", material:"布料"};
+const SHOP_RANDOM_LIMIT = 5;
+const SHOP_SUPPORT = {
+  daoxiangcun:[["pastries","京式茶饼",.32,["枣泥","芝麻","杏仁"],["圆饼面压细花纹","方片薄皮，面上有金黄细屑"]]],
+  us_bakery:[["pastries","小圆烤派",.24,["苹果","肉桂","樱桃"],["浅棕薄皮，围一圈叉齿印","面上盖两根细面带"]]],
+  caishi:[["produce","鲜蔬",.22,["青笋","白萝卜","小芥菜"],["一把细草梗扎紧","用干叶裹成小包"]]],
+  chinatown_gro:[["dried","干货",.25,["晒笋","香菇","豆腐干"],["蜡纸折包，外扎棉线","细竹篮盛装，压一页纸签"]]],
+  rear_market:[["dried","山里干货",.24,["香菇","豆角","笋片"],["纸包四角拢起","用窄竹篾结住袋口"]]],
+  war_gro:[["meat","腊味",.44,["烟熏腊肉","咸香腊肠","风干咸肉"],["油纸围好，棉线十字打结","薄布包边，肉馐呈褐红"]]],
+  liulichang:[["paper","折笺",.8,["竹纸","棉纸","青笺"],["细格勾红边","素边压一道短折痕"]],["objects","镇纸",2.4,["乌木","枣木","黄铜"],["细长方形，端部留圆角","两头各浅刻一道线"]]],
+  war_med:[["objects","随身小盒",1.15,["素锡","漆木","薄铜"],["扁盒有小圆扣","四方浅盒，盖沿压一圈窄纹"]]]
+};
+
+function stockVariant(base, group, slot, price, materials, finishes, place, privatePlay = false, imported = false) {
+  return materials.flatMap((material,a)=>finishes.map((finish,b)=>{
+    const amount = roundMoney(price*(1 + a*.08 + b*.06));
+    return {
+      ...(state.space === "abroad" ? {usdPrice:privatePlay ? roundMoney(amount*.37) : amount} : {price:amount}),
+      name:material+base+" · "+finish.split(/[，、]/)[0],
+      note:material+"，"+finish+"。",
+      cat:privatePlay ? (slot==="private" ? "token" : "wardrobe") : place.cat,
+      ...(Object.hasOwn(OUTFIT_SLOTS,slot)||slot==="private" ? {outfitSlot:slot} : {}),
+      privatePlay, imported, shopGroup:group, stockBase:base,
+      productId:[place.id,group,base,material,finish].join(":")
+    };
+  }));
+}
+
+function shopGroupFor(item, place) {
+  const slot=outfitSlot(item);
+  if (slot && slot!=="private") return slot;
+  const name=item.name;
+  const category=item.cat||place.cat;
+  if(category==="wardrobe") return "material";
+  if(category==="event") return /茶叶|咖啡|茉莉|龙井/.test(name)?"drinks":/蜜饯|果脯|糖渍/.test(name)?"sweets":"pastries";
+  if(category==="fridge") return /腊|鲜肉|鸡|鱼|肉|虾|鸭/.test(name)?"meat":/干|米|盐|酱|面粉|米粉/.test(name)?"dried":"produce";
+  return /纸|笺|信封/.test(name)?"paper":/墨|砚|毛笔/.test(name)?"ink":/印石|印章|石料/.test(name)?"seal":/书|画册/.test(name)?"books":"objects";
+}
+
+function shopCatalog(place) {
+  if(place.id==="lane_shop") return PRIVATE_PRODUCTS
+    .filter(([, , , , , , imported])=>!imported || !["domestic","wartime"].includes(state.space) ||
+      Number(state.ym.slice(4))%3===0 || state.space==="domestic" && state.ym.endsWith("10"))
+    .flatMap(([group,slot,base,price,materials,finishes,imported])=>stockVariant(base,group,slot,price,materials,finishes,place,true,Boolean(imported)));
+  const month=Number(state.ym.slice(4));
+  const fromShop=regularShopVariants(place,state.space,month);
+  const originals=(SHOP_SHELVES[place.id] || []).filter(item=>!item.name.includes("春笋") || [3,4,5].includes(month));
+  const baseInventory=[...fromShop,...originals].map(item=>({...item,
+    shopGroup:shopGroupFor(item,place),stockBase:item.stockBase||item.name,
+    productId:item.productId||place.id+":original:"+item.name}));
+  const region={ruifuxiang:"north",us_dress:"west",rear_cloth:"south",war_cloth:"south"}[place.id];
+  const wardrobe=region ? SHOP_CLOTHING[region] : [];
+  const accessoriesForPlace=place.id==="shoushi" ? SHOP_ACCESSORIES :
+    region ? SHOP_ACCESSORIES.filter(([slot])=>["hair","hat","scarf","hand","bag","gloves"].includes(slot)) : [];
+  for (const [slot,base,price,materials,finishes] of [...wardrobe,...accessoriesForPlace]) {
+    baseInventory.push(...stockVariant(base,slot,slot,price,materials,finishes,place));
+  }
+  for (const [group,base,price,materials,finishes] of SHOP_SUPPORT[place.id]||[]) {
+    baseInventory.push(...stockVariant(base,group,"",price,materials,finishes,place));
+  }
+  return [...new Map(baseInventory.map(item=>[item.productId,item])).values()];
+}
+
+function chooseShopGoods(pool, recent, limit, reserveImport = false) {
+  const order=drawShopProducts(pool,recent,pool.length);
+  const imported=reserveImport && order.find(item=>item.imported);
+  const bases=new Set(imported?[imported.stockBase]:[]);
+  const varied=order.filter(item=>!bases.has(item.stockBase) && bases.add(item.stockBase));
+  if (imported) varied.unshift(imported);
+  const chosen=new Set(varied.map(item=>item.productId));
+  return [...varied,...order.filter(item=>!chosen.has(item.productId))].slice(0,limit);
+}
+
+function shopShelfKey() { return state.space+"/"+state.currentPlace.id; }
+function shopShelfDate() { return state.ymd||state.ym; }
+
+function restoreShopShelf(save) {
+  const key=shopShelfKey();
+  const prior=save.life.shelves[key];
+  if (prior?.date===shopShelfDate() && Array.isArray(prior.goods) && Array.isArray(prior.recent)) {
+    const usable=prior.goods.filter(item=>item && typeof item.productId==="string" &&
+      typeof item.name==="string" && typeof item.note==="string" &&
+      Number.isFinite(item.price) && item.price>=0 &&
+      (item.usdPrice===undefined || Number.isFinite(item.usdPrice) && item.usdPrice>=0) &&
+      (!item.cat || item.cat==="fridge" || SAVE_CATEGORIES.includes(item.cat)) &&
+      Object.hasOwn(SHOP_GROUP_LABELS,item.shopGroup));
+    if (usable.length) return usable;
+  }
+  const pool=shopCatalog(state.currentPlace);
+  const groups=[...new Set(pool.map(item=>item.shopGroup))];
+  const goods=groups.flatMap(group=>chooseShopGoods(pool.filter(item=>item.shopGroup===group),[],SHOP_RANDOM_LIMIT,state.currentPlace.id==="lane_shop"))
+    .map(item=>({...item,price:shelfPrice(item),checked:false}));
+  save.life.shelves[key]={date:shopShelfDate(),goods,recent:goods.map(item=>item.productId)};
+  storeSave(state.saveId,save);
+  return goods;
+}
+
+function persistShopShelf(save) {
+  const key=shopShelfKey();
+  const shelf=save.life.shelves[key];
+  if (!shelf || shelf.date!==shopShelfDate()) return;
+  save.life.shelves[key]={...shelf,goods:state.currentShelf};
+}
+
+function switchShopGroup(value) { state.shopGroup=value; renderPlaceGoodsGrid(); }
+function flipImportedStock() { state.shopImported=!state.shopImported; renderPlaceGoodsGrid(); }
+
+function renderShopGroups() {
+  const groups=[...new Set(state.currentShelf.filter(item=>!state.shopImported || item.imported).map(item=>item.shopGroup))];
+  if (!groups.includes(state.shopGroup)) state.shopGroup=groups[0]||"";
+  document.getElementById("shopGroups").innerHTML=groups.map(group=>outfitButton(SHOP_GROUP_LABELS[group],"switchShopGroup",group,state.shopGroup===group)).join("");
+  const toggle=document.getElementById("shopImported");
+  toggle.hidden=state.currentPlace.id!=="lane_shop" || !state.currentShelf.some(item=>item.imported);
+  toggle.setAttribute("aria-pressed",String(state.shopImported));
+  toggle.classList.toggle("active",state.shopImported);
+  document.getElementById("shopRestock").disabled=!state.shopGroup;
+  const picked=state.currentShelf.filter(item=>item.checked);
+  const chosen=document.getElementById("shopCartGoods");
+  chosen.innerHTML=picked.map(item=>outfitButton(item.name+" ×","unpickShopGood",item.productId,true)).join("");
+  chosen.hidden=!picked.length;
+}
+
+function unpickShopGood(id) {
+  const index=state.currentShelf.findIndex(item=>item.productId===id);
+  if (index>=0 && state.currentShelf[index].checked) togglePlaceGood(index);
+}
+
+function changeStockBatch() {
+  if (!state.shopGroup) return;
+  const group=state.shopGroup;
+  const save=loadSave(state.saveId);
+  const key=shopShelfKey();
+  const shelf=save.life.shelves[key];
+  if (!shelf || shelf.date!==shopShelfDate()) return;
+  const keep=state.currentShelf.filter(item=>item.shopGroup!==group || item.checked || (state.shopImported && !item.imported));
+  const blocked=new Set(keep.map(item=>item.productId));
+  const pool=shopCatalog(state.currentPlace)
+    .filter(item=>item.shopGroup===group && !blocked.has(item.productId) && (!state.shopImported || item.imported));
+  const newGoods=chooseShopGoods(pool,shelf.recent,SHOP_RANDOM_LIMIT,state.currentPlace.id==="lane_shop").map(item=>({...item,price:shelfPrice(item),checked:false}));
+  state.currentShelf=[...keep,...newGoods];
+  shelf.recent=[...shelf.recent,...newGoods.map(item=>item.productId)].slice(-100);
+  persistShopShelf(save);
+  storeSave(state.saveId,save);
+  renderPlaceGoodsGrid();
+  if (!state.buyPaid) updatePlaceBuyPreview();
+}
+
+function copyPrivateItem(item) {
+  const actions={wear:["你换好这件衣物，整了整衣缘。","你选好这件衣物，留了一面镜子在旁。"],restraint:["你把物件摆在两人之间，请他先挑一件。","你把软带和遮眼罩放上桌，问他想挑哪样。"],
+    toy:["你打开匣盖，让他看一眼里头的款式。","你把物件搁在手边，跟他说这是你挑中的款式。"],art:["你翻开夹页，露出里边的图。","你把这件藏品展开，邀他看看暗格里收着什么。"]};
+  const pool=actions[item.shopGroup]||actions.toy;
+  let text=pool[Math.floor(Math.random()*pool.length)];
+  if (item.title.includes("指令骰")) {
+    const order=Math.random()<.5?"由你先开口":"请许季衡先开口";
+    const choices=["换一个称呼","写一张想给对方看的字条","挑一件藏品一起看"];
+    text="两枚骰子落下，签面是「"+order+"」和「"+choices[Math.floor(Math.random()*choices.length)]+"」。";
+  } else if (item.title.includes("角色名牌")) {
+    const role=Math.random()<.5?"来客":"主人";
+    text="你翻到写着「"+role+"」的一面，把另一枚名牌转向他。";
+  } else if (item.title.includes("振动器")) {
+    text="你打开盒盖，在并排的配件里先挑出一枚圆头，请他来看看。";
+  }
+  return copyStoryReceipt("【私房取用｜"+formatStoryDate(state)+"】\n「"+item.title+"」\n"+text,"已复制私房互动");
 }
 
 window.addEventListener("DOMContentLoaded", () => {

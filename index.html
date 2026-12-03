@@ -1730,24 +1730,24 @@
       <div class="sec-title">🗂️ 网页存档</div>
       <button class="mini-pill-btn" onclick="closeModal('saveModal')">关闭</button>
     </div>
-    <p class="modal-help">
-      存档保存在当前浏览器。要接着玩某段剧情，回 Rubii 点那段聊天里最新的<strong>「🎴 打开平甫雅玩集」</strong>，网页就会读取日期、地点和档号。最近的回复里没有链接时，可以单独发送<strong>「打开平甫雅玩集」</strong>。
-    </p>
+    <p class="modal-help">网页会在当前浏览器自动存档。第一次进 RUBII 的新对话，建档后只需发一次完整档号。</p>
     <label class="modal-field-label" for="saveSelect">切换网页存档</label>
     <select class="paper-select" id="saveSelect" onchange="changeSaveSlot(this.value)" style="margin-bottom:10px;"></select>
-    <p class="modal-help">
-      <strong>新建网页试玩档</strong>会开一个独立的新档，从开局日期、初始家用和空宝匣开始。想把聊天也从头玩，请在 Rubii 另开一段对话。
-    </p>
-    <div class="two-btn-row">
-      <button class="btn-ink" onclick="newLocalSave()">🆕 新建网页试玩档</button>
-      <button class="btn-cinnabar" onclick="copySaveBackup()">📤 复制当前网页档备份</button>
+    <button type="button" class="btn-ink" onclick="newLocalSave()">🆕 新建网页试玩档</button>
+    <label class="modal-field-label" for="saveArchiveId">完整档号</label>
+    <div class="inline-field">
+      <input class="paper-input" id="saveArchiveId" type="text" readonly autocomplete="off" spellcheck="false" placeholder="先新建或选择一个网页档">
+      <button type="button" id="saveCopyId" class="btn-cinnabar" onclick="copySaveId()" disabled>复制档号</button>
     </div>
-    <p class="modal-help" style="margin-top:10px;">
-      备份会复制当前网页档的账房、宝匣、往来尺素和草稿。请把整份备份存到自己的备忘录。Rubii 聊天正文仍可在 Rubii 里查看。
-    </p>
-    <label class="modal-field-label" for="backupPaste">换设备或浏览器后，在这里粘贴整份备份</label>
-    <textarea class="paper-textarea" id="backupPaste" placeholder="粘贴已保存的网页档备份"></textarea>
-    <button class="mini-pill-btn" onclick="restoreSaveBackup()">从备份恢复</button>
+    <p class="modal-help">把复制的 12 位档号单独发回 RUBII。接着从它回复的入口打开这份存档。</p>
+    <details class="life-panel">
+      <summary>备份与恢复（换手机或浏览器时用）</summary>
+      <p class="modal-help">备份包含账房、宝匣、穿搭等完整网页存档。请把备份保存到备忘录或文件，换设备时在这里恢复。</p>
+      <button type="button" class="mini-pill-btn" onclick="copySaveBackup()">复制完整备份</button>
+      <label class="modal-field-label" for="backupPaste">粘贴之前保存的完整备份</label>
+      <textarea class="paper-textarea" id="backupPaste" placeholder="粘贴完整备份"></textarea>
+      <button type="button" class="mini-pill-btn" onclick="restoreSaveBackup()">从备份恢复</button>
+    </details>
   </div>
 </div>
 
@@ -4690,6 +4690,7 @@ function readSaveContext(hex) {
     document.getElementById("cookStatus").textContent="待下厨";
   }
   state.saveId = hex;
+  renderSaveId();
   state.space = d.meta.space || "local";
   state.ym = d.meta.ym || OPENING_MONTH;
   state.ymd = d.meta.ymd || "";
@@ -4718,7 +4719,24 @@ function newLocalSave() {
   storeSave(hex, d);
   changeSaveSlot(hex);
   openModal("saveModal");
-  showToast("已新建网页试玩档：" + hex.slice(-6));
+  showToast("新档已建好。点「复制档号」发回 RUBII。");
+}
+
+function renderSaveId() {
+  const id=/^[a-f0-9]{12}$/.test(state.saveId) ? state.saveId : "";
+  document.getElementById("saveArchiveId").value=id;
+  document.getElementById("saveCopyId").disabled=!id;
+}
+
+async function copySaveId() {
+  const id=state.saveId;
+  if (!/^[a-f0-9]{12}$/.test(id)) return;
+  if (await doCopy(id)) showToast("档号已复制，可以单独发给 RUBII");
+  else {
+    const field=document.getElementById("saveArchiveId");
+    field.focus();
+    field.select();
+  }
 }
 
 async function copySaveBackup() {

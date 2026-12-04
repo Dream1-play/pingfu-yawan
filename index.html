@@ -1947,9 +1947,9 @@ const SPACE_INFO = {
   },
   abroad: {
     name: "异国同居",
-    tripTitle: "异国街头 · 选一处去处",
-    foodTitle: "异国寓所 · 西餐与家乡味",
-    ledgerTitle: "异国寓所小家账房"
+    tripTitle: "波士顿街头 · 选一处去处",
+    foodTitle: "波士顿寓所 · 西餐与家乡味",
+    ledgerTitle: "波士顿寓所小家账房"
   },
   domestic: {
     name: "国内异地",
@@ -2041,17 +2041,22 @@ const SCENE_GRAMMAR = {
   },
 
   abroad: {
-    filters: ["异国同住日常", "街头与画廊", "唐人街烟火", "1933芝加哥世博"],
+    filters: ["波士顿同住日常", "美术馆看画", "唐人街烟火", "图书馆与建筑"],
     time_tpl: ["{day_part}，{light_detail}"],
-    day_part: ["异国暮色渐浓的傍晚", "密歇根湖畔微风拂面的午后", "异国寓所壁炉烧得暖融融的深夜", "周末教堂钟声敲响的晴朗清晨"],
-    light_detail: ["街灯在薄雾里晕开暖黄光圈", "玻璃窗上蒙着一层细密的白雾", "留声机里正放着舒缓的西洋小调", "阳光穿过梧桐叶洒在红砖人行道上"],
-    place: ["租住公寓暖气炉边的绒面沙发旁", "大学图书馆古籍与东方学阅览室门口", "街角挂着铜铃的西洋点心铺橱窗外", "芝加哥百年进步世界博览会中国展馆前", "唐人街老字号茶庄与南北货铺子里"],
-    item: ["两杯刚煮好还冒着热气的肉桂可可", "一本写满英文批注与速写的笔记本", "一罐刚从唐人街淘来的西湖龙井茶叶", "两条刚挑好的羊绒围巾"],
+    day_part: ["清晨过后", "将近正午时", "午后风轻时", "天色将晚时"],
+    light_detail: ["风里带着些凉意", "玻璃上浮着一层薄雾", "光从高处斜落下来", "远处隐约响了一回电车铃"],
+    place: {
+      "波士顿同住日常": ["背湾寓所临窗的小桌旁", "背湾寓所的暖气炉边", "寓所街角的红砖门阶旁"],
+      "美术馆看画": ["亨廷顿大道的波士顿美术馆门前", "波士顿美术馆的花岗石门厅外"],
+      "唐人街烟火": ["波士顿唐人街杂货铺的木柜台边", "唐人街茶庄的橱窗前"],
+      "图书馆与建筑": ["科普利广场的波士顿公共图书馆门廊下", "波士顿公共图书馆贝茨阅览厅的长桌边", "科普利广场的石阶旁"]
+    },
+    item: ["一只还能暖手的咖啡杯", "一本夹着折页图样的建筑速写簿", "一小包从唐人街带回的龙井", "一支削得很尖的铅笔", "一张写着架号的索书纸条"],
     encounter_tpl: {
-      "异国同住日常": ["街上的喧嚣隔着门板静了下来，屋里有一会儿说话的工夫。"],
-      "街头与画廊": ["画廊展厅里，一位洋人教授站在展品前。"],
-      "唐人街烟火": ["茶庄掌柜在柜台后招呼客人。"],
-      "1933芝加哥世博": ["世博会展厅外有几位中国青年学者走过。"]
+      "波士顿同住日常": ["窗边摊着几页画论笔记，纸角压着一只镇纸。"],
+      "美术馆看画": ["石阶旁有人停下来翻馆内导览。"],
+      "唐人街烟火": ["杂货铺的柜台上搁着蜡纸包的香菇，旁边压着一张价签。"],
+      "图书馆与建筑": ["有人把扉页翻开，对照图册上的拱窗与石柱。"]
     }
   },
 
@@ -2124,11 +2129,11 @@ const PLACES_BY_SPACE = {
     { id: "youzheng", name: "北平邮政总局", type: "trip", icon: "📮" }
   ],
   abroad: [
-    { id: "us_dress", name: "芝加哥百货公司时装部", type: "shop", cat: "wardrobe", icon: "🧥" },
-    { id: "us_bakery", name: "街角西洋甜品面包屋", type: "shop", cat: "event", icon: "🍰" },
-    { id: "chinatown_gro", name: "唐人街南北货生鲜铺", type: "shop", cat: "fridge", icon: "🥬" },
-    { id: "us_expo", name: "芝加哥世纪进步博览会", type: "trip", icon: "🎡", usdPrice: 0.5, activity: "参观湖滨展馆" },
-    { id: "us_gallery", name: "市中心西洋现代美术馆", type: "trip", icon: "🖼️" }
+    { id: "us_dress", name: "波士顿百货公司成衣部", type: "shop", cat: "wardrobe", icon: "🧥" },
+    { id: "us_bakery", name: "背湾街角面包房", type: "shop", cat: "event", icon: "🍰" },
+    { id: "chinatown_gro", name: "波士顿唐人街南北货铺", type: "shop", cat: "fridge", icon: "🥬" },
+    { id: "us_library", name: "波士顿公共图书馆 · 科普利广场", type: "trip", icon: "📚", activity: "查阅建筑图册，看看图书馆的拱窗与石柱" },
+    { id: "us_gallery", name: "波士顿美术馆 · 亨廷顿大道", type: "trip", icon: "🖼️", activity: "看画并记下展签上的材料与题名" }
   ],
   domestic: [
     { id: "rear_market", name: "后方老街集市干货铺", type: "shop", cat: "fridge", icon: "🥬" },
@@ -2188,7 +2193,7 @@ const SHOP_SHELVES = {
     { name: "黄铜镇纸一对（刻梅兰竹菊）", price: 3.25, note: "长条黄铜沉手，角上磨圆，一对分压在稿纸两头也稳。" }
   ],
   us_dress: [
-    { name: "芝加哥成衣店羊毛呢双排扣大衣", usdPrice: 12.95, note: "厚羊毛呢挺括有分量，双排扣往中间收，领口可翻起来。" },
+    { name: "羊毛呢双排扣大衣", productId: "us_dress:original:羊毛呢双排扣大衣", usdPrice: 12.95, note: "厚羊毛呢挺括有分量，双排扣往中间收，领口可翻起来。" },
     { name: "法式蕾丝领口真丝连衣裙", usdPrice: 5.95, note: "真丝下摆软垂，领口用了细网蕾丝，花纹贴得平。" },
     { name: "男士真丝领带与金属袖扣", usdPrice: 1.95, note: "丝领带迎光有柔亮，金属袖扣小而沉，压得住袖口。" },
     { name: "小羊皮女士手袋", usdPrice: 2.98, note: "小羊皮触手细软，提手收得短，包身用硬底撑住形状。" }
@@ -2265,12 +2270,12 @@ const DELIVERY_BY_SPACE = {
     "当面递交", "托陈妈转交"
   ],
   overseas: [
-    "副刊样刊随寄", "海外邮路",
-    "家书平邮", "越洋电报"
+    "副刊样刊随信寄往波士顿", "经海外邮路转寄波士顿",
+    "寄往波士顿的平信", "发往波士顿的越洋电报"
   ],
   abroad: [
-    "压在咖啡杯碟下", "夹进速写本",
-    "放在大衣口袋旁", "留在书桌上"
+    "压在咖啡杯碟下", "夹进建筑速写簿",
+    "夹在阅览证旁", "留在寓所的书桌上"
   ],
   domestic: [
     "邮局挂号", "加急电报",
@@ -2305,10 +2310,10 @@ const FOOD_DATA = {
     act: ["菜单已记在纸边", "点心已晒干打包"]
   },
   abroad: {
-    main: ["唐人街老字号清蒸鲈鱼", "现煎黄油牛排配烤土豆", "家常红烧肉与青菜", "西洋奶油蘑菇浓汤与烤面包"],
-    snack: ["刚出炉的肉桂苹果派", "唐人街广式叉烧酥", "黄油曲奇饼干"],
-    drink: ["现磨蓝山热咖啡", "西湖明前龙井茶", "微醺红葡萄酒"],
-    act: ["牛排已切成小块", "龙井已泡好"]
+    main: ["唐人街买回的鲈鱼，清蒸配姜葱", "黄油煎牛排配烤土豆", "家常红烧肉与青菜", "蛤蜊浓汤配烤面包"],
+    snack: ["刚出炉的肉桂苹果派", "唐人街广式叉烧酥", "厚切黄油脆饼"],
+    drink: ["现磨热咖啡", "西湖明前龙井茶", "温牛奶"],
+    act: ["面包切片，随汤上桌", "饭后泡一壶龙井"]
   },
   domestic: {
     main: ["腊肉焖春笋干", "热腾腾的鸡丝阳春面", "清炒青菜与煎鸡蛋", "土豆炖牛肉"],
@@ -2348,7 +2353,7 @@ const SCENE_BILLS = {
     { title: "寓所补买面包、牛奶与鸡蛋", usdPrice: 0.55 },
     { title: "修补冬天穿的皮鞋", usdPrice: 0.85 },
     { title: "买一小包咖啡豆与果酱", usdPrice: 0.45 },
-    { title: "添一盏书桌用灯", usdPrice: 2.75 }
+    { title: "给寓所书桌添一盏看图册的台灯", usdPrice: 2.75 }
   ],
   domestic: [
     { title: "后方住处添一袋干粮", price: 0.85 },
@@ -2714,7 +2719,7 @@ function openSceneMail() {
 const SCENE_ACTIONS = {
   local: { travel: ["搭电车", "沿胡同步行", "叫一辆黄包车"], note: ["散课后可否一同去逛书摊？", "字条夹在讲义里，散课后再看。"], nook: "东厢书房的案几旁" },
   overseas: { travel: ["独自搭电车", "沿街步行", "搭车绕过使馆区"], note: ["信到时，烦请回一行平安。", "北平的槐叶又绿了，我把今晨见到的景色写给你。"] },
-  abroad: { travel: ["乘芝加哥街车", "沿湖岸步行", "搭市区公交"], note: ["散课回寓所时，替我带一支铅笔。", "炉旁留着一杯咖啡，待你回来再热。"], nook: "芝加哥寓所临窗的小桌旁" },
+  abroad: { travel: ["乘波士顿市内电车", "沿街步行", "搭车从背湾出发"], note: ["我把图册夹在速写簿下，晚些回来再看。", "炉旁留着一杯咖啡，待你回来再热。"], nook: "波士顿寓所临窗的小桌旁" },
   domestic: { travel: ["独自沿巷步行", "循石板路过桥", "搭车去集市附近"], note: ["若邮路尚通，请托人捎一声平安。", "我把你交代的书稿包好了，暂且留在这里。"] },
   wartime: { travel: ["沿老街步行", "绕过拥挤的驿站", "循村道慢慢走"], note: ["借来的木屋灯已经点上，你回来就认得门。", "饭已温在灶上，等你回来一起吃。"], nook: "南下寓所的油灯旁" }
 };
@@ -2735,7 +2740,7 @@ function setYaqianMode(mode) {
 
   if (mode === "scene") {
     const g = SCENE_GRAMMAR[state.space] || SCENE_GRAMMAR.local;
-    const filters = state.space === "abroad" && !expoIsOpen() ? g.filters.filter(name => !name.includes("世博")) : g.filters;
+    const filters = g.filters;
     state.yaqianFilter = g.filters[0];
     document.getElementById("yaqianFilterRow").innerHTML = filters.map((f, idx) => `
       <span class="chip ${idx === 0 ? 'active' : ''}" onclick="selectYaqianFilter(this, '${f}')">${f}</span>
@@ -2766,9 +2771,11 @@ function selectYaqianFilter(el, f) {
   document.querySelectorAll("#yaqianFilterRow .chip").forEach(c => c.classList.remove("active"));
   el.classList.add("active");
   state.yaqianFilter = f;
-  const targetIdx = state.yaqianMode === "scene" ? 3 : 3;
-  state.slots[targetIdx].locked = false;
-  rerollSingleSlot(targetIdx);
+  if (state.space === "abroad" && state.yaqianMode === "scene" && !state.slots[1].locked) {
+    state.slots[1].val = genSlotValue(1);
+  }
+  state.slots[3].locked = false;
+  rerollSingleSlot(3);
 }
 
 function genSlotValue(idx) {
@@ -2777,8 +2784,10 @@ function genSlotValue(idx) {
     const g = SCENE_GRAMMAR[sp] || SCENE_GRAMMAR.local;
     if (idx === 0) return expandTemplate(drawUnique(sp + "_tt", g.time_tpl), g, sp);
     if (idx === 1) {
-      const closed = sp === "abroad" && !expoIsOpen();
-      return drawUnique(sp + "_pl_" + closed, closed ? g.place.filter(name => !name.includes("博览会")) : g.place);
+      const theme = state.yaqianFilter;
+      return sp === "abroad"
+        ? drawUnique(sp + "_pl_" + theme, g.place[theme] || g.place[g.filters[0]])
+        : drawUnique(sp + "_pl", g.place);
     }
     if (idx === 2) return drawUnique(sp + "_scene_item", g.item);
     if (idx === 3) {
@@ -2896,15 +2905,8 @@ function selectManyouPlace(el, placeId) {
   },el);
 }
 
-function expoIsOpen() {
-  const date = state.ymd || state.ym;
-  return [["19330527", "19331112"], ["19340526", "19341031"]].some(([from, through]) =>
-    date.length === 8 ? date >= from && date <= through : date >= from.slice(0, 6) && date <= through.slice(0, 6));
-}
-
 function availablePlaces() {
-  const places = PLACES_BY_SPACE[state.space].filter(place => place.id !== "us_expo" || expoIsOpen());
-  return places.concat({ id:"lane_shop", name:LANE_SHOPS[state.space], type:"shop", cat:"token", icon:"🏮" });
+  return PLACES_BY_SPACE[state.space].concat({ id:"lane_shop", name:LANE_SHOPS[state.space], type:"shop", cat:"token", icon:"🏮" });
 }
 
 function applySelectedPlace() {
@@ -3207,7 +3209,7 @@ function rollOracleSign() {
 
 function updateOraclePreview() {
   const o = state.currentOracle;
-  const places = { local: "北平庙观", overseas: "北平庙观", abroad: "芝加哥唐人街的会馆", domestic: "所在城镇的小庙", wartime: "南下途中借宿地附近的庙宇" };
+  const places = { local: "北平庙观", overseas: "北平庙观", abroad: "波士顿唐人街的会馆", domestic: "所在城镇的小庙", wartime: "南下途中借宿地附近的庙宇" };
   document.getElementById("oraclePreview").value = `【问签｜${formatStoryDate(state)}｜${state.oracleAsk}】\n地点：${places[state.space]}。\n签：${o.rank} ${o.name}。\n签文：“${o.poem}”\n签注：${o.note}\n状态：签纸留底。`;
   markDraftDirty("oracle");
 }
@@ -4251,7 +4253,7 @@ function openParcelModal(cat, id) {
     if (!selected) { showToast("这件物品已不在宝匣"); return; }
     selected.selected = true;
   }
-  document.getElementById("parcelDestination").value = state.space === "overseas" ? "芝加哥" : "";
+  document.getElementById("parcelDestination").value = state.space === "overseas" ? "波士顿" : "";
   document.getElementById("parcelCarrier").selectedIndex = 0;
   document.getElementById("parcelFee").value = "";
   openParcelEditor({ phase: "sent", saveId: state.saveId });
@@ -4670,7 +4672,15 @@ function restoreDraftFields() {
   state.pressCol = PRESS_SAMPLES[draft.pressCol] ? draft.pressCol : "白话新诗";
   document.querySelectorAll("#pressColChips .chip").forEach(chip => chip.classList.toggle("active", chip.dataset.col === state.pressCol));
   if (draft.yaqianSpace === state.space && draft.yaqianMode === state.yaqianMode && draft.yaqianPreview) {
-    document.getElementById("yaqianPreview").value = draft.yaqianPreview;
+    const field = document.getElementById("yaqianPreview");
+    field.value = draft.yaqianPreview;
+    if (state.space === "abroad") {
+      field.value = field.value
+        .replaceAll("密歇根湖畔微风拂面的午后", "查尔斯河畔微风拂面的午后")
+        .replaceAll("芝加哥百年进步世界博览会中国展馆前", "亨廷顿大道的波士顿美术馆门前")
+        .replaceAll("世博会展厅外有几位中国青年学者走过。", "石阶旁有人停下来翻馆内导览。")
+        .replaceAll("芝加哥寓所临窗的小桌旁", "波士顿寓所临窗的小桌旁");
+    }
   }
   updateMailPreview();
   updatePressPreview();
@@ -5699,7 +5709,7 @@ function lifePawnQuote(item) {
 }
 
 function renderLifePawn(save) {
-  const names = { local: "北平 · 裕泰当铺", overseas: "北平 · 裕泰当铺", abroad: "芝加哥 · 街角典当铺", domestic: "所在城镇 · 当铺", wartime: "南下老街 · 当铺" };
+  const names = { local: "北平 · 裕泰当铺", overseas: "北平 · 裕泰当铺", abroad: "波士顿 · 街角典当铺", domestic: "所在城镇 · 当铺", wartime: "南下老街 · 当铺" };
   document.getElementById("lifePawnTitle").textContent = names[state.space];
   const target = document.getElementById("lifePawnBody");
   const selected = target.querySelector("select")?.value;
@@ -6009,7 +6019,7 @@ function saveHouseholdActual(event) {
 
 const LANE_SHOPS = {
   local:"北平暗巷 · 兰闺秘戏铺", overseas:"北平暗巷 · 兰闺秘戏铺（可作寄件）",
-  abroad:"芝加哥唐人街 · 西洋药房暗柜", domestic:"后方暗巷 · 秘传香药铺", wartime:"南下老街 · 秘传香药铺"
+  abroad:"波士顿唐人街 · 西洋药房暗柜", domestic:"后方暗巷 · 秘传香药铺", wartime:"南下老街 · 秘传香药铺"
 };
 
 // Styles and finishes are scoped to items that can share them.
@@ -6339,8 +6349,8 @@ function settleHandbook(save, now = Date.now()) {
   if (hours > 0) {
     const first = now - (hours - 1) * HANDBOOK_HOUR;
     const steps = Math.min(4, hours);
-    const place = route === "local" ? "红楼" : ["abroad","overseas"].includes(route) ? "芝加哥的阅览室" : "南边的临时教室";
-    const actions = [`往${place}走了一趟，又带回来几份讲义。`, "校了半页稿子。乌木烟嘴搁在砚边，冷茶也没顾上换。", "把手头的书读了两页，夹好书签。", "给窗下的画稿挪了个位置，留出一块地方磨墨。", "歇了一会儿，醒后才把压在书下的讲义翻过来。"];
+    const place = route === "local" ? "红楼" : ["abroad","overseas"].includes(route) ? "波士顿的阅览室" : "南边的临时教室";
+    const actions = [`往${place}走了一趟，又带回来几份讲义。`, "校了半页稿子。两页清样压在砚边，冷茶也没顾上换。", "把手头的书读了两页，夹好书签。", "给窗下的画稿挪了个位置，留出一块地方磨墨。", "歇了一会儿，醒后才把压在书下的讲义翻过来。"];
     for (let index = 0; index < steps; index++) {
       const at = first + Math.floor(index * hours / steps) * HANDBOOK_HOUR;
       const hour = new Date(at).getHours();
@@ -7008,7 +7018,22 @@ function restoreShopShelf(save) {
       (item.usdPrice===undefined || Number.isFinite(item.usdPrice) && item.usdPrice>=0) &&
       (!item.cat || item.cat==="fridge" || SAVE_CATEGORIES.includes(item.cat)) &&
       Object.hasOwn(SHOP_GROUP_LABELS,item.shopGroup));
-    if (usable.length) return usable;
+    if (usable.length) {
+      if (key === "abroad/us_dress") {
+        const legacyCoat = "us_dress:original:芝加哥成衣店羊毛呢双排扣大衣";
+        const coat = SHOP_SHELVES.us_dress[0];
+        if (usable.some(item => item.productId === legacyCoat)) {
+          const goods = usable.map(item => item.productId === legacyCoat
+            ? { ...item, name: coat.name, stockBase: coat.name, productId: coat.productId }
+            : item);
+          const recent = prior.recent.map(id => id === legacyCoat ? coat.productId : id);
+          save.life.shelves[key] = { ...prior, goods, recent };
+          storeSave(state.saveId, save);
+          return goods;
+        }
+      }
+      return usable;
+    }
   }
   const pool=shopCatalog(state.currentPlace);
   const groups=[...new Set(pool.map(item=>item.shopGroup))];
